@@ -137,10 +137,10 @@ export type AzkarSet = 'wakeup' | 'morning' | 'evening' | 'prayer' | 'sleep';
 /** Azkar you tick off each day (the text is in your own app). */
 export const AZKAR: Record<AzkarSet, { title: string; ar: string; emoji: string }> = {
   wakeup: { title: 'Wake up azkar', ar: 'أذكار الاستيقاظ', emoji: '⏰' },
-  morning: { title: 'Wake up & morning', ar: 'الاستيقاظ والصباح', emoji: '🌅' },
+  morning: { title: 'Wake up & morning azkar', ar: 'أذكار الاستيقاظ والصباح', emoji: '🌅' },
   evening: { title: 'Evening azkar', ar: 'أذكار المساء', emoji: '🌇' },
   prayer: { title: 'After prayer', ar: 'أذكار بعد الصلاة', emoji: '🤲' },
-  sleep: { title: 'Before sleep', ar: 'أذكار النوم', emoji: '🌙' },
+  sleep: { title: 'Before sleep azkar', ar: 'أذكار النوم', emoji: '🌙' },
 };
 /** The azkar card's sets (after-prayer azkar are ticked with each prayer instead). */
 /** One tick covers waking up and the morning azkar together. */

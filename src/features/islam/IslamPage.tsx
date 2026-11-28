@@ -13,7 +13,6 @@ import { useTableActions, useTableEveryone } from '@/hooks/useTable';
 import { useToday } from '@/hooks/useToday';
 import { tick } from '@/lib/alerts';
 import { cn } from '@/lib/cn';
-import { addDays } from '@/lib/date';
 import { t } from '@/lib/i18n';
 import { AZKAR, AZKAR_SETS, JUZ_AMMA_FROM, PRAYERS, SUNNAH, SURAHS, TOTAL_AYAHS, hijri } from '@/lib/islam';
 import { usePartnerStore } from '@/lib/partner';
@@ -64,11 +63,8 @@ function Dots({ n, of, accent = ACCENT }: { n: number; of: number; accent?: stri
 
 export function IslamPage() {
   const today = useToday();
-  const { mine, theirs, update, rows, left, right, canWrite } = useIslamDay(today);
+  const { mine, theirs, update, right, canWrite } = useIslamDay(today);
   const prayed = (d?: IslamDay) => PRAYERS.filter((p) => d?.prayers[p.key]).length;
-  // Pages read in the last 7 days, each.
-  const week = Array.from({ length: 7 }, (_, i) => addDays(today, -i));
-  const weekPages = (id?: string) => rows.filter((r) => r.by === id && week.includes(r.date)).reduce((a, r) => a + (r.pages || 0), 0);
   return (
     <>
       <PageHeader title={t('Islam')} subtitle={hijri()} />
@@ -259,84 +255,8 @@ export function IslamPage() {
 
         <QuranCard />
 
-        {/* reading */}
-        <Card title={t('Quran reading')} icon={BookOpen} accent={ACCENT}>
-          <div className="flex items-center gap-3">
-            <IconButton label={t('One page less')} className="size-11 bg-white/[0.05]" disabled={!canWrite || !(mine?.pages ?? 0)} onClick={() => update({ pages: Math.max(0, (mine?.pages ?? 0) - 1) })}>
-              <Minus size={18} />
-            </IconButton>
-            <div className="flex-1 text-center">
-              <div className="tabular text-3xl font-bold">{mine?.pages ?? 0}</div>
-              <div className="text-xs text-ink-3">{t('pages today')}</div>
-            </div>
-            <IconButton
-              label={t('One page more')}
-              className="size-11 bg-islam/20 text-islam"
-              disabled={!canWrite}
-              onClick={() => {
-                tick();
-                update({ pages: (mine?.pages ?? 0) + 1 });
-              }}
-            >
-              <Plus size={18} />
-            </IconButton>
-          </div>
-          <div className="mt-3 flex gap-2">
-            {[5, 10, 20].map((n) => (
-              <button key={n} type="button" disabled={!canWrite} onClick={() => update({ pages: (mine?.pages ?? 0) + n })} className="press h-9 flex-1 rounded-xl bg-white/[0.05] text-sm font-semibold text-ink-2">
-                +{n}
-              </button>
-            ))}
-          </div>
-          <div className="mt-3 grid grid-cols-2 gap-2 text-center text-xs text-ink-3">
-            <div className="rounded-2xl bg-white/[0.035] py-2">
-              <div className="tabular text-base font-bold text-ink">{weekPages(left?.id)}</div>
-              {left?.name} · {t('this week')}
-            </div>
-            {right && (
-              <div className="rounded-2xl bg-white/[0.035] py-2">
-                <div className="tabular text-base font-bold text-us">{weekPages(right.id)}</div>
-                {right.name} · {t('this week')}
-              </div>
-            )}
-          </div>
-        </Card>
-
-        <Tasbih />
       </div>
     </>
-  );
-}
-
-function Tasbih() {
-  const today = useToday();
-  const { mine, theirs, update, right, canWrite } = useIslamDay(today);
-  const n = mine?.tasbih ?? 0;
-  return (
-    <Card title={t('Tasbih')} icon={Sparkles} accent={ACCENT} action={
-      <IconButton label={t('Reset')} disabled={!canWrite || !n} onClick={() => update({ tasbih: 0 })}>
-        <RotateCcw size={16} />
-      </IconButton>
-    }>
-      <div className="flex flex-col items-center">
-        <button
-          type="button"
-          disabled={!canWrite}
-          onClick={() => {
-            tick();
-            update({ tasbih: n + 1 });
-          }}
-          className="press grid size-40 place-items-center rounded-full border border-islam/40 bg-islam/10 shadow-[0_0_40px_-12px_var(--color-islam)] active:scale-95"
-          aria-label={t('Count')}
-        >
-          <span>
-            <span className="tabular block text-5xl font-bold">{n}</span>
-            <span className="block text-xs text-ink-3">{n % 33 === 0 && n ? t('{n} × 33', { n: n / 33 }) : t('Tap to count')}</span>
-          </span>
-        </button>
-        {right && <p className="mt-3 text-xs text-ink-3">{t('{name} today: {n}', { name: right.name, n: theirs?.tasbih ?? 0 })}</p>}
-      </div>
-    </Card>
   );
 }
 
