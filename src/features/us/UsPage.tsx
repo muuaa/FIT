@@ -11,6 +11,7 @@ import { getProfile } from '@/lib/localDb';
 import { toast } from '@/stores/toastStore';
 import { NudgeBar, SideBySide } from './Together';
 import { GoalsCard } from './goals';
+import { LearningCard } from '@/features/life/learning';
 import { ReviewCard } from './review';
 import { TogetherTiles } from './collections';
 import { PicsCard } from './pics';
@@ -77,6 +78,7 @@ export function UsPage() {
         <SideBySide />
         <ReviewCard />
         <GoalsCard />
+        <LearningCard />
 
         <Card title={t('Shared lists')} icon={ListChecks} accent="var(--color-lists)" action={<Link to="/life/lists" className="text-xs font-semibold text-lists">{t('Open')}</Link>}>
           <p className="text-sm text-ink-3">{t('Groceries, chores, packing… one list you both tick off.')}</p>

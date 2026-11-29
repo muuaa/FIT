@@ -1,6 +1,7 @@
 /** Learning tracker: languages, skills, books, courses and hobbies, for each of you or both, with progress. */
 import { GraduationCap, Link2, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -257,5 +258,55 @@ function LearningSheet({ open, item, type: defaultType, onClose }: { open: boole
         <Field label={t('Note')} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('Optional')} />
       </div>
     </Sheet>
+  );
+}
+
+/** The Us tab's card: what you're learning, by kind, with what's in progress. */
+export function LearningCard() {
+  const { data: rows = [] } = useTable('learning');
+  const nameOf = useNameOf();
+  const doing = rows.filter((r) => r.status === 'doing').slice(0, 3);
+  const counts = LEARNING_TYPES.map((x) => ({ ...x, n: rows.filter((r) => r.type === x.value && r.status !== 'done').length })).filter((x) => x.n > 0);
+  return (
+    <Card
+      title={t('Learning')}
+      icon={GraduationCap}
+      accent={ACCENT}
+      action={
+        <Link to="/life/learning" className="text-xs font-semibold text-todo">
+          {t('Open')}
+        </Link>
+      }
+    >
+      {rows.length === 0 ? (
+        <Link to="/life/learning" className="press block rounded-2xl border border-dashed border-white/10 p-4 text-sm text-ink-3">
+          {t('Languages, skills, books, courses and hobbies you’re learning, with progress.')}
+        </Link>
+      ) : (
+        <>
+          <div className="flex flex-wrap gap-1.5">
+            {counts.map((x) => (
+              <Link key={x.value} to="/life/learning" onClick={() => localStorage.setItem('fit.learning.tab', x.value)} className="press rounded-full bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-ink-2">
+                {x.emoji} {t(x.label)} <span className="tabular text-ink-3">{x.n}</span>
+              </Link>
+            ))}
+          </div>
+          {doing.length > 0 && (
+            <ul className="mt-3 space-y-2">
+              {doing.map((r) => (
+                <li key={r.id}>
+                  <div className="flex items-center gap-2 text-sm">
+                    <span className="min-w-0 flex-1 truncate font-medium">{r.title}</span>
+                    <span className="text-xs text-ink-3">{nameOf(r.learner)}</span>
+                    {r.progress > 0 && <span className="tabular text-xs text-ink-3">{r.progress}%</span>}
+                  </div>
+                  <ProgressBar value={r.progress} max={100} accent={ACCENT} className="mt-1 h-1.5" />
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </Card>
   );
 }
