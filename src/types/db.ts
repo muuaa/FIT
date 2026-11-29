@@ -405,6 +405,11 @@ export interface IslamDay {
   /** Qiyam al-Layl (night prayer) and Witr. */
   qiyam?: boolean;
   witr?: boolean;
+  /** Duha prayer. */
+  duha?: boolean;
+  /** Daily wird & duaa, and memorizing Quran today. */
+  wird?: boolean;
+  quranToday?: boolean;
   /** Azkar sets finished today. */
   azkar: Partial<Record<'wakeup' | 'morning' | 'evening' | 'prayer' | 'sleep', boolean>>;
   /** How far into each zikr (`set.id` → count). */

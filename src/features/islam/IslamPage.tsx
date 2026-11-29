@@ -151,6 +151,23 @@ export function IslamPage() {
               );
             })}
           </div>
+          {/* Duha */}
+          <button
+            type="button"
+            disabled={!canWrite}
+            aria-pressed={Boolean(mine?.duha)}
+            onClick={() => {
+              tick();
+              update({ duha: !mine?.duha });
+            }}
+            className={cn('press mt-2 flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-start', mine?.duha ? 'bg-islam/15 ring-1 ring-islam/60' : 'bg-white/[0.04]')}
+          >
+            <span className="text-lg">☀️</span>
+            <span className="min-w-0 flex-1 text-sm font-semibold">
+              {t('Duha')} <span className="ms-1 text-xs font-normal text-ink-3" lang="ar">صلاة الضحى</span>
+            </span>
+            <span className={cn('grid size-6 shrink-0 place-items-center rounded-full', mine?.duha ? 'bg-islam text-bg' : 'border border-white/20')}>{mine?.duha && <Check size={14} strokeWidth={3} />}</span>
+          </button>
           {/* night prayer: Qiyam, and Isha's sunnah with Witr */}
           <div className="mt-2 grid grid-cols-2 gap-1.5">
             <button
@@ -209,7 +226,7 @@ export function IslamPage() {
                 </span>
               </div>
               <div className="tabular text-xs text-ink-3">
-                {t('Sunnah {n}/{of}', { n: SUNNAH.filter((p) => theirs?.sunnah?.[p.key]).length, of: SUNNAH.length })} · {t('Azkar {n}/5', { n: PRAYERS.filter((p) => theirs?.afterAzkar?.[p.key]).length })} · {t('Qiyam')} {theirs?.qiyam ? <span className="text-us">✓</span> : '—'} · {t('Witr')}{' '}
+                {t('Sunnah {n}/{of}', { n: SUNNAH.filter((p) => theirs?.sunnah?.[p.key]).length, of: SUNNAH.length })} · {t('Azkar {n}/5', { n: PRAYERS.filter((p) => theirs?.afterAzkar?.[p.key]).length })} · {t('Duha')} {theirs?.duha ? <span className="text-us">✓</span> : '—'} · {t('Qiyam')} {theirs?.qiyam ? <span className="text-us">✓</span> : '—'} · {t('Witr')}{' '}
                 {theirs?.witr ? <span className="text-us">✓</span> : '—'}
               </div>
             </div>
@@ -245,6 +262,47 @@ export function IslamPage() {
                   {right && (
                     <div className={cn('mt-1.5 text-[11px]', theirs?.azkar[s] ? 'text-us' : 'text-ink-3')}>
                       {right.name} {theirs?.azkar[s] ? '✓' : '…'}
+                    </div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </Card>
+
+        {/* daily */}
+        <Card title={t('Daily')} icon={Sparkles} accent={ACCENT}>
+          <div className="grid grid-cols-2 gap-2">
+            {(
+              [
+                { k: 'wird', title: 'Wird & duaa', ar: 'الورد والدعاء', emoji: '📿' },
+                { k: 'quranToday', title: 'Quran memorizing', ar: 'حفظ القرآن', emoji: '📖' },
+              ] as const
+            ).map((x) => {
+              const on = Boolean(mine?.[x.k]);
+              return (
+                <button
+                  key={x.k}
+                  type="button"
+                  disabled={!canWrite}
+                  aria-pressed={on}
+                  onClick={() => {
+                    tick();
+                    update({ [x.k]: !on });
+                  }}
+                  className={cn('press rounded-2xl p-3 text-start', on ? 'bg-islam/15 ring-1 ring-islam/60' : 'bg-white/[0.04]')}
+                >
+                  <div className="flex items-start justify-between">
+                    <span className="text-2xl">{x.emoji}</span>
+                    <span className={cn('grid size-6 place-items-center rounded-full', on ? 'bg-islam text-bg' : 'border border-white/20')}>{on && <Check size={14} strokeWidth={3} />}</span>
+                  </div>
+                  <div className="mt-1 text-sm font-semibold">{t(x.title)}</div>
+                  <div className="text-xs text-ink-3" lang="ar">
+                    {x.ar}
+                  </div>
+                  {right && (
+                    <div className={cn('mt-1.5 text-[11px]', theirs?.[x.k] ? 'text-us' : 'text-ink-3')}>
+                      {right.name} {theirs?.[x.k] ? '✓' : '…'}
                     </div>
                   )}
                 </button>
