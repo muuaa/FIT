@@ -16,6 +16,7 @@ import { cn } from '@/lib/cn';
 import { t } from '@/lib/i18n';
 import { AZKAR, AZKAR_SETS, JUZ_AMMA_FROM, PRAYERS, SUNNAH, SURAHS, TOTAL_AYAHS, hijri } from '@/lib/islam';
 import { usePartnerStore } from '@/lib/partner';
+import { changedHabits } from '@/lib/islamHabits';
 import { toast } from '@/stores/toastStore';
 import type { IslamDay, QuranProgress, QuranStatus } from '@/types/db';
 
@@ -38,13 +39,20 @@ function useIslamDay(date: string) {
   const { left, right, canWrite } = usePeople();
   const { data: rows = [] } = useTableEveryone('islam_days');
   const actions = useTableActions('islam_days');
+  const habitLogs = useTableActions('habit_logs');
   const mine = rows.find((r) => r.date === date && r.by === left?.id);
   const theirs = rows.find((r) => r.date === date && r.by === right?.id);
   const update = (patch: Partial<Omit<IslamDay, 'by' | 'date'>>) => {
     if (!canWrite) return;
     const { by: _by, ...base } = mine ?? { ...blank(date), by: '' };
     void _by;
-    actions.put({ ...base, ...patch, date, updated_at: new Date().toISOString() });
+    const next = { ...base, ...patch, date, updated_at: new Date().toISOString() };
+    actions.put(next);
+    // The same ticks are habits too (Morning azkar, Duha…): keep them in step.
+    for (const c of changedHabits(mine, next)) {
+      if (c.on) habitLogs.put({ habit_id: c.id, date });
+      else habitLogs.remove(`${c.id}|${date}`);
+    }
   };
   return { mine, theirs, update, rows, left, right, canWrite };
 }

@@ -26,6 +26,7 @@ const GoalsPage = lazy(() => import('@/features/us/goals').then((m) => ({ defaul
 const IslamPage = lazy(() => import('@/features/islam/IslamPage').then((m) => ({ default: m.IslamPage })));
 const QuranPage = lazy(() => import('@/features/islam/IslamPage').then((m) => ({ default: m.QuranPage })));
 const PicsPage = lazy(() => import('@/features/us/pics').then((m) => ({ default: m.PicsPage })));
+const LearningPage = lazy(() => import('@/features/life/learning').then((m) => ({ default: m.LearningPage })));
 const JournalPage = lazy(() => import('@/features/life/journal').then((m) => ({ default: m.JournalPage })));
 const ListsPage = lazy(() => import('@/features/life/lists').then((m) => ({ default: m.ListsPage })));
 const RemindersPage = lazy(() => import('@/features/reminders/RemindersPage').then((m) => ({ default: m.RemindersPage })));
@@ -72,6 +73,7 @@ export default function App() {
             <Route path="/life/mood" element={<CheckInPage />} />
             <Route path="/life/money" element={<MoneyPage />} />
             <Route path="/life/journal" element={<JournalPage />} />
+            <Route path="/life/learning" element={<LearningPage />} />
             <Route path="/us/review" element={<ReviewPage />} />
             <Route path="/us/wishlist" element={<WishlistPage />} />
             <Route path="/us/goals" element={<GoalsPage />} />

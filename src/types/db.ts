@@ -439,7 +439,7 @@ export interface QuranProgress {
 export interface Pic {
   id: string;
   /** What it is (older rows are photos). */
-  kind?: 'photo' | 'video' | 'link';
+  kind?: 'photo' | 'video' | 'link' | 'note';
   /** Path in file storage (photos and videos; empty for links). */
   path: string;
   mime?: string;
@@ -453,4 +453,24 @@ export interface Pic {
   created_at: string;
   /** Who hearted it. */
   hearts: string[];
+}
+
+export type LearningType = 'language' | 'skill' | 'book' | 'course' | 'hobby';
+export type LearningStatus = 'planned' | 'doing' | 'paused' | 'done';
+
+/** Something one (or both) of you is learning: a language, a skill, a book, a course, a hobby. */
+export interface LearningItem {
+  id: string;
+  title: string;
+  type: LearningType;
+  /** 'both' or a user id. */
+  learner: string;
+  status: LearningStatus;
+  /** 0–100. */
+  progress: number;
+  platform: string;
+  link: string;
+  note: string;
+  started: string | null;
+  created_at: string;
 }

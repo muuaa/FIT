@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, ChefHat, Flame, Receipt, Sparkles, StickyNote, Wallet } from 'lucide-react';
+import { BarChart3, BookOpen, ChefHat, Flame, GraduationCap, Receipt, Sparkles, StickyNote, Wallet } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Card } from '@/components/ui/Card';
@@ -10,12 +10,14 @@ import { useNotesSummary } from '@/features/admin/notes';
 import { t } from '@/lib/i18n';
 import { HabitsToday, useHabitsSummary } from './habits';
 import { useJournalSummary } from './journal';
+import { useLearningSummary } from './learning';
 import { useMoneySummary } from './money';
 
 function Tiles() {
   return (
     <div className="grid grid-cols-3 gap-2.5 md:grid-cols-4">
       <Tile to="/life/habits" icon={Flame} label={t('Habits')} value={useHabitsSummary()} accent="var(--color-habit)" />
+      <Tile to="/life/learning" icon={GraduationCap} label={t('Learning')} value={useLearningSummary()} accent="var(--color-todo)" />
       <Tile to="/life/money" icon={Wallet} label={t('Money')} value={useMoneySummary()} accent="var(--color-money)" />
       <Tile to="/life/bills" icon={Receipt} label={t('Bills')} value={useBillsSummary()} accent="var(--color-money)" />
       <Tile to="/life/meals" icon={ChefHat} label={t('Meals')} value={useMealsSummary()} accent="var(--color-fuel)" />

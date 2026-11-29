@@ -45,6 +45,7 @@ import type {
   IslamDay,
   QuranProgress,
   Pic,
+  LearningItem,
 } from '@/types/db';
 
 export interface WaterDay {
@@ -102,6 +103,7 @@ export interface Tables {
   islam_days: IslamDay;
   quran: QuranProgress;
   pics: Pic;
+  learning: LearningItem;
 }
 export type TableName = keyof Tables;
 
@@ -143,6 +145,7 @@ export const TABLE_NAMES: TableName[] = [
   'islam_days',
   'quran',
   'pics',
+  'learning',
 ];
 
 const BASE = 'fit.v1.';
@@ -175,7 +178,7 @@ let viewPerson: string | null = null;
  */
 export const JOINT_TABLES = new Set<string>([
   'todos', 'todo_done', 'expenses', 'home_settings', 'events', 'countdowns', 'goals', 'bills', 'meal_plan', 'chores',
-  'habits', 'habit_logs', 'journal', 'reviews', 'wishes', 'islam_days', 'quran', 'pics',
+  'habits', 'habit_logs', 'journal', 'reviews', 'wishes', 'islam_days', 'quran', 'pics', 'learning',
 ]);
 
 /** Shared tables where each row belongs to one of us (`by`): your habit ticks, your journal entry. */

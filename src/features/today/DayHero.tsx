@@ -11,6 +11,7 @@ import { useProfile } from '@/hooks/useProfile';
 import { useSupplementLogs, useSupplements } from '@/hooks/useSupplements';
 import { useTable, useTableActions } from '@/hooks/useTable';
 import { useToday } from '@/hooks/useToday';
+import { useHabitToIslam } from '@/hooks/useIslamHabitSync';
 import { useSetWater, useWater } from '@/hooks/useWater';
 import { useTodaySessions } from '@/hooks/useWorkouts';
 import { tick } from '@/lib/alerts';
@@ -51,6 +52,7 @@ function useDayItems(): Item[] {
   const me = useSession((st) => st.user);
   const partner = usePartnerStore((st) => st.partner);
   const habitActions = useTableActions('habit_logs');
+  const toIslam = useHabitToIslam();
 
   return useMemo(() => {
     const out: Item[] = [];
@@ -91,7 +93,11 @@ function useDayItems(): Item[] {
         label: `${h.emoji} ${h.name}`,
         done: logged.has(h.id),
         accent: 'var(--color-habit)',
-        act: () => (logged.has(h.id) ? habitActions.remove(`${h.id}|${today}`) : habitActions.put({ habit_id: h.id, date: today })),
+        act: () => {
+          toIslam(h.id, today, !logged.has(h.id));
+          if (logged.has(h.id)) habitActions.remove(`${h.id}|${today}`);
+          else habitActions.put({ habit_id: h.id, date: today });
+        },
       });
     for (const r of [...routines].sort((a, b) => a.position - b.position)) {
       const doneSteps = routineLogs.find((l) => l.routine_id === r.id && l.date === today)?.done.length ?? 0;
@@ -126,7 +132,7 @@ function useDayItems(): Item[] {
     }
     const pick = profile?.day_items;
     return pick ? out.filter((i) => pick.includes(i.kind)) : out;
-  }, [bills, chores, choreActions, me, partner, profile, sessions, ml, supps, taken, habits, habitLogs, routines, routineLogs, today, navigate, setWater, habitActions]);
+  }, [bills, chores, choreActions, me, partner, profile, sessions, ml, supps, taken, habits, habitLogs, routines, routineLogs, today, navigate, setWater, habitActions, toIslam]);
 }
 
 const KINDS: { kind: DayItemKind; label: string; hint: string }[] = [

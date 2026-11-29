@@ -3,7 +3,7 @@
  * Things can also arrive from other apps through the phone's Share menu (Android app).
  */
 import { useQuery } from '@tanstack/react-query';
-import { Camera, ClipboardPaste, ExternalLink, Heart, ImagePlus, Link2, Loader2, Play, Send, Trash2, X } from 'lucide-react';
+import { Camera, ClipboardPaste, ExternalLink, Heart, ImagePlus, Link2, Loader2, PenLine, Play, Send, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/AppShell';
@@ -129,7 +129,7 @@ function Media({ p, onOpen }: { p: Pic; onOpen?: () => void }) {
 
 // ---------------------------------------------------------------- sending
 
-type Draft = { kind: 'photo' | 'video'; file: Blob; name: string; preview: string } | { kind: 'link'; url: string };
+type Draft = { kind: 'photo' | 'video'; file: Blob; name: string; preview: string } | { kind: 'link'; url: string } | { kind: 'note' };
 
 function useSender() {
   const actions = useTableActions('pics');
@@ -181,16 +181,24 @@ function useSender() {
     };
   }, [linkUrl]);
 
+  const startNote = () => {
+    setCaption('');
+    setDraft({ kind: 'note' });
+  };
   const close = () => {
-    if (draft && draft.kind !== 'link') URL.revokeObjectURL(draft.preview);
+    if (draft && (draft.kind === 'photo' || draft.kind === 'video')) URL.revokeObjectURL(draft.preview);
     setDraft(null);
   };
   const send = async () => {
     if (!draft || !me) return;
     setBusy(true);
     try {
-      const base = { id: uid(), caption: caption.trim().slice(0, 140), by: me.id, created_at: new Date().toISOString(), hearts: [] as string[] };
-      if (draft.kind === 'link') {
+      const base = { id: uid(), caption: caption.trim().slice(0, draft.kind === 'note' ? 500 : 140), by: me.id, created_at: new Date().toISOString(), hearts: [] as string[] };
+      if (draft.kind === 'note') {
+        if (!caption.trim()) return;
+        actions.insert({ ...base, caption: caption.trim().slice(0, 500), kind: 'note', path: '' });
+        sendActivity('pic', { what: t('a note'), note: `: ${caption.trim().slice(0, 60)}` });
+      } else if (draft.kind === 'link') {
         if (!linkUrl) return;
         const p = preview ?? (await fetchPreview(linkUrl).catch(() => ({ title: null, image: null, site: null })));
         actions.insert({ ...base, kind: 'link', path: '', url: linkUrl, title: p.title, image: p.image, site: p.site });
@@ -224,9 +232,9 @@ function useSender() {
       <Sheet
         open={draft !== null}
         onClose={close}
-        title={draft?.kind === 'link' ? t('Share a post or link') : draft?.kind === 'video' ? t('Send a video') : t('Send a photo')}
+        title={draft?.kind === 'note' ? t('Write a note') : draft?.kind === 'link' ? t('Share a post or link') : draft?.kind === 'video' ? t('Send a video') : t('Send a photo')}
         footer={
-          <Button variant="primary" accent={ACCENT} size="lg" block disabled={busy || (draft?.kind === 'link' && !linkUrl)} onClick={() => void send()}>
+          <Button variant="primary" accent={ACCENT} size="lg" block disabled={busy || (draft?.kind === 'link' && !linkUrl) || (draft?.kind === 'note' && !caption.trim())} onClick={() => void send()}>
             {busy ? <Loader2 size={18} className="animate-spin" /> : <><Send size={16} /> {t('Send')}</>}
           </Button>
         }
@@ -252,26 +260,55 @@ function useSender() {
                 ))}
             </>
           )}
-          <Field label={t('Say something')} value={caption} onChange={(e) => setCaption(e.target.value)} placeholder={t('Optional')} maxLength={140} />
+          {draft?.kind === 'note' ? (
+            <textarea
+              value={caption}
+              onChange={(e) => setCaption(e.target.value)}
+              placeholder={t('Something sweet, a thank you, anything…')}
+              maxLength={500}
+              rows={5}
+              autoFocus
+              className="w-full resize-none rounded-2xl border border-white/[0.07] bg-white/[0.04] px-3.5 py-3 text-[16px] leading-relaxed text-ink outline-none placeholder:text-ink-3 focus:border-us/60"
+            />
+          ) : (
+            <Field label={t('Say something')} value={caption} onChange={(e) => setCaption(e.target.value)} placeholder={t('Optional')} maxLength={140} />
+          )}
         </div>
       </Sheet>
     </>
   );
-  return { openCamera: () => camera.current?.click(), openGallery: () => gallery.current?.click(), startLink, pickFile, ui };
+  return { openCamera: () => camera.current?.click(), openGallery: () => gallery.current?.click(), startLink, startNote, pickFile, ui };
 }
 
 function SendButtons({ sender }: { sender: ReturnType<typeof useSender> }) {
+  const items = [
+    { icon: Camera, label: t('Camera'), on: sender.openCamera, primary: true },
+    { icon: ImagePlus, label: t('Gallery'), on: sender.openGallery },
+    { icon: Link2, label: t('Link'), on: () => sender.startLink() },
+    { icon: PenLine, label: t('Note'), on: sender.startNote },
+  ];
   return (
-    <div className="grid grid-cols-3 gap-2">
-      <Button variant="primary" accent={ACCENT} onClick={sender.openCamera}>
-        <Camera size={16} /> {t('Camera')}
-      </Button>
-      <Button variant="secondary" onClick={sender.openGallery}>
-        <ImagePlus size={16} /> {t('Gallery')}
-      </Button>
-      <Button variant="secondary" onClick={() => sender.startLink()}>
-        <Link2 size={16} /> {t('Link')}
-      </Button>
+    <div className="grid grid-cols-4 gap-2">
+      {items.map(({ icon: Icon, label, on, primary }) => (
+        <button
+          key={label}
+          type="button"
+          onClick={on}
+          className={cn('press flex h-16 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-semibold', primary ? 'bg-us text-bg' : 'bg-white/[0.06] text-ink')}
+        >
+          <Icon size={19} />
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** A written note, shown as a card. */
+function NoteCard({ text }: { text: string }) {
+  return (
+    <div className="rounded-2xl bg-gradient-to-br from-us/25 via-us/10 to-accent/15 px-4 py-5">
+      <p className="whitespace-pre-wrap break-words text-[17px] font-medium leading-relaxed">💌 {text}</p>
     </div>
   );
 }
@@ -279,9 +316,15 @@ function SendButtons({ sender }: { sender: ReturnType<typeof useSender> }) {
 // ---------------------------------------------------------------- the Us tab's card
 
 function Thumb({ p }: { p: Pic }) {
-  const url = useUrl(kindOf(p) === 'link' ? '' : p.path);
+  const url = useUrl(kindOf(p) === 'link' || kindOf(p) === 'note' ? '' : p.path);
   const k = kindOf(p);
   if (k === 'link') return <LinkCard compact p={p} />;
+  if (k === 'note')
+    return (
+      <Link to="/us/pics" className="press block">
+        <NoteCard text={p.caption} />
+      </Link>
+    );
   return (
     <Link to="/us/pics" className="press relative block overflow-hidden rounded-2xl bg-white/[0.04]">
       {k === 'video' ? (
@@ -326,8 +369,8 @@ export function PicsCard() {
         <div className="mb-3">
           <Thumb p={latest} />
           <p className="mt-1.5 truncate text-xs text-ink-3">
-            {latest.by === me?.id ? t('You') : (partner?.name ?? '')} · {when(latest.created_at)}
-            {latest.caption ? ` · ${latest.caption}` : ''}
+            {latest.by === me?.id ? t('You') : latest.by === 'notion' ? t('From Notion') : (partner?.name ?? '')} · {when(latest.created_at)}
+            {latest.caption && kindOf(latest) !== 'note' ? ` · ${latest.caption}` : ''}
           </p>
         </div>
       ) : (
@@ -394,12 +437,12 @@ export function PicsPage() {
               <li key={p.id} className="glass rounded-[24px] p-2.5">
                 <div className="mb-2 flex items-center gap-2 px-1">
                   <span className={cn('size-2 rounded-full', mine ? 'bg-accent' : 'bg-us')} />
-                  <span className="text-sm font-semibold">{mine ? t('You') : (partner?.name ?? '')}</span>
+                  <span className="text-sm font-semibold">{mine ? t('You') : p.by === 'notion' ? t('From Notion') : (partner?.name ?? '')}</span>
                   <span className="text-xs text-ink-3">· {when(p.created_at)}</span>
                 </div>
-                {kindOf(p) === 'link' ? <LinkCard p={p} /> : <Media p={p} onOpen={() => setViewer(p.id)} />}
+                {kindOf(p) === 'note' ? <NoteCard text={p.caption} /> : kindOf(p) === 'link' ? <LinkCard p={p} /> : <Media p={p} onOpen={() => setViewer(p.id)} />}
                 <div className="mt-2 flex items-center gap-2 px-1">
-                  <p className="min-w-0 flex-1 break-words text-[15px]">{p.caption}</p>
+                  <p className="min-w-0 flex-1 break-words text-[15px]">{kindOf(p) === 'note' ? '' : p.caption}</p>
                   <button type="button" onClick={() => heart(p)} aria-label={t('Heart')} className="press flex items-center gap-1 rounded-full px-2 py-1">
                     <Heart size={20} className={hearted ? 'fill-us text-us' : 'text-ink-3'} />
                     {p.hearts.length > 0 && <span className="tabular text-xs text-ink-3">{p.hearts.length}</span>}

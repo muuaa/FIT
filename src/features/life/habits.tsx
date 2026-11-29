@@ -14,6 +14,7 @@ import { Empty } from '@/components/ui/States';
 import { WeekdayPicker } from '@/components/ui/WeekdayPicker';
 import { mine, useTable, useTableActions, useTableEveryone } from '@/hooks/useTable';
 import { useToday } from '@/hooks/useToday';
+import { useHabitToIslam } from '@/hooks/useIslamHabitSync';
 import { tick } from '@/lib/alerts';
 import { cn } from '@/lib/cn';
 import { addMonths, monthLabel, toISODate, weekdayNarrow } from '@/lib/date';
@@ -44,8 +45,10 @@ function useHabits() {
 function useToggleHabit() {
   const logs = useTableActions('habit_logs');
   const today = useToday();
+  const toIslam = useHabitToIslam();
   return (h: Habit, date: string, done: boolean) => {
     tick();
+    toIslam(h.id, date, !done);
     if (done) logs.remove(`${h.id}|${date}`);
     else {
       logs.put({ habit_id: h.id, date });
