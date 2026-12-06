@@ -30,9 +30,10 @@ export const TABS: Tab[] = [
   { to: '/life', label: 'Life', icon: Sparkles, accent: 'var(--color-life)' },
 ];
 
-/** The tab a path belongs to (most specific match wins). */
+/** The tab a path belongs to (most specific match wins). Pages outside the tabs (Settings…) belong to none. */
 export function tabFor(path: string): string {
-  let best = '/';
+  if (path === '/') return '/';
+  let best = '';
   let len = 0;
   for (const tab of TABS) {
     for (const p of [tab.to, ...(tab.also ?? [])]) {
@@ -45,7 +46,6 @@ export function tabFor(path: string): string {
   return best;
 }
 
-/** Floating frosted tab bar. */
 /** The tabs on screen (Us is closed while things are hidden). */
 function useTabs() {
   const hidden = usePrivacy((s) => s.hidden);

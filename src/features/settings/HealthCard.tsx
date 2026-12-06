@@ -58,7 +58,7 @@ export function HealthCard() {
               {busy ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />} {t('Sync now')}
             </Button>
             <Button variant="secondary" onClick={openHealthSettings}>
-              <ExternalLink size={16} /> {t('Health Connect')}
+              <ExternalLink size={16} /> {t('Manage')}
             </Button>
           </div>
         </div>
