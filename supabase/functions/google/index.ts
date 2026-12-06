@@ -1,4 +1,4 @@
-// Better Together <-> Google Calendar, fully connected (each person's main Google calendar).
+// Better <-> Google Calendar, fully connected (each person's main Google calendar).
 //
 //  POST {action:'status'}                          Who has connected Google (and whether it's set up).
 //  POST {action:'start'}                           Google sign-in address for this user.

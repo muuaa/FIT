@@ -67,7 +67,7 @@ export function WelcomeCard() {
       <div className="flex items-center gap-3 pe-10">
         <Logo size={44} />
         <div>
-          <h2 className="text-lg font-bold tracking-tight">{t('Welcome to Better Together')}</h2>
+          <h2 className="text-lg font-bold tracking-tight">{t('Welcome to Better')}</h2>
           <p className="text-xs text-ink-3">{t('Everything, together')}</p>
         </div>
       </div>

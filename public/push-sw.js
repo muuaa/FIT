@@ -1,10 +1,10 @@
-/* Better Together push notifications (loaded into the service worker). */
+/* Better push notifications (loaded into the service worker). */
 self.addEventListener('push', (event) => {
   let data = {};
   try {
     data = event.data ? event.data.json() : {};
   } catch {
-    data = { title: 'Better Together', body: event.data ? event.data.text() : '' };
+    data = { title: 'Better', body: event.data ? event.data.text() : '' };
   }
   const scope = self.registration.scope;
   // Always send the app icon: without one, Chrome on Android draws a grey letter from the site address.
@@ -17,7 +17,7 @@ self.addEventListener('push', (event) => {
     data: { url: data.url || scope },
     icon: scope + 'pwa-192.png',
   };
-  event.waitUntil(self.registration.showNotification(data.title || 'Better Together', options));
+  event.waitUntil(self.registration.showNotification(data.title || 'Better', options));
 });
 
 self.addEventListener('notificationclick', (event) => {

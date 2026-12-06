@@ -130,7 +130,7 @@ export function BackupCard() {
             id="backup-paste"
             value={pasted}
             onChange={(e) => setPasted(e.target.value)}
-            placeholder={t('Paste a Better Together backup here')}
+            placeholder={t('Paste a Better backup here')}
             className="h-28 w-full rounded-2xl border border-line bg-surface-2 p-3 font-mono text-xs text-ink outline-none"
           />
           <p className="text-xs text-ink-3">

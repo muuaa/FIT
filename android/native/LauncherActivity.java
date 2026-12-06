@@ -386,7 +386,7 @@ public class LauncherActivity extends Activity {
     private Uri sharedFile;
     private String sharedMime;
 
-    /** Share → Better Together: open the Shared page with the link, or with the photo/video. */
+    /** Share → Better: open the Shared page with the link, or with the photo/video. */
     private String shareUrl(Intent intent) {
         if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return null;
         String type = intent.getType() != null ? intent.getType() : "";

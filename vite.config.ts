@@ -24,8 +24,8 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'push-sw.js', 'badge-96.png'],
       manifest: {
         id: 'replete', // internal id: kept so installed copies update in place
-        name: 'Better Together',
-        short_name: 'Better Together',
+        name: 'Better',
+        short_name: 'Better',
         description: 'Your days, plans, health, money and home, shared by two.',
         theme_color: '#07080d',
         background_color: '#07080d',

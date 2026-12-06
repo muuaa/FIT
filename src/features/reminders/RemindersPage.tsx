@@ -273,7 +273,7 @@ function DeviceCard() {
         </div>
       ) : status === 'needs-install' ? (
         <p className="text-sm text-ink-2">
-          {t('On iPhone and iPad, notifications only work in the installed app. Add Better Together to your Home Screen (Settings → Install on your phone), open it from there, then come back here.')}
+          {t('On iPhone and iPad, notifications only work in the installed app. Add Better to your Home Screen (Settings → Install on your phone), open it from there, then come back here.')}
         </p>
       ) : status === 'blocked' ? (
         canOpenNotificationSettings() ? (
@@ -285,7 +285,7 @@ function DeviceCard() {
           </div>
         ) : (
           <p className="text-sm text-ink-2">
-            {t('Notifications are blocked for this app. Allow them in your phone’s settings (Settings → Apps → Better Together → Notifications), then come back here.')}
+            {t('Notifications are blocked for this app. Allow them in your phone’s settings (Settings → Apps → Better → Notifications), then come back here.')}
           </p>
         )
       ) : status === 'unsupported' ? (

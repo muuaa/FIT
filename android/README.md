@@ -1,4 +1,4 @@
-# Better Together for Android (APK)
+# Better for Android (APK)
 
 A Trusted Web Activity wrapper around https://muuaa.github.io/FIT/ built with Bubblewrap.
 The app inside updates automatically with the website; rebuild only to change the icon, name or splash.

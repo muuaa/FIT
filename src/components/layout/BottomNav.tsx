@@ -102,7 +102,7 @@ export function SideNav() {
     <nav className="glass-strong fixed inset-y-3 start-3 z-40 hidden w-60 flex-col rounded-[28px] p-3 lg:flex">
       <div className="mb-4 flex items-center gap-2.5 px-2 pt-2">
         <Logo size={36} />
-        <div className="text-[15px] font-bold leading-tight tracking-tight">Better Together</div>
+        <div className="text-[15px] font-bold leading-tight tracking-tight">Better</div>
       </div>
       <ul className="space-y-1">
         {tabs.map(({ to, label, icon: Icon, accent }) => {

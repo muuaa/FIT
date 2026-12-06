@@ -1,8 +1,8 @@
 {
   "packageId": "io.github.muuaa.bettertogether",
   "host": "muuaa.github.io",
-  "name": "Better Together",
-  "launcherName": "Better Together",
+  "name": "Better",
+  "launcherName": "Better",
   "display": "standalone",
   "themeColor": "#07080D",
   "themeColorDark": "#07080D",

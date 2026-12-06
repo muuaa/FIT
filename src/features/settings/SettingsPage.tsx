@@ -284,7 +284,7 @@ export function SettingsPage() {
         <BackupCard />
         <div className="flex flex-col items-center gap-1 pb-2 pt-4 text-center">
           <Logo size={36} />
-          <div className="text-sm font-semibold">{t('Better Together')}</div>
+          <div className="text-sm font-semibold">{t('Better')}</div>
           <div className="text-xs text-ink-3">{t('Everything, together')}</div>
           <AppVersion />
         </div>

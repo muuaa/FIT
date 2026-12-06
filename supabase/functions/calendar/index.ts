@@ -1,4 +1,4 @@
-// Better Together <-> Google Calendar, without signing in to Google inside the app.
+// Better <-> Google Calendar, without signing in to Google inside the app.
 //
 //  GET  ?feed=<token>                 Your shared Plan events as an .ics feed (Google Calendar
 //                                     subscribes to it: "Add calendar from URL").
@@ -63,7 +63,7 @@ async function householdFeed(token: string): Promise<Response> {
       updated: String(r.updated_at ?? ''),
     };
   });
-  return new Response(buildIcs(events, feed.tz, 'Better Together'), {
+  return new Response(buildIcs(events, feed.tz, 'Better'), {
     headers: { ...cors, 'Content-Type': 'text/calendar; charset=utf-8', 'Cache-Control': 'no-cache' },
   });
 }

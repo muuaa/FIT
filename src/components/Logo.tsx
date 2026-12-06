@@ -1,7 +1,7 @@
-/** Better Together mark: a day's progress ring with a spark in the middle. */
+/** Better mark: a day's progress ring with a spark in the middle. */
 export function Logo({ size = 40, className = '' }: { size?: number; className?: string }) {
   return (
-    <svg viewBox="0 0 512 512" width={size} height={size} className={className} role="img" aria-label="Better Together">
+    <svg viewBox="0 0 512 512" width={size} height={size} className={className} role="img" aria-label="Better">
       <defs>
         <linearGradient id="lg-bg" x1="0" y1="0" x2="0.4" y2="1">
           <stop offset="0" stopColor="#1d1936" />

@@ -609,10 +609,10 @@ export function importAll(json: string): void {
   try {
     data = JSON.parse(json) as Backup;
   } catch {
-    throw new Error(t('That file is not a Better Together backup (invalid JSON).'));
+    throw new Error(t('That file is not a Better backup (invalid JSON).'));
   }
   if (data?.app !== 'fit' || data.version !== 1 || typeof data.tables !== 'object') {
-    throw new Error(t('That file is not a Better Together backup.'));
+    throw new Error(t('That file is not a Better backup.'));
   }
   const me = personId();
   for (const t of TABLE_NAMES) {

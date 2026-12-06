@@ -1,4 +1,4 @@
-// Better Together: sends due reminders as web push notifications.
+// Better: sends due reminders as web push notifications.
 // Called every minute by pg_cron (header x-cron-secret), or by a signed-in user with {"test": true}
 // to send themselves a test notification.
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
@@ -103,7 +103,7 @@ const TEXT: Record<Lang, Record<string, [string, string]>> = {
     habits: ['🎯 Habits', '{left} habit(s) left today.'],
     review: ['🔄 Weekly review', 'How did your week go? Wins, what was hard, and one focus for next week.'],
     custom: ['🔔 Reminder', ''],
-    test: ['✅ Notifications are on', 'This is how Better Together reminders will look.'],
+    test: ['✅ Notifications are on', 'This is how Better reminders will look.'],
   },
   ar: {
     water: ['💧 اشرب الماء', 'شربت {ml} من {target} مل اليوم.'],
@@ -115,7 +115,7 @@ const TEXT: Record<Lang, Record<string, [string, string]>> = {
     habits: ['🎯 العادات', 'متبقٍ {left} عادة اليوم.'],
     review: ['🔄 مراجعة الأسبوع', 'كيف كان أسبوعك؟'],
     custom: ['🔔 تذكير', ''],
-    test: ['✅ الإشعارات مفعّلة', 'هكذا ستبدو تذكيرات Better Together.'],
+    test: ['✅ الإشعارات مفعّلة', 'هكذا ستبدو تذكيرات Better.'],
   },
 };
 const DAY: Record<Lang, Record<string, string>> = {

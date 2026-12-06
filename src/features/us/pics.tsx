@@ -374,7 +374,7 @@ export function PicsCard() {
           </p>
         </div>
       ) : (
-        <p className="mb-3 text-sm text-ink-2">{t('Send {name} photos, videos and posts (Instagram, TikTok, YouTube…). In other apps, tap Share → Better Together.', { name: partner?.name ?? t('your partner') })}</p>
+        <p className="mb-3 text-sm text-ink-2">{t('Send {name} photos, videos and posts (Instagram, TikTok, YouTube…). In other apps, tap Share → Better.', { name: partner?.name ?? t('your partner') })}</p>
       )}
       <SendButtons sender={sender} />
       {sender.ui}

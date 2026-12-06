@@ -161,7 +161,7 @@ function ListCard({ list, items, members }: { list: SharedList; items: SharedIte
             block
             variant="secondary"
             className="mt-2"
-            onClick={() => void navigator.share({ text: t('Join my “{name}” list in Better Together with code {code}', { name: list.name, code: list.join_code }) }).catch(() => undefined)}
+            onClick={() => void navigator.share({ text: t('Join my “{name}” list in Better with code {code}', { name: list.name, code: list.join_code }) }).catch(() => undefined)}
           >
             <Share2 size={16} /> {t('Send code')}
           </Button>

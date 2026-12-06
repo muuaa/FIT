@@ -1,4 +1,4 @@
-// Minimal iCalendar (.ics) reading and writing for Better Together's Google Calendar link.
+// Minimal iCalendar (.ics) reading and writing for Better's Google Calendar link.
 // Reading handles what Google's "secret address in iCal format" contains: timed and all-day events,
 // time zones, repeats (RRULE with DAILY/WEEKLY/MONTHLY/YEARLY, INTERVAL, COUNT, UNTIL, BYDAY,
 // BYMONTHDAY), skipped dates (EXDATE), moved/changed single occurrences (RECURRENCE-ID) and
@@ -353,7 +353,7 @@ export interface FeedEvent {
 export function buildIcs(events: FeedEvent[], tz: string, name: string): string {
   const zone = validTz(tz, 'UTC');
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Better Together//Plan//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:${esc(name)}`, `X-WR-TIMEZONE:${zone}`, 'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Better//Plan//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:${esc(name)}`, `X-WR-TIMEZONE:${zone}`, 'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H'];
   const rule: Record<string, string> = { weekly: 'FREQ=WEEKLY', monthly: 'FREQ=MONTHLY', yearly: 'FREQ=YEARLY' };
   for (const e of events) {
     const [y, m, d] = e.date.split('-');
