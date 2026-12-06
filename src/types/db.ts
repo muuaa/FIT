@@ -41,6 +41,8 @@ export interface Profile {
   day_items?: DayItemKind[];
   /** Partner activity notifications to receive (missing = on). */
   activity_prefs: Record<string, boolean>;
+  /** Show the period / cycle tracker for this person. */
+  track_cycle?: boolean;
   split_mode: SplitMode;
   default_rest_seconds: number;
 }
@@ -473,4 +475,12 @@ export interface LearningItem {
   note: string;
   started: string | null;
   created_at: string;
+}
+
+/** A period day (personal, one row per day). From Health Connect or logged by hand. */
+export interface PeriodDay {
+  date: string;
+  /** 1 light, 2 medium, 3 heavy. */
+  flow: number;
+  source: 'manual' | 'health';
 }

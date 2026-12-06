@@ -15,6 +15,7 @@ import { useActiveWorkout } from '@/stores/workoutStore';
 import { t } from '@/lib/i18n';
 import { dayLabel, dayTypeForDate } from '@/lib/split';
 import { SideBySide } from '@/features/us/Together';
+import { CycleCard } from './cycle';
 
 export function HealthPage() {
   const today = useToday();
@@ -40,6 +41,7 @@ export function HealthPage() {
             <Tile to="/progress" icon={LineChart} label={t('Progress')} value={t('Charts')} accent="var(--color-weight)" />
           </div>
           <SideBySide />
+          <CycleCard />
           <Card title={t('Calories')} icon={Flame} accent="var(--color-fuel)">
             <CalorieSummary profile={profile} date={today} />
           </Card>

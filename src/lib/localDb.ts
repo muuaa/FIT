@@ -46,6 +46,7 @@ import type {
   QuranProgress,
   Pic,
   LearningItem,
+  PeriodDay,
 } from '@/types/db';
 
 export interface WaterDay {
@@ -104,6 +105,7 @@ export interface Tables {
   quran: QuranProgress;
   pics: Pic;
   learning: LearningItem;
+  period_days: PeriodDay;
 }
 export type TableName = keyof Tables;
 
@@ -146,6 +148,7 @@ export const TABLE_NAMES: TableName[] = [
   'quran',
   'pics',
   'learning',
+  'period_days',
 ];
 
 const BASE = 'fit.v1.';
@@ -283,7 +286,7 @@ export function all<T extends TableName>(t: T): Tables[T][] {
 // ---------------------------------------------------------------- change tracking (for sync)
 
 /** Tables with at most one row per day, keyed by that date. */
-const DATE_KEYED = new Set<TableName>(['water_days', 'bodyweight_logs', 'sleep_logs', 'checkins', 'steps_days']);
+const DATE_KEYED = new Set<TableName>(['water_days', 'bodyweight_logs', 'sleep_logs', 'checkins', 'steps_days', 'period_days']);
 
 /** Stable id of a row within its table (some tables are keyed by date rather than an id). */
 export function rowKey<T extends TableName>(t: T, row: Tables[T]): string {

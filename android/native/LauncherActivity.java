@@ -559,6 +559,7 @@ public class LauncherActivity extends Activity {
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
         if (requestCode == ASK_NOTIFICATIONS) tellNotificationState();
+        if (requestCode == Health.REQUEST) web.evaluateJavascript("window.__btHealthPerm && window.__btHealthPerm('" + Health.status(this) + "')", null);
     }
 
     private void tellNotificationState() {
@@ -626,6 +627,41 @@ public class LauncherActivity extends Activity {
         @JavascriptInterface
         public void openExternal(String url) {
             main.post(() -> openOutside(Uri.parse(url)));
+        }
+
+        /** Health Connect: 'unsupported', 'none', 'partial' or 'granted'. */
+        @JavascriptInterface
+        public String healthStatus() {
+            return Health.status(LauncherActivity.this);
+        }
+
+        /** Ask for Health Connect access; the answer comes back through window.__btHealthPerm(status). */
+        @JavascriptInterface
+        public void healthConnect() {
+            main.post(() -> Health.requestPermissions(LauncherActivity.this));
+        }
+
+        /** Read the last `days` days; the data comes back through window.__btHealthData(json). */
+        @JavascriptInterface
+        public void healthRead(int days) {
+            Health.read(LauncherActivity.this, Math.max(1, Math.min(days, 60)), (json) -> main.post(() ->
+                    web.evaluateJavascript("window.__btHealthData && window.__btHealthData(" + org.json.JSONObject.quote(json) + ")", null)));
+        }
+
+        /** Health Connect's own screen, to change which data the app may read. */
+        @JavascriptInterface
+        public void healthSettings() {
+            main.post(() -> {
+                try {
+                    startActivity(new Intent("android.health.connect.action.HEALTH_HOME_SETTINGS"));
+                } catch (ActivityNotFoundException e) {
+                    try {
+                        startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+                    } catch (ActivityNotFoundException ignored) {
+                        // nothing to open
+                    }
+                }
+            });
         }
 
         @JavascriptInterface

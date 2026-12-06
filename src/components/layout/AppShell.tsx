@@ -12,6 +12,7 @@ import { useActiveWorkout, useRestStore } from '@/stores/workoutStore';
 import { BottomNav, SideNav } from './BottomNav';
 import { QuickAdd } from './QuickAdd';
 import { RestTimerBar } from './RestTimerBar';
+import { useAutoHealthSync } from '@/lib/health';
 
 export function WorkoutClock({ className = '' }: { className?: string }) {
   const active = useActiveWorkout();
@@ -151,6 +152,7 @@ function ViewingBanner() {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  useAutoHealthSync();
   const viewing = usePartnerStore((s) => s.viewing);
   const resting = useRestStore((s) => s.endsAt !== null) && !viewing;
   return (
