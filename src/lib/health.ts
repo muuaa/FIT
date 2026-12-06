@@ -4,7 +4,7 @@
  * your partner) as if you'd typed them in. Your own entries always win over imported ones.
  */
 import { useEffect } from 'react';
-import { all, currentNamespace, isViewingPartner, upsert } from './localDb';
+import { all, currentNamespace, isViewingPartner, readKey, remove, upsert, writeKey } from './localDb';
 import { queryClient } from './queryClient';
 
 export type HealthStatus = 'web' | 'unsupported' | 'none' | 'partial' | 'granted';
@@ -165,9 +165,29 @@ export async function syncHealth(days = 14): Promise<SyncResult> {
   return res;
 }
 
+/**
+ * One-time fix (Dec 2026): before phones were linked to their owner, Mustafa's phone synced his
+ * sleep into Bana's account while he was signed in as her. She has never used Health Connect, so
+ * everything marked as imported in her account is his: remove it, once.
+ */
+const WRONG_SYNC_ACCOUNT = 'e2acaea7-c300-4031-8ebd-72080d4e876c';
+function cleanWrongSyncOnce(): void {
+  if (currentNamespace() !== WRONG_SYNC_ACCOUNT || isViewingPartner() || readKey('fix_wrong_health_sync')) return;
+  // Once she links Health Connect herself, imported entries are hers: never touch them.
+  if (isMyHealth()) return writeKey('fix_wrong_health_sync', '1');
+  const wrong = all('sleep_logs').some((r) => r.note === HEALTH_NOTE) || all('period_days').some((r) => r.source === 'health');
+  if (!wrong) return; // not downloaded here yet (or already clean): look again next time
+  remove('sleep_logs', (r) => r.note === HEALTH_NOTE);
+  remove('period_days', (r) => r.source === 'health');
+  writeKey('fix_wrong_health_sync', '1');
+  for (const t of ['sleep_logs', 'period_days']) void queryClient.invalidateQueries({ queryKey: ['t', t] });
+}
+
 /** Quietly sync when the app opens or comes back, at most every 20 minutes. */
 export function useAutoHealthSync(): void {
   useEffect(() => {
+    // Wait until the account's data is on the phone before tidying it.
+    const fix = window.setTimeout(cleanWrongSyncOnce, 8000);
     const run = () => {
       if (healthStatus() !== 'granted' && healthStatus() !== 'partial') return;
       if (!isMyHealth()) return; // someone else's phone: never pull its data into this account
@@ -178,6 +198,7 @@ export function useAutoHealthSync(): void {
     window.addEventListener('btresume', run);
     return () => {
       window.clearTimeout(id);
+      window.clearTimeout(fix);
       window.removeEventListener('btresume', run);
     };
   }, []);
