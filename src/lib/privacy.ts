@@ -1,14 +1,17 @@
 /**
  * Quick hide: one tap hides everything about your partner on this phone (their name, their data,
  * the Us tab, shared things, their calendar). Showing it again needs your 4-digit PIN.
- * Per phone: it changes nothing for your partner or in your account.
+ * Kept per account on this phone: if the other person signs in here, it's theirs, not yours.
+ * It changes nothing for your partner or in your account.
  */
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { usePartnerStore, viewMe, type Partner } from './partner';
 
-const SETTINGS_KEY = 'fit.privacy';
-const HIDDEN_KEY = 'fit.privacy.hidden';
+// Whose Quick hide is loaded (the signed-in account on this phone).
+let owner: string | null = null;
+const SETTINGS_KEY = () => `fit.privacy.${owner}`;
+const HIDDEN_KEY = () => `fit.privacy.hidden.${owner}`;
 
 export interface PrivacySettings {
   /** SHA-256 of the PIN (with a salt). Empty = Quick hide is off. */
@@ -21,24 +24,27 @@ export interface PrivacySettings {
 }
 
 function load(): PrivacySettings | null {
+  if (!owner) return null;
   try {
-    const v = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? 'null') as PrivacySettings | null;
+    const v = JSON.parse(localStorage.getItem(SETTINGS_KEY()) ?? 'null') as PrivacySettings | null;
     return v?.pinHash ? v : null;
   } catch {
     return null;
   }
 }
 function save(v: PrivacySettings | null) {
+  if (!owner) return;
   try {
-    if (v) localStorage.setItem(SETTINGS_KEY, JSON.stringify(v));
-    else localStorage.removeItem(SETTINGS_KEY);
+    if (v) localStorage.setItem(SETTINGS_KEY(), JSON.stringify(v));
+    else localStorage.removeItem(SETTINGS_KEY());
   } catch {
     /* fine */
   }
 }
 function savedHidden(): boolean {
+  if (!owner) return false;
   try {
-    return localStorage.getItem(HIDDEN_KEY) === '1';
+    return localStorage.getItem(HIDDEN_KEY()) === '1';
   } catch {
     return false;
   }
@@ -51,12 +57,7 @@ interface PrivacyState {
   asking: boolean;
 }
 
-const initial = load();
-export const usePrivacy = create<PrivacyState>()(() => ({
-  settings: initial,
-  hidden: Boolean(initial) && (savedHidden() || Boolean(initial?.startHidden)),
-  asking: false,
-}));
+export const usePrivacy = create<PrivacyState>()(() => ({ settings: null, hidden: false, asking: false }));
 
 // While hidden, the partner is kept aside so nothing on any screen can show them.
 let stashed: Partner | null = null;
@@ -79,7 +80,17 @@ usePartnerStore.subscribe((s) => {
   if (usePrivacy.getState().hidden && s.partner) applyHidden();
 });
 usePrivacy.subscribe(applyHidden);
-applyHidden();
+
+/**
+ * Load the Quick hide of the account now signed in on this phone (null = signed out). Call before
+ * the partner is looked up, so nothing shows even for a moment.
+ */
+export function loadPrivacy(uid: string | null): void {
+  owner = uid;
+  stashed = null;
+  const settings = load();
+  usePrivacy.setState({ settings, hidden: Boolean(settings) && (savedHidden() || Boolean(settings?.startHidden)), asking: false });
+}
 
 async function hash(pin: string, salt: string): Promise<string> {
   const data = new TextEncoder().encode(`${salt}:${pin}`);
@@ -117,8 +128,8 @@ export function disablePrivacy(): void {
 
 export function setHidden(hidden: boolean): void {
   try {
-    if (hidden) localStorage.setItem(HIDDEN_KEY, '1');
-    else localStorage.removeItem(HIDDEN_KEY);
+    if (owner && hidden) localStorage.setItem(HIDDEN_KEY(), '1');
+    else if (owner) localStorage.removeItem(HIDDEN_KEY());
   } catch {
     /* fine */
   }

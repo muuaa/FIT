@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Toggle } from '@/components/ui/Toggle';
 import { useProfile, useUpdateProfile } from '@/hooks/useProfile';
-import { connectHealth, healthStatus, lastHealthSync, openHealthSettings, syncHealth, type HealthStatus } from '@/lib/health';
+import { claimHealth, connectHealth, healthStatus, isMyHealth, lastHealthSync, openHealthSettings, syncHealth, type HealthStatus } from '@/lib/health';
 import { t } from '@/lib/i18n';
 import { toast } from '@/stores/toastStore';
 
@@ -15,6 +15,7 @@ export function HealthCard() {
   const [status, setStatus] = useState<HealthStatus>(() => healthStatus());
   const [busy, setBusy] = useState(false);
   const [last, setLast] = useState(lastHealthSync());
+  const [mine, setMine] = useState(isMyHealth());
   useEffect(() => {
     const again = () => setStatus(healthStatus());
     window.addEventListener('btresume', again);
@@ -40,6 +41,11 @@ export function HealthCard() {
     else toast.info(t('Allow the data in Health Connect to bring it in.'));
   };
   const on = status === 'granted' || status === 'partial';
+  const takeOver = async () => {
+    claimHealth();
+    setMine(true);
+    await sync();
+  };
   return (
     <Card title={t('Health Connect')} icon={Activity} accent="var(--color-health)">
       <p className="text-sm text-ink-2">{t('Bring in steps, sleep, weight and period days from Samsung Health and other health apps, automatically.')}</p>
@@ -47,6 +53,14 @@ export function HealthCard() {
         <p className="mt-3 rounded-2xl bg-white/[0.035] px-3 py-2.5 text-sm text-ink-3">{t('This works in the Android app.')}</p>
       ) : status === 'unsupported' ? (
         <p className="mt-3 rounded-2xl bg-white/[0.035] px-3 py-2.5 text-sm text-ink-3">{t('This phone needs Android 14 or newer for Health Connect.')}</p>
+      ) : on && !mine ? (
+        <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.035] p-3">
+          <p className="text-sm text-ink-2">{t('Health Connect on this phone is linked to the other account, so its sleep and steps don’t come into yours.')}</p>
+          <p className="mt-1 text-xs text-ink-3">{t('Only switch if this is your phone now: from then on, this phone’s health data goes into your account instead.')}</p>
+          <Button variant="secondary" block className="mt-2" onClick={() => void takeOver()}>
+            {t('This is my phone: use it for me')}
+          </Button>
+        </div>
       ) : on ? (
         <div className="mt-3 space-y-2">
           <p className="text-sm text-health">

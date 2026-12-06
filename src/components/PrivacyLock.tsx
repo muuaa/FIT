@@ -4,7 +4,11 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Sheet';
 import { t } from '@/lib/i18n';
-import { checkPin, hideNow, setHidden, usePrivacy } from '@/lib/privacy';
+import { checkPin, disablePrivacy, hideNow, setHidden, usePrivacy } from '@/lib/privacy';
+import { Field } from '@/components/ui/Field';
+import { useSession } from '@/features/auth/session';
+import { supabase } from '@/lib/supabase';
+import { toast } from '@/stores/toastStore';
 import { tick } from '@/lib/alerts';
 import { cn } from '@/lib/cn';
 
@@ -48,20 +52,50 @@ export function PinPad({ onDone, busy }: { onDone: (pin: string) => void; busy?:
   );
 }
 
-/** Asks for the PIN to show everything again. */
+/** Asks for the PIN to show everything again (or the account password, if the PIN is forgotten). */
 export function UnhideSheet() {
   const asking = usePrivacy((s) => s.asking);
+  const email = useSession((s) => s.user?.email ?? '');
   const [wrong, setWrong] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [forgot, setForgot] = useState(false);
+  const [password, setPassword] = useState('');
+  const close = () => {
+    setWrong(false);
+    setForgot(false);
+    setPassword('');
+    usePrivacy.setState({ asking: false });
+  };
+  // Forgot the PIN: the account password proves it's you, and turns Quick hide off.
+  const withPassword = async () => {
+    if (!supabase || !email || !password) return;
+    setBusy(true);
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    setBusy(false);
+    if (error) return setWrong(true);
+    disablePrivacy();
+    close();
+    toast.info(t('Quick hide is off. Set a new PIN in Settings → Privacy.'));
+  };
+  if (forgot)
+    return (
+      <Sheet
+        open={asking}
+        onClose={close}
+        title={t('Forgot PIN')}
+        footer={
+          <Button variant="primary" size="lg" block disabled={busy || !password} onClick={() => void withPassword()}>
+            {busy ? <Loader2 size={18} className="animate-spin" /> : t('Continue')}
+          </Button>
+        }
+      >
+        <p className="mb-3 text-sm text-ink-2">{t('Enter your account password ({email}). This shows everything and turns Quick hide off.', { email })}</p>
+        <Field label={t('Password')} type="password" autoComplete="current-password" value={password} onChange={(e) => (setWrong(false), setPassword(e.target.value))} />
+        <p className={cn('mt-3 h-5 text-center text-sm', wrong ? 'text-danger' : 'text-transparent')}>{t('Wrong password')}</p>
+      </Sheet>
+    );
   return (
-    <Sheet
-      open={asking}
-      onClose={() => {
-        setWrong(false);
-        usePrivacy.setState({ asking: false });
-      }}
-      title={t('Enter PIN')}
-    >
+    <Sheet open={asking} onClose={close} title={t('Enter PIN')}>
       <PinPad
         busy={busy}
         onDone={(pin) => {
@@ -77,6 +111,9 @@ export function UnhideSheet() {
       />
       <p className={cn('mt-3 h-5 text-center text-sm', wrong ? 'text-danger' : 'text-transparent')}>{t('Wrong PIN')}</p>
       {busy && <Loader2 className="mx-auto animate-spin text-ink-3" size={16} />}
+      <button type="button" onClick={() => (setWrong(false), setForgot(true))} className="press mx-auto mt-1 block text-sm text-ink-3 underline underline-offset-4">
+        {t('Forgot PIN?')}
+      </button>
     </Sheet>
   );
 }

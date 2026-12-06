@@ -4,7 +4,7 @@
  * your partner) as if you'd typed them in. Your own entries always win over imported ones.
  */
 import { useEffect } from 'react';
-import { all, isViewingPartner, upsert } from './localDb';
+import { all, currentNamespace, isViewingPartner, upsert } from './localDb';
 import { queryClient } from './queryClient';
 
 export type HealthStatus = 'web' | 'unsupported' | 'none' | 'partial' | 'granted';
@@ -32,7 +32,38 @@ const bridge = () => (w.BTNative?.healthStatus ? w.BTNative : null);
 
 /** Marks sleep entries that came from Health Connect (so a later sync may update them). */
 export const HEALTH_NOTE = 'From Health Connect';
-const LAST_KEY = 'fit.health.last';
+const lastKey = () => `fit.health.last.${currentNamespace() ?? 'local'}`;
+/**
+ * Health Connect holds this PHONE's health data (its owner's watch, sleep…). It's linked to the
+ * account that connected it here, so if the other person signs in on this phone, their account
+ * never receives this phone's data by mistake.
+ */
+const OWNER_KEY = 'fit.health.owner';
+export function healthOwner(): string | null {
+  try {
+    return localStorage.getItem(OWNER_KEY);
+  } catch {
+    return null;
+  }
+}
+function setHealthOwner(uid: string) {
+  try {
+    localStorage.setItem(OWNER_KEY, uid);
+  } catch {
+    /* fine */
+  }
+}
+/** This phone's health data belongs to the account signed in now (or to nobody yet). */
+export function isMyHealth(): boolean {
+  const owner = healthOwner();
+  const me = currentNamespace();
+  return Boolean(me) && (!owner || owner === me);
+}
+/** Link this phone's Health Connect to the account signed in now. */
+export function claimHealth(): void {
+  const me = currentNamespace();
+  if (me) setHealthOwner(me);
+}
 
 export function healthStatus(): HealthStatus {
   const b = bridge();
@@ -44,6 +75,7 @@ export function healthStatus(): HealthStatus {
 export function connectHealth(): Promise<HealthStatus> {
   const b = bridge();
   if (!b?.healthConnect) return Promise.resolve(healthStatus());
+  claimHealth();
   return new Promise((resolve) => {
     w.__btHealthPerm = () => resolve(healthStatus());
     b.healthConnect!();
@@ -75,7 +107,7 @@ function readHealth(days: number): Promise<HealthDay[]> {
 
 export function lastHealthSync(): number {
   try {
-    return Number(localStorage.getItem(LAST_KEY) ?? 0);
+    return Number(localStorage.getItem(lastKey()) ?? 0);
   } catch {
     return 0;
   }
@@ -92,6 +124,8 @@ export interface SyncResult {
 export async function syncHealth(days = 14): Promise<SyncResult> {
   const res: SyncResult = { steps: 0, sleep: 0, weight: 0, period: 0 };
   if (isViewingPartner()) return res;
+  if (!isMyHealth()) throw new Error('This phone’s Health Connect is linked to the other account.');
+  claimHealth();
   const list = await readHealth(days);
   for (const d of list) {
     if (d.steps && d.steps > 0) {
@@ -122,7 +156,7 @@ export async function syncHealth(days = 14): Promise<SyncResult> {
     }
   }
   try {
-    localStorage.setItem(LAST_KEY, String(Date.now()));
+    localStorage.setItem(lastKey(), String(Date.now()));
   } catch {
     /* fine */
   }
@@ -136,6 +170,7 @@ export function useAutoHealthSync(): void {
   useEffect(() => {
     const run = () => {
       if (healthStatus() !== 'granted' && healthStatus() !== 'partial') return;
+      if (!isMyHealth()) return; // someone else's phone: never pull its data into this account
       if (Date.now() - lastHealthSync() < 20 * 60_000) return;
       void syncHealth(3).catch(() => undefined);
     };

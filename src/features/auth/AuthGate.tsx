@@ -9,6 +9,7 @@ import { Spinner } from '@/components/ui/States';
 import { getProfile, setNamespace } from '@/lib/localDb';
 import { migrateLegacyIntoAccount } from '@/lib/migrate';
 import { refreshPush } from '@/lib/push';
+import { loadPrivacy } from '@/lib/privacy';
 import { cloudEnabled, supabase } from '@/lib/supabase';
 import { hasSyncedBefore, startSync, stopSync, syncNow, useSyncStore } from '@/lib/sync';
 import { toast } from '@/stores/toastStore';
@@ -41,6 +42,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
       if (activeUser.current === uid) return;
       activeUser.current = uid;
       setNamespace(uid);
+      loadPrivacy(uid); // before the partner is looked up: if this account hides them, nothing shows
       qc.clear();
       useSession.setState({ user: { id: uid, email } });
       startSync(uid, () => qc.invalidateQueries());
@@ -97,6 +99,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
         activeUser.current = null;
         stopSync();
         setNamespace('signed-out');
+        loadPrivacy(null);
         useSession.setState({ user: null });
         qc.clear();
         setPhase('signedOut');

@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { usePartnerStore, viewMe } from '@/lib/partner';
 import { setNamespace } from '@/lib/localDb';
 import { disablePush } from '@/lib/push';
+import { loadPrivacy } from '@/lib/privacy';
 import { supabase } from '@/lib/supabase';
 import { stopSync, useSyncStore } from '@/lib/sync';
 import { useRestStore, useWorkoutStore } from '@/stores/workoutStore';
@@ -26,6 +27,8 @@ export async function signOut(): Promise<void> {
   stopSync();
   useWorkoutStore.getState().setActive(null);
   useRestStore.getState().stop();
+  // Quick hide stays set up for this account on this phone; it just isn't loaded while signed out.
+  loadPrivacy(null);
   setNamespace('signed-out');
   useSession.setState({ user: null });
   await supabase?.auth.signOut({ scope: 'local' }).catch(() => undefined);
