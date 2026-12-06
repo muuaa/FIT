@@ -15,6 +15,8 @@ import { RestTimerBar } from './RestTimerBar';
 import { useAutoHealthSync } from '@/lib/health';
 import { askToShow, useAutoHide, usePrivacy } from '@/lib/privacy';
 import { HideButton, UnhideSheet } from '@/components/PrivacyLock';
+import { UpdateNotice } from '@/components/UpdateNotice';
+import { useUpdateChecks } from '@/lib/updates';
 
 /** Hold the page title for 5 seconds to show hidden things again (asks for the PIN). */
 function useUnhidePress() {
@@ -173,6 +175,7 @@ function ViewingBanner() {
 export function AppShell({ children }: { children: ReactNode }) {
   useAutoHealthSync();
   useAutoHide();
+  useUpdateChecks();
   const hidden = usePrivacy((s) => s.hidden);
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -197,6 +200,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {viewing ? <ViewingBanner /> : <RestTimerBar />}
       {!viewing && <QuickAdd />}
       <UnhideSheet />
+      <UpdateNotice />
       <BottomNav />
       <SideNav />
     </div>
