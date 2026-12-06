@@ -38,7 +38,8 @@ const lastKey = () => `fit.health.last.${currentNamespace() ?? 'local'}`;
  * account that connected it here, so if the other person signs in on this phone, their account
  * never receives this phone's data by mistake.
  */
-const OWNER_KEY = 'fit.health.owner';
+// v2: links made before ownership was checked strictly are dropped; each phone's owner confirms once.
+const OWNER_KEY = 'fit.health.owner.v2';
 export function healthOwner(): string | null {
   try {
     return localStorage.getItem(OWNER_KEY);
@@ -53,11 +54,10 @@ function setHealthOwner(uid: string) {
     /* fine */
   }
 }
-/** This phone's health data belongs to the account signed in now (or to nobody yet). */
+/** This phone's health data is confirmed as belonging to the account signed in now. */
 export function isMyHealth(): boolean {
-  const owner = healthOwner();
   const me = currentNamespace();
-  return Boolean(me) && (!owner || owner === me);
+  return Boolean(me) && healthOwner() === me;
 }
 /** Link this phone's Health Connect to the account signed in now. */
 export function claimHealth(): void {
