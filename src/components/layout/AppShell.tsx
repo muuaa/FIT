@@ -2,8 +2,8 @@ import { ArrowLeftRight, ChevronLeft, Eye, Loader2, Settings } from 'lucide-reac
 import { cn } from '@/lib/cn';
 import { usePartnerStore, viewMe, viewPartner } from '@/lib/partner';
 import { toast } from '@/stores/toastStore';
-import { useEffect, useState, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useNow } from '@/hooks/useNow';
 import { formatClock } from '@/lib/format';
 import { t } from '@/lib/i18n';
@@ -13,6 +13,21 @@ import { BottomNav, SideNav } from './BottomNav';
 import { QuickAdd } from './QuickAdd';
 import { RestTimerBar } from './RestTimerBar';
 import { useAutoHealthSync } from '@/lib/health';
+import { askToShow, useAutoHide, usePrivacy } from '@/lib/privacy';
+import { HideButton, UnhideSheet } from '@/components/PrivacyLock';
+
+/** Hold the page title for a moment to show hidden things again (asks for the PIN). */
+function useUnhidePress() {
+  const hidden = usePrivacy((s) => s.hidden);
+  const timer = useRef<number | undefined>(undefined);
+  const start = () => {
+    if (!hidden) return;
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(askToShow, 700);
+  };
+  const stop = () => window.clearTimeout(timer.current);
+  return { onPointerDown: start, onPointerUp: stop, onPointerLeave: stop, onPointerCancel: stop, onContextMenu: (e: React.MouseEvent) => hidden && e.preventDefault() };
+}
 
 export function WorkoutClock({ className = '' }: { className?: string }) {
   const active = useActiveWorkout();
@@ -52,6 +67,7 @@ export function PageHeader({
   const navigate = useNavigate();
   const scrolled = useScrolled();
   const compact = Boolean(back) || scrolled;
+  const longPress = useUnhidePress();
   return (
     <>
       <header
@@ -89,6 +105,7 @@ export function PageHeader({
             </button>
           )}
           {right}
+          <HideButton />
           <PersonSwitch />
           <Link to="/settings" aria-label={t('Settings')} className="press grid size-10 place-items-center rounded-full text-ink-2">
             <Settings size={21} />
@@ -98,7 +115,9 @@ export function PageHeader({
       {!back && (
         <div className="animate-page mb-5 mt-1">
           {subtitle && <p className="text-[13px] font-medium uppercase tracking-[0.08em] text-ink-3">{subtitle}</p>}
-          <h1 className="text-[34px] font-bold leading-[1.1] tracking-[-0.02em]">{title}</h1>
+          <h1 className="select-none text-[34px] font-bold leading-[1.1] tracking-[-0.02em]" {...longPress}>
+            {title}
+          </h1>
         </div>
       )}
       {back && <div className="mb-3" />}
@@ -153,6 +172,14 @@ function ViewingBanner() {
 
 export function AppShell({ children }: { children: ReactNode }) {
   useAutoHealthSync();
+  useAutoHide();
+  const hidden = usePrivacy((s) => s.hidden);
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    // Hidden: nothing about your partner, so the Us pages are closed.
+    if (hidden && (pathname.startsWith('/us') || pathname.startsWith('/life/lists'))) navigate('/', { replace: true });
+  }, [hidden, pathname, navigate]);
   const viewing = usePartnerStore((s) => s.viewing);
   const resting = useRestStore((s) => s.endsAt !== null) && !viewing;
   return (
@@ -169,6 +196,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </main>
       {viewing ? <ViewingBanner /> : <RestTimerBar />}
       {!viewing && <QuickAdd />}
+      <UnhideSheet />
       <BottomNav />
       <SideNav />
     </div>

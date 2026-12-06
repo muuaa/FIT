@@ -21,6 +21,7 @@ import { BackupCard } from './BackupCard';
 import { AccountCard } from './AccountCard';
 import { InstallCard } from './InstallCard';
 import { HealthCard } from './HealthCard';
+import { PrivacyCard } from './PrivacyCard';
 
 type Form = Record<
   'display_name' | 'kcal_target' | 'protein_target_g' | 'carbs_target_g' | 'fat_target_g' | 'water_target_ml' | 'bottle_ml' | 'water_step_ml' | 'steps_target' | 'sleep_target_h' | 'monthly_budget' | 'default_rest_seconds',
@@ -141,6 +142,7 @@ export function SettingsPage() {
             <ChevronRight size={18} className="text-ink-3 rtl:-scale-x-100" />
           </Link>
         )}
+        <PrivacyCard />
         <HealthCard />
         <Card title={t('Profile')} icon={User}>
           <Field label={t('Display name')} value={form.display_name} onChange={set('display_name')} />

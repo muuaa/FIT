@@ -9,6 +9,7 @@ import { TodosForDay } from '@/features/life/todos';
 import { useTable } from '@/hooks/useTable';
 import { useToday } from '@/hooks/useToday';
 import { useProfile } from '@/hooks/useProfile';
+import { usePrivacy } from '@/lib/privacy';
 import { cn } from '@/lib/cn';
 import { addDays, addMonths, monthLabel, parseISODate, relativeDay, weekdayNarrow } from '@/lib/date';
 import { Segmented } from '@/components/ui/Segmented';
@@ -145,9 +146,11 @@ export function PlanPage() {
       /* fine */
     }
   };
-  const [show, setShowState] = useState(savedWho);
+  const [whoPicked, setShowState] = useState(savedWho);
+  const hiddenMode = usePrivacy((s) => s.hidden);
+  const show = hiddenMode ? { me: true, them: false, both: false } : whoPicked;
   const toggleWho = (k: Whose) => {
-    const next = { ...show, [k]: !show[k] };
+    const next = { ...whoPicked, [k]: !whoPicked[k] };
     setShowState(next);
     try {
       localStorage.setItem(WHO_KEY, JSON.stringify(next));
@@ -262,7 +265,7 @@ export function PlanPage() {
           { value: 'list', label: t('List') },
         ]}
       />
-      <div className="mb-2 flex gap-1.5" role="group" aria-label={t('Whose plans')}>
+      <div className={cn('mb-2 flex gap-1.5', hiddenMode && 'hidden')} role="group" aria-label={t('Whose plans')}>
         {(
           [
             { k: 'me', label: t('Me') },

@@ -3,6 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/cn';
 import { Logo } from '@/components/Logo';
 import { tick } from '@/lib/alerts';
+import { usePrivacy } from '@/lib/privacy';
 import { t } from '@/lib/i18n';
 
 interface Tab {
@@ -45,13 +46,20 @@ export function tabFor(path: string): string {
 }
 
 /** Floating frosted tab bar. */
+/** The tabs on screen (Us is closed while things are hidden). */
+function useTabs() {
+  const hidden = usePrivacy((s) => s.hidden);
+  return hidden ? TABS.filter((x) => x.to !== '/us') : TABS;
+}
+
 export function BottomNav() {
   const { pathname } = useLocation();
   const current = tabFor(pathname);
+  const tabs = useTabs();
   return (
     <nav className="pb-safe pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 lg:hidden">
-      <ul className="glass-strong pointer-events-auto mx-auto mb-2 grid h-[66px] max-w-lg grid-cols-6 rounded-[26px] px-1 md:mb-4 md:max-w-xl">
-        {TABS.map(({ to, label, icon: Icon, accent }) => {
+      <ul className={cn('glass-strong pointer-events-auto mx-auto mb-2 grid h-[66px] max-w-lg rounded-[26px] px-1 md:mb-4 md:max-w-xl', tabs.length === 6 ? 'grid-cols-6' : 'grid-cols-5')}>
+        {tabs.map(({ to, label, icon: Icon, accent }) => {
           const active = current === to;
           return (
             <li key={to}>
@@ -89,6 +97,7 @@ export function BottomNav() {
 export function SideNav() {
   const { pathname } = useLocation();
   const current = tabFor(pathname);
+  const tabs = useTabs();
   return (
     <nav className="glass-strong fixed inset-y-3 start-3 z-40 hidden w-60 flex-col rounded-[28px] p-3 lg:flex">
       <div className="mb-4 flex items-center gap-2.5 px-2 pt-2">
@@ -96,7 +105,7 @@ export function SideNav() {
         <div className="text-[15px] font-bold leading-tight tracking-tight">Better Together</div>
       </div>
       <ul className="space-y-1">
-        {TABS.map(({ to, label, icon: Icon, accent }) => {
+        {tabs.map(({ to, label, icon: Icon, accent }) => {
           const active = current === to;
           return (
             <li key={to}>
