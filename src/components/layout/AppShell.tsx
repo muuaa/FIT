@@ -16,14 +16,14 @@ import { useAutoHealthSync } from '@/lib/health';
 import { askToShow, useAutoHide, usePrivacy } from '@/lib/privacy';
 import { HideButton, UnhideSheet } from '@/components/PrivacyLock';
 
-/** Hold the page title for a moment to show hidden things again (asks for the PIN). */
+/** Hold the page title for 5 seconds to show hidden things again (asks for the PIN). */
 function useUnhidePress() {
   const hidden = usePrivacy((s) => s.hidden);
   const timer = useRef<number | undefined>(undefined);
   const start = () => {
     if (!hidden) return;
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(askToShow, 700);
+    timer.current = window.setTimeout(askToShow, 5000);
   };
   const stop = () => window.clearTimeout(timer.current);
   return { onPointerDown: start, onPointerUp: stop, onPointerLeave: stop, onPointerCancel: stop, onContextMenu: (e: React.MouseEvent) => hidden && e.preventDefault() };

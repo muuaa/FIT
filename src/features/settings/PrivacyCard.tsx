@@ -7,7 +7,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { Toggle } from '@/components/ui/Toggle';
 import { PinPad } from '@/components/PrivacyLock';
 import { t } from '@/lib/i18n';
-import { askToShow, checkPin, disablePrivacy, enablePrivacy, hideNow, updatePrivacy, usePrivacy } from '@/lib/privacy';
+import { checkPin, disablePrivacy, enablePrivacy, hideNow, updatePrivacy, usePrivacy } from '@/lib/privacy';
 import { usePartnerStore } from '@/lib/partner';
 import { toast } from '@/stores/toastStore';
 
@@ -19,6 +19,8 @@ export function PrivacyCard() {
   const [step, setStep] = useState<Step>(null);
   const [error, setError] = useState('');
   const who = partner?.name ?? t('your partner');
+  // While hidden, there's no sign of Quick hide at all (hold a page title for 5 seconds instead).
+  if (hidden) return null;
   const done = (pin: string) => {
     if (!step) return;
     if (step.kind === 'new') {
@@ -54,19 +56,12 @@ export function PrivacyCard() {
             {t('Set up Quick hide')}
           </Button>
         </>
-      ) : hidden ? (
-        <>
-          <p className="text-sm text-ink-2">{t('Hidden. Hold any page title, or tap below, and enter your PIN to show everything.')}</p>
-          <Button variant="primary" block className="mt-3" onClick={askToShow}>
-            {t('Show everything')}
-          </Button>
-        </>
       ) : (
         <div className="space-y-3">
           <Button variant="primary" block onClick={hideNow}>
             <EyeOff size={16} /> {t('Hide now')}
           </Button>
-          <p className="text-xs text-ink-3">{t('Or tap the eye at the top of any page. To show again: hold the page title and enter your PIN.')}</p>
+          <p className="text-xs text-ink-3">{t('Or tap the eye at the top of any page. To show again: hold the page title for 5 seconds and enter your PIN.')}</p>
           <label className="flex items-center justify-between gap-3 rounded-2xl bg-white/[0.035] px-3 py-2.5">
             <span>
               <span className="block text-sm font-medium">{t('Hide whenever I leave the app')}</span>
