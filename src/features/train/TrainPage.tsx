@@ -3,6 +3,7 @@ import { t , tn} from '@/lib/i18n';
 import { useState } from 'react';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Button, IconButton } from '@/components/ui/Button';
+import { Select } from '@/components/ui/Select';
 import { Field } from '@/components/ui/Field';
 import { Card } from '@/components/ui/Card';
 import { Spinner } from '@/components/ui/States';
@@ -105,19 +106,15 @@ export function SplitEditor() {
                 {WEEK_ORDER.map((wd) => (
                   <li key={wd} className="flex items-center gap-2">
                     <span className={cn('w-12 text-sm font-semibold', wd === today ? 'text-lift-2' : 'text-ink-2')}>{weekdayShort(wd)}</span>
-                    <select
-                      aria-label={weekdayShort(wd)}
+                    <Select
+                      size="sm"
+                      className="flex-1"
+                      label={weekdayShort(wd)}
                       value={split.week[wd] ?? ''}
-                      onChange={(e) => setWeekday(wd, e.target.value || null)}
-                      className="h-10 min-w-0 flex-1 rounded-xl border border-white/[0.07] bg-surface-2 px-3 text-sm text-ink outline-none"
-                    >
-                      <option value="">{t('Rest')}</option>
-                      {split.days.map((d) => (
-                        <option key={d.id} value={d.id}>
-                          {d.name}
-                        </option>
-                      ))}
-                    </select>
+                      accent="var(--color-lift)"
+                      onChange={(v) => setWeekday(wd, v || null)}
+                      options={[{ value: '', label: t('Rest') }, ...split.days.map((d) => ({ value: d.id, label: d.name }))]}
+                    />
                   </li>
                 ))}
               </ul>

@@ -3,6 +3,7 @@ import { t } from '@/lib/i18n';
 import { useEffect, useRef } from 'react';
 import { restFinishedAlert } from '@/lib/alerts';
 import { formatClock } from '@/lib/format';
+import { formatClockTime } from '@/components/ui/TimePicker';
 import { useNow } from '@/hooks/useNow';
 import { toast } from '@/stores/toastStore';
 import { useRestStore } from '@/stores/workoutStore';
@@ -31,40 +32,61 @@ export function RestTimerBar() {
   if (!endsAt) return null;
   const pct = duration > 0 ? (remaining / duration) * 100 : 0;
 
+  const left = Math.ceil(remaining);
+  const R = 19;
+  const C = 2 * Math.PI * R;
+  const ending = left <= 5;
+
   return (
     <div className="fixed inset-x-0 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 px-3 pb-2 lg:bottom-4 lg:ps-64">
-      <div className="animate-fade relative mx-auto flex max-w-lg items-center gap-2 overflow-hidden glass-strong rounded-2xl border-lift/30 py-2 ps-4 pe-2">
-        <div
-          className="absolute inset-y-0 start-0 bg-lift/12 transition-[width] duration-200"
-          style={{ width: `${pct}%` }}
-        />
-        <Timer size={18} className="relative text-lift" />
-        <div className="relative flex-1">
-          <div className="text-[11px] uppercase tracking-wider text-ink-3">{t('Rest')}</div>
-          <div className="tabular text-xl font-bold leading-none text-lift">{formatClock(Math.ceil(remaining))}</div>
+      <div
+        role="timer"
+        aria-label={t('Rest')}
+        className="animate-fade relative mx-auto flex max-w-lg items-center gap-3 overflow-hidden glass-strong rounded-[26px] border-lift/25 py-2 ps-2 pe-2 shadow-[0_18px_40px_-18px_var(--color-lift)]"
+      >
+        <div className="relative grid size-12 shrink-0 place-items-center">
+          <svg viewBox="0 0 48 48" className="absolute inset-0 -rotate-90">
+            <circle cx="24" cy="24" r={R} fill="none" stroke="currentColor" strokeWidth="4" className="text-white/[0.08]" />
+            <circle
+              cx="24"
+              cy="24"
+              r={R}
+              fill="none"
+              stroke="var(--color-lift)"
+              strokeWidth="4"
+              strokeLinecap="round"
+              strokeDasharray={C}
+              strokeDashoffset={C * (1 - pct / 100)}
+              className="transition-[stroke-dashoffset] duration-200 ease-linear"
+            />
+          </svg>
+          <Timer size={17} className={ending ? 'animate-pulse text-lift' : 'text-lift'} />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className={`tabular text-[26px] font-bold leading-none tracking-tight ${ending ? 'text-lift' : 'text-ink'}`}>{formatClock(left)}</div>
+          <div className="mt-1 text-[11px] font-medium text-ink-3">
+            {t('Rest')} · {t('ends {time}', { time: formatClockTime(new Date(endsAt)) })}
+          </div>
         </div>
         <button
           type="button"
           aria-label={t('Subtract 15 seconds')}
           onClick={() => extend(-15)}
-          className="relative grid h-10 w-12 place-items-center rounded-xl bg-surface-3 text-xs font-semibold active:scale-95"
+          className="press tabular flex h-11 items-center gap-0.5 rounded-2xl bg-white/[0.06] px-2.5 text-xs font-semibold text-ink-2"
         >
-          <span className="flex items-center"><Minus size={12} />15</span>
+          <Minus size={12} />
+          15
         </button>
         <button
           type="button"
           aria-label={t('Add 15 seconds')}
           onClick={() => extend(15)}
-          className="relative grid h-10 w-12 place-items-center rounded-xl bg-surface-3 text-xs font-semibold active:scale-95"
+          className="press tabular flex h-11 items-center gap-0.5 rounded-2xl bg-white/[0.06] px-2.5 text-xs font-semibold text-ink-2"
         >
-          <span className="flex items-center"><Plus size={12} />15</span>
+          <Plus size={12} />
+          15
         </button>
-        <button
-          type="button"
-          aria-label={t('Skip rest')}
-          onClick={stop}
-          className="relative grid size-10 place-items-center rounded-xl text-ink-2 active:scale-95"
-        >
+        <button type="button" aria-label={t('Skip rest')} onClick={stop} className="press grid size-11 place-items-center rounded-2xl bg-lift text-bg">
           <X size={18} />
         </button>
       </div>

@@ -40,7 +40,7 @@ export function RestPresets() {
               current === s ? 'bg-lift text-bg' : 'bg-surface-2 text-ink-2',
             )}
           >
-            {s}s
+            {formatClock(s)}
           </button>
         ))}
         <button
@@ -88,7 +88,7 @@ export function RestPresets() {
               setCustomOpen(false);
             }}
           >
-            Use {parsed ? formatClock(parsed) : '—'}
+            {t('Use {time}', { time: parsed ? formatClock(parsed) : '—' })}
           </Button>
         }
       >
@@ -101,7 +101,8 @@ export function RestPresets() {
             setCs(s);
           }}
           hint={t('Between 10 seconds and 15 minutes.')}
-          autoFocus
+          maxMinutes={15}
+          accent="var(--color-lift)"
         />
       </Sheet>
     </div>

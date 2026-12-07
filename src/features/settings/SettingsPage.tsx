@@ -4,6 +4,8 @@ import { cloudEnabled } from '@/lib/supabase';
 import { useEffect, useRef, useState } from 'react';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Button } from '@/components/ui/Button';
+import { formatTime } from '@/components/ui/TimePicker';
+import { Select } from '@/components/ui/Select';
 import { Card } from '@/components/ui/Card';
 import { Field } from '@/components/ui/Field';
 import { Spinner } from '@/components/ui/States';
@@ -224,20 +226,14 @@ export function SettingsPage() {
         <Card title={t('Life targets')} icon={Sparkles} accent="var(--color-life)">
           <div className="grid grid-cols-2 gap-2">
             <Field label={t('Sleep goal')} inputMode="numeric" value={form.sleep_target_h} onChange={set('sleep_target_h')} suffix={t('h')} hint={invalid('sleep_target_h')} />
-            <label className="block">
-              <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('My day starts at')}</span>
-              <select
-                value={profile?.day_start_h ?? 0}
-                onChange={(e) => update.mutate({ day_start_h: Number(e.target.value) })}
-                className="h-12 w-full rounded-2xl border border-line bg-surface-2 px-3 text-ink outline-none"
-              >
-                {[0, 1, 2, 3, 4, 5, 6].map((h) => (
-                  <option key={h} value={h}>
-                    {h === 0 ? t('Midnight') : new Date(2020, 0, 1, h).toLocaleTimeString([], { hour: 'numeric' })}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Select
+              showLabel
+              label={t('My day starts at')}
+              value={profile?.day_start_h ?? 0}
+              accent="var(--color-life)"
+              onChange={(h) => update.mutate({ day_start_h: h })}
+              options={[0, 1, 2, 3, 4, 5, 6].map((h) => ({ value: h, label: h === 0 ? t('Midnight') : formatTime(`${String(h).padStart(2, '0')}:00`) }))}
+            />
           </div>
           <p className="mt-1.5 text-xs text-ink-3">{t('Until then it still counts as the day before, so late nights stay on the same day. Prayers always run Fajr to Fajr.')}</p>
           <div className="mt-3 grid grid-cols-[minmax(0,1fr)_6.5rem] gap-2">
@@ -248,20 +244,14 @@ export function SettingsPage() {
               onChange={set('monthly_budget')}
               hint={invalid('monthly_budget') ?? t('Shared with your partner · 0 = no budget')}
             />
-            <label className="block">
-              <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('Currency')}</span>
-              <select
-                value={home.currency}
-                onChange={(e) => home.save({ currency: e.target.value })}
-                className="h-12 w-full rounded-2xl border border-line bg-surface-2 px-3 text-ink outline-none"
-              >
-                {['USD', 'JOD', 'EUR', 'GBP', 'SAR', 'AED', 'KWD', 'QAR', 'EGP', 'TRY'].map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Select
+              showLabel
+              label={t('Currency')}
+              value={home.currency}
+              accent="var(--color-life)"
+              onChange={(c) => home.save({ currency: c })}
+              options={['USD', 'JOD', 'EUR', 'GBP', 'SAR', 'AED', 'KWD', 'QAR', 'EGP', 'TRY'].map((c) => ({ value: c, label: c }))}
+            />
           </div>
         </Card>
 

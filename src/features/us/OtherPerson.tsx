@@ -27,6 +27,7 @@ import type {
   Supplement,
   WorkoutSession,
 } from '@/types/db';
+import { formatTime } from '@/components/ui/TimePicker';
 
 type Row = { tbl: string; data: Record<string, unknown> };
 
@@ -294,7 +295,7 @@ export function OtherSleep({ date }: { date: string }) {
           <Line
             label={t('Last night')}
             value={last ? hm(sleepMinutes(last)) : '—'}
-            sub={last ? `${last.bed}–${last.wake} · ${'★'.repeat(last.quality)}` : undefined}
+            sub={last ? `${formatTime(last.bed)}–${formatTime(last.wake)} · ${'★'.repeat(last.quality)}` : undefined}
           />
           {avg !== null && <Line label={t('Average')} value={hm(avg)} sub={tn(logs.length, '{n} night', '{n} nights')} />}
           {last?.note && <p className="pt-2 text-xs text-ink-3">{last.note}</p>}

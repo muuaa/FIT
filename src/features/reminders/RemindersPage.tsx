@@ -6,6 +6,7 @@ import { usePartnerStore } from '@/lib/partner';
 import { useEffect, useState, type ReactNode } from 'react';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Button, IconButton } from '@/components/ui/Button';
+import { Select } from '@/components/ui/Select';
 import { formatTime, TimeButton, TimeField } from '@/components/ui/TimePicker';
 import { Card } from '@/components/ui/Card';
 import { Field } from '@/components/ui/Field';
@@ -386,19 +387,15 @@ function IslamRow({ def, row }: { def: (typeof ISLAM)[number]; row: Reminder | u
                 ))}
               </div>
               <Line label={t('Remind me')}>
-                <select
-                  aria-label={t('Remind me')}
+                <Select
+                  size="sm"
+                  className="w-40"
+                  label={t('Remind me')}
                   value={Number(o.before) || 0}
-                  onChange={(e) => set({ before: Number(e.target.value) })}
-                  className="h-9 rounded-xl bg-surface-3 px-2 text-sm text-ink outline-none"
-                >
-                  <option value={0}>{t('At the time')}</option>
-                  {[5, 10, 15, 20, 30].map((m) => (
-                    <option key={m} value={m}>
-                      {t('{n} min before', { n: m })}
-                    </option>
-                  ))}
-                </select>
+                  accent={ISLAM_ACCENT}
+                  onChange={(n) => set({ before: n })}
+                  options={[{ value: 0, label: t('At the time') }, ...[5, 10, 15, 20, 30].map((m) => ({ value: m, label: t('{n} min before', { n: m }) }))]}
+                />
               </Line>
               <Line label={t('Skip prayers I’ve already ticked')}>
                 <Toggle checked={row.smart} label={t('Skip prayers I’ve already ticked')} accent={ISLAM_ACCENT} onChange={(smart) => void save({ kind: def.kind, smart }, row.id)} />

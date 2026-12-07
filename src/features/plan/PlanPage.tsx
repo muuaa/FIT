@@ -25,6 +25,7 @@ import type { CalEvent } from '@/types/db';
 import { EventSheet } from './EventSheet';
 import { RoutinesCard } from './Routines';
 import { OtherPlan } from '@/features/us/OtherPerson';
+import { TimeStack } from '@/components/ui/TimePicker';
 
 function WeekStrip({ date, onPick, marks }: { date: string; onPick: (d: string) => void; marks: (d: string) => number }) {
   const today = useToday();
@@ -80,7 +81,7 @@ function EventRow({ e, color, onOpen }: { e: CalEvent; color: string; onOpen: ()
     <li>
       <button type="button" onClick={onOpen} className="press flex w-full items-center gap-3 rounded-2xl bg-white/[0.04] py-2.5 ps-3 pe-3 text-start">
         <span className="h-8 w-1 shrink-0 rounded-full" style={{ background: color }} aria-hidden />
-        <span className="tabular w-12 shrink-0 text-sm font-semibold text-todo">{e.time ?? t('All day')}</span>
+        <span className="w-14 shrink-0 text-sm font-semibold text-todo">{e.time ? <TimeStack value={e.time} /> : t('All day')}</span>
         <span className="text-xl">{e.emoji}</span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[15px] font-medium">{e.title}</span>

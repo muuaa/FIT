@@ -29,6 +29,7 @@ import { SupplementChecklist } from './SupplementChecklist';
 import { SupplementManagerSheet } from './SupplementManagerSheet';
 import { WaterTracker } from './WaterTracker';
 import { OtherFuel } from '@/features/us/OtherPerson';
+import { formatClockTime } from '@/components/ui/TimePicker';
 
 function FoodLog({ date }: { date: string }) {
   const { data: entries = [], isLoading } = useFoodEntries(date);
@@ -42,7 +43,7 @@ function FoodLog({ date }: { date: string }) {
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-medium">{e.name}</div>
             <div className="tabular text-xs text-ink-3">
-              {new Date(e.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · {macroLine(e)}
+              {formatClockTime(new Date(e.created_at))} · {macroLine(e)}
             </div>
           </div>
           <span className="tabular text-sm font-semibold">{e.kcal}</span>

@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button, IconButton } from '@/components/ui/Button';
 import { DateField } from '@/components/ui/DatePicker';
-import { TimeField } from '@/components/ui/TimePicker';
+import { formatTime, TimeField, TimeStack } from '@/components/ui/TimePicker';
 import { Card } from '@/components/ui/Card';
 import { Field } from '@/components/ui/Field';
 import { Segmented } from '@/components/ui/Segmented';
@@ -44,7 +44,7 @@ export function GEventRow({ e, color, onOpen }: { e: GEvent; color?: string; onO
     <li>
       <button type="button" onClick={onOpen} className="press flex w-full items-center gap-3 rounded-2xl bg-white/[0.035] px-3 py-2.5 text-start">
         <span className="h-8 w-1 shrink-0 rounded-full" style={{ background: color ?? e.color }} aria-hidden />
-        <span className="tabular w-11 shrink-0 text-sm font-semibold text-ink-2">{e.time ?? t('All day')}</span>
+        <span className="w-14 shrink-0 text-sm font-semibold text-ink-2">{e.time ? <TimeStack value={e.time} /> : t('All day')}</span>
         {e.emoji && <span className="text-lg">{e.emoji}</span>}
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium">{e.title}</span>
@@ -203,7 +203,7 @@ export function GEventSheet({ event, date, time: startTime, open, onClose }: { e
         repeat,
         note: note.trim(),
       });
-      if (!event) sendActivity('event', { title: title.trim(), when: `${shortDate(day)}${allDay ? '' : ` ${time}`}` });
+      if (!event) sendActivity('event', { title: title.trim(), when: `${shortDate(day)}${allDay ? '' : ` ${formatTime(time)}`}` });
       toast.success(event ? t('Saved to Google Calendar') : t('Added to Google Calendar'));
       await refresh();
       onClose();
@@ -254,7 +254,7 @@ export function GEventSheet({ event, date, time: startTime, open, onClose }: { e
       {readOnly ? (
         <div className="space-y-2 text-sm text-ink-2">
           <p>
-            {shortDate(event!.date)} · {event!.time ? `${event!.time}–${event!.endTime}` : t('All day')}
+            {shortDate(event!.date)} · {event!.time ? `${formatTime(event!.time)}–${event!.endTime ? formatTime(event!.endTime) : ''}` : t('All day')}
           </p>
           {event!.note && <p className="whitespace-pre-wrap">{event!.note}</p>}
           <p className="text-xs text-ink-3">{t('You were invited to this event, so only the person who created it can change it.')}</p>

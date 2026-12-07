@@ -106,7 +106,7 @@ export function CardioSheet({
             setMins(m);
             setSecs(s);
           }}
-          hint={secs !== '' && Number(secs) > 59 ? t('Seconds must be 0–59') : undefined}
+          accent="var(--color-cardio)"
         />
         {kind === 'running' ? (
           <>

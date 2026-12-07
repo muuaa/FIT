@@ -1,9 +1,13 @@
 import { useId } from 'react';
 import { t } from '@/lib/i18n';
+import { Wheel } from './TimePicker';
+
+const range = (n: number) => Array.from({ length: n }, (_, i) => String(i));
+const SECS = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
 
 /**
- * Minutes + seconds entry. Two numeric boxes instead of one "m:ss" text field, because the
- * numeric keypad on iOS has no ":" key.
+ * Minutes + seconds, picked on two scroll wheels (like a phone's timer) instead of typed.
+ * Values stay strings so callers can keep "" for "not set".
  */
 export function DurationField({
   label,
@@ -11,7 +15,8 @@ export function DurationField({
   seconds,
   onChange,
   hint,
-  autoFocus,
+  maxMinutes = 180,
+  accent = 'var(--color-accent)',
 }: {
   label: string;
   minutes: string;
@@ -19,47 +24,29 @@ export function DurationField({
   onChange: (minutes: string, seconds: string) => void;
   hint?: string;
   autoFocus?: boolean;
+  maxMinutes?: number;
+  accent?: string;
 }) {
   const id = useId();
-  const box =
-    'flex h-12 min-w-0 flex-1 items-center rounded-2xl border border-line bg-surface-2 px-3.5 focus-within:border-ink-3';
-  const input = 'tabular h-full min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-ink-3';
-  const digits = (v: string) => v.replace(/[^\d]/g, '').slice(0, 4);
+  const m = Math.min(maxMinutes, Number(minutes) || 0);
+  const sec = Math.min(59, Number(seconds) || 0);
   return (
     <div role="group" aria-labelledby={`${id}-l`}>
       <span id={`${id}-l`} className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">
         {label}
       </span>
-      <div className="flex items-center gap-2">
-        <label className={box}>
-          <input
-            aria-label={`${label} minutes`}
-            inputMode="numeric"
-            pattern="[0-9]*"
-            value={minutes}
-            placeholder="0"
-            autoFocus={autoFocus}
-            onFocus={(e) => e.target.select()}
-            onChange={(e) => onChange(digits(e.target.value), seconds)}
-            className={input}
-          />
-          <span className="ms-2 text-sm text-ink-3">{t('min')}</span>
-        </label>
-        <label className={box}>
-          <input
-            aria-label={`${label} seconds`}
-            inputMode="numeric"
-            pattern="[0-9]*"
-            value={seconds}
-            placeholder="00"
-            onFocus={(e) => e.target.select()}
-            onChange={(e) => onChange(minutes, digits(e.target.value).slice(0, 2))}
-            className={input}
-          />
-          <span className="ms-2 text-sm text-ink-3">{t('sec')}</span>
-        </label>
+      <div className="relative flex items-center gap-1 rounded-3xl bg-white/[0.035] px-3" dir="ltr">
+        <div className="pointer-events-none absolute inset-x-3 top-1/2 h-11 -translate-y-1/2 rounded-2xl bg-white/[0.07] ring-1 ring-white/[0.06]" />
+        <Wheel label={t('Minutes')} items={range(maxMinutes + 1)} index={m} onChange={(i) => onChange(String(i), String(sec).padStart(2, '0'))} />
+        <span className="relative w-10 text-sm font-semibold" style={{ color: accent }}>
+          {t('min')}
+        </span>
+        <Wheel label={t('Seconds')} items={SECS} index={sec} onChange={(i) => onChange(String(m), String(i).padStart(2, '0'))} />
+        <span className="relative w-10 text-sm font-semibold" style={{ color: accent }}>
+          {t('sec')}
+        </span>
       </div>
-      {hint && <span className="mt-1 block text-xs text-ink-3">{hint}</span>}
+      {hint && <span className="mt-1.5 block text-xs text-ink-3">{hint}</span>}
     </div>
   );
 }

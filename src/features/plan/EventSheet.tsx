@@ -4,7 +4,7 @@ import { shortDate } from '@/lib/date';
 import { useState } from 'react';
 import { Button, IconButton } from '@/components/ui/Button';
 import { DateField } from '@/components/ui/DatePicker';
-import { TimeField } from '@/components/ui/TimePicker';
+import { formatTime, TimeField } from '@/components/ui/TimePicker';
 import { Field } from '@/components/ui/Field';
 import { Segmented } from '@/components/ui/Segmented';
 import { Sheet } from '@/components/ui/Sheet';
@@ -71,7 +71,7 @@ export function EventSheet({ event, date, time: startTime, open, onClose }: { ev
       created_at: event?.created_at ?? new Date().toISOString(),
     };
     actions.put(row);
-    if (!event) sendActivity('event', { title: row.title, when: `${shortDate(row.date)}${row.time ? ` ${row.time}` : ''}` });
+    if (!event) sendActivity('event', { title: row.title, when: `${shortDate(row.date)}${row.time ? ` ${formatTime(row.time)}` : ''}` });
     onClose();
   };
   return (

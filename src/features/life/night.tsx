@@ -12,6 +12,7 @@ import { fromHealth, HEALTH_NOTE } from '@/lib/health';
 import { t } from '@/lib/i18n';
 import { hm, sleepMinutes, sleptMin } from '@/lib/life';
 import type { SleepLog } from '@/types/db';
+import { formatTime } from '@/components/ui/TimePicker';
 
 const ACCENT = 'var(--color-sleep)';
 
@@ -54,7 +55,7 @@ function Hypnogram({ l }: { l: SleepLog }) {
   const ticks: { at: number; label: string }[] = [];
   for (let m = 60 - (bedMin % 60); m < total; m += 60) {
     const hr = Math.floor((bedMin + m) / 60) % 24;
-    if (m > total * 0.1 && m < total * 0.9) ticks.push({ at: m, label: String(hr) });
+    if (m > total * 0.1 && m < total * 0.9) ticks.push({ at: m, label: formatTime(`${String(hr).padStart(2, '0')}:00`).replace(':00', '') });
   }
   const kinds = Object.entries(STAGES) as [Kind, (typeof STAGES)[Kind]][];
   return (
@@ -81,15 +82,16 @@ function Hypnogram({ l }: { l: SleepLog }) {
         </svg>
       </div>
       <div className="relative ms-[42px] mt-1 h-4 text-[10px] text-ink-3 tabular">
-        <span className="absolute start-0">{l.bed}</span>
+        <span className="absolute start-0">{formatTime(l.bed)}</span>
         {ticks
-          .filter((_, i) => ticks.length < 8 || i % 2 === 1)
+          // Keep hour labels clear of the bed and wake times at each end.
+          .filter((tk, i) => tk.at > total * 0.24 && tk.at < total * 0.76 && (ticks.length < 6 || i % 2 === 1))
           .map((tk) => (
             <span key={tk.at} className="absolute -translate-x-1/2 rtl:translate-x-1/2" style={{ insetInlineStart: `${(tk.at / total) * 100}%` }}>
               {tk.label}
             </span>
           ))}
-        <span className="absolute end-0">{l.wake}</span>
+        <span className="absolute end-0">{formatTime(l.wake)}</span>
       </div>
     </div>
   );
@@ -196,7 +198,7 @@ export function NightCard({
           <div className="text-[11px] font-medium uppercase tracking-wider text-ink-3">{watch ? t('Asleep') : t('Slept')}</div>
           <div className="tabular text-3xl font-bold">{hm(slept)}</div>
           <div className="tabular text-xs text-ink-3">
-            {l.bed} → {l.wake}
+            {formatTime(l.bed)} → {formatTime(l.wake)}
             {watch && ` · ${t('in bed {h}', { h: hm(inBed) })}`}
           </div>
         </div>

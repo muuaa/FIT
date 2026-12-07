@@ -26,6 +26,27 @@ const parse = (v: string | null | undefined): [number, number] => {
   return m ? [Math.min(23, Number(m[1])), Math.min(59, Number(m[2]))] : [9, 0];
 };
 
+/** "22:30" → ["10:30", "PM"] (or ["22:30", ""] on a 24-hour phone), for compact layouts. */
+export function timeParts(v: string): [string, string] {
+  const [h, m] = parse(v);
+  if (!uses12h) return [`${pad(h)}:${pad(m)}`, ''];
+  return [`${h % 12 || 12}:${pad(m)}`, h < 12 ? t('AM') : t('PM')];
+}
+
+/** A time in a narrow column: the digits, with AM/PM small underneath. */
+export function TimeStack({ value, className }: { value: string; className?: string }) {
+  const [a, b] = timeParts(value);
+  return (
+    <span className={cn('tabular inline-flex flex-col items-start leading-none', className)}>
+      <span>{a}</span>
+      {b && <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-wide opacity-60">{b}</span>}
+    </span>
+  );
+}
+
+/** A Date as the phone shows times ("7:05 PM" or "19:05"). */
+export const formatClockTime = (d: Date) => formatTime(`${pad(d.getHours())}:${pad(d.getMinutes())}`);
+
 /** "22:30" → "10:30 PM" (or "22:30" on a 24-hour phone). */
 export function formatTime(v: string): string {
   const [h, m] = parse(v);
@@ -33,7 +54,7 @@ export function formatTime(v: string): string {
   return `${h % 12 || 12}:${pad(m)} ${h < 12 ? t('AM') : t('PM')}`;
 }
 
-function Wheel({ items, index, onChange, label }: { items: string[]; index: number; onChange: (i: number) => void; label: string }) {
+export function Wheel({ items, index, onChange, label }: { items: string[]; index: number; onChange: (i: number) => void; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const timer = useRef<number>(0);
   const [shown, setShown] = useState(index);

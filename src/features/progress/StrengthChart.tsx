@@ -3,6 +3,7 @@ import { t } from '@/lib/i18n';
 import { useMemo, useState } from 'react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { ChartTooltip, Legend } from '@/components/ui/ChartTooltip';
+import { Select } from '@/components/ui/Select';
 import { Empty, Spinner } from '@/components/ui/States';
 import { useExerciseProgress, useExercises } from '@/hooks/useWorkouts';
 import { CHART } from '@/lib/chartColors';
@@ -34,22 +35,14 @@ export function StrengthChart() {
 
   return (
     <div>
-      <select
-        aria-label={t('Exercise')}
+      <Select
+        className="mb-3"
+        label={t('Exercise')}
         value={selected?.id ?? ''}
-        onChange={(e) => setSelectedId(e.target.value)}
-        className="mb-3 h-11 w-full rounded-2xl border border-line bg-surface-2 px-3 text-ink outline-none"
-      >
-        {grouped.map((g) => (
-          <optgroup key={g.d} label={dayLabel(g.d)}>
-            {g.items.map((e) => (
-              <option key={e.id} value={e.id}>
-                {e.name}
-              </option>
-            ))}
-          </optgroup>
-        ))}
-      </select>
+        accent="var(--color-lift)"
+        onChange={setSelectedId}
+        options={grouped.flatMap((g) => g.items.map((e) => ({ value: e.id, label: e.name, group: dayLabel(g.d) })))}
+      />
 
       {isLoading ? (
         <Spinner />

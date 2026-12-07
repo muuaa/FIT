@@ -2,7 +2,7 @@ import { BedDouble, Moon, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Bars } from '@/components/ui/Bars';
-import { TimeField } from '@/components/ui/TimePicker';
+import { formatTime, TimeField } from '@/components/ui/TimePicker';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Field } from '@/components/ui/Field';
@@ -94,7 +94,7 @@ export function SleepToday() {
           <div className="min-w-0 flex-1">
             <div className="tabular text-2xl font-bold">{hm(sleptMin(last))}</div>
             <div className="tabular text-xs text-ink-3">
-              {last.bed} → {last.wake}
+              {formatTime(last.bed)} → {formatTime(last.wake)}
               {last.nap_min ? ` · ${t('nap {n} min', { n: last.nap_min })}` : ''}
             </div>
           </div>
@@ -172,7 +172,7 @@ export function SleepPage() {
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-medium">{relativeDay(l.date)}</span>
                       <span className="tabular block truncate text-xs text-ink-3">
-                        {l.bed} → {l.wake}
+                        {formatTime(l.bed)} → {formatTime(l.wake)}
                         {fromHealth(l) ? ` · ${l.app || t('watch')}` : ''}
                         {l.note && l.note !== HEALTH_NOTE ? ` · ${l.note}` : ''}
                       </span>
