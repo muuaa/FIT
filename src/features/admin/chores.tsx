@@ -134,7 +134,7 @@ export function ChoresPage() {
               accent="var(--color-steps)"
               options={[
                 { value: 'alternate', label: t('Take turns') },
-                { value: meId, label: t('Me') },
+                { value: meId, label: name(meId) === t('You') ? t('Me') : name(meId) },
                 ...(partnerId ? [{ value: partnerId, label: name(partnerId) }] : []),
               ]}
             />

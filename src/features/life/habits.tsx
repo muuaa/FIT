@@ -545,7 +545,7 @@ export function HabitsPage() {
           </Card>
         )}
 
-        <Button block variant="secondary" onClick={() => setSheet({ habit: null })}>
+        <Button data-write block variant="secondary" onClick={() => setSheet({ habit: null })}>
           <Plus size={16} /> {t('New habit')}
         </Button>
 

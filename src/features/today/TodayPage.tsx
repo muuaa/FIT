@@ -57,6 +57,7 @@ import { useUpdateProfile } from '@/hooks/useProfile';
 import { useToday } from '@/hooks/useToday';
 import { locale, t , tn} from '@/lib/i18n';
 import { SideBySide } from '@/features/us/Together';
+import { viewedName, whose } from '@/lib/people';
 
 /** A greeting that fits the actual time (late night is not "morning"). */
 function greeting(d = new Date()): string {
@@ -133,7 +134,7 @@ function WorkoutCard({ profile }: { profile: Profile }) {
             <Dumbbell size={22} />
           </span>
           <div className="min-w-0 flex-1">
-            <div className="text-lg font-bold">{t('Your training')}</div>
+            <div className="text-lg font-bold">{whose('Your training','{name}’s training')}</div>
             <div className="text-sm text-ink-3">{t('Set up your own split and exercises.')}</div>
           </div>
           <Button size="sm" variant="secondary" onClick={() => navigate('/train')}>
@@ -317,7 +318,7 @@ export function TodayPage() {
         icon={Flame}
         accent="var(--color-fuel)"
         action={
-          <Button size="sm" variant="primary" accent="var(--color-fuel)" onClick={() => setFoodOpen(true)}>
+          <Button data-write size="sm" variant="primary" accent="var(--color-fuel)" onClick={() => setFoodOpen(true)}>
             <Plus size={16} /> {t('Log')}
           </Button>
         }
@@ -386,7 +387,7 @@ export function TodayPage() {
   return (
     <>
       <PageHeader
-        title={name ? `${hello}, ${name}` : hello}
+        title={viewedName() ? t('{name}’s day', { name: viewedName()! }) : name ? `${hello}, ${name}` : hello}
         subtitle={parseISODate(todayISO()).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}
       />
       {!profile ? (

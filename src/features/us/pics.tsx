@@ -281,6 +281,9 @@ function useSender() {
 }
 
 function SendButtons({ sender }: { sender: ReturnType<typeof useSender> }) {
+  // Sending is something you do as yourself, so it's hidden while looking at your partner's data.
+  const viewing = usePartnerStore((s) => s.viewing);
+  if (viewing) return null;
   const items = [
     { icon: Camera, label: t('Camera'), on: sender.openCamera, primary: true },
     { icon: ImagePlus, label: t('Gallery'), on: sender.openGallery },
@@ -374,7 +377,7 @@ export function PicsCard() {
           </p>
         </div>
       ) : (
-        <p className="mb-3 text-sm text-ink-2">{t('Send {name} photos, videos and posts (Instagram, TikTok, YouTube…). In other apps, tap Share → Better.', { name: partner?.name ?? t('your partner') })}</p>
+        <p className="mb-3 text-sm text-ink-2" data-write>{t('Send {name} photos, videos and posts (Instagram, TikTok, YouTube…). In other apps, tap Share → Better.', { name: partner?.name ?? t('your partner') })}</p>
       )}
       <SendButtons sender={sender} />
       {sender.ui}

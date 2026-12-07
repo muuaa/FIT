@@ -20,7 +20,11 @@ export function usePeople(): {
 } {
   const user = useSession((s) => s.user);
   const partnerRow = usePartnerStore((s) => s.partner);
-  const myName = useProfile().data?.display_name?.trim() || t('Me');
+  const self = usePartnerStore((s) => s.self);
+  const viewing = usePartnerStore((s) => s.viewing);
+  const profileName = useProfile().data?.display_name?.trim();
+  // While viewing your partner, the profile on screen is theirs: your own name is kept in the store.
+  const myName = (viewing ? self?.name : profileName) || t('Me');
   // If the names say your partner is Mustafa, they're blue; otherwise you are.
   const partnerIsMustafa =
     (/^mustafa/i.test(partnerRow?.name ?? '') || /^bana/i.test(myName)) && !/^mustafa/i.test(myName);
@@ -37,4 +41,30 @@ export function usePeople(): {
   const who = (id?: string) =>
     !id ? null : id === me?.id ? me : id === partner?.id ? partner : null;
   return { me, partner, who };
+}
+
+/** How to call yourself in a label: "Me" (or "You"), or your real name while viewing your partner's data. */
+export function useMeLabel(word: 'Me' | 'You' = 'Me'): string {
+  const viewing = usePartnerStore((s) => s.viewing);
+  const self = usePartnerStore((s) => s.self);
+  return viewing ? self?.name || t(word) : t(word);
+}
+
+/** The name of the person whose data is on screen when it isn't you (viewing your partner), else null. */
+export function useViewedName(): string | null {
+  const viewing = usePartnerStore((s) => s.viewing);
+  const partner = usePartnerStore((s) => s.partner);
+  return viewing ? partner?.name || t('Partner') : null;
+}
+
+/** Same as useViewedName, read once (pages remount when the view changes, so this stays right). */
+export function viewedName(): string | null {
+  const s = usePartnerStore.getState();
+  return s.viewing ? s.partner?.name || t('Partner') : null;
+}
+
+/** "Your {thing}" for your own data, "{name}’s {thing}" when viewing your partner. */
+export function whose(yours: string, theirs: string): string {
+  const n = viewedName();
+  return n ? t(theirs, { name: n }) : t(yours);
 }

@@ -1,5 +1,6 @@
 /** Things you two want: a wishlist & bucket list (to get, to do, places to go). */
 import { EyeOff, Gift, Link2, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { useMeLabel } from '@/lib/people';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/AppShell';
@@ -73,10 +74,11 @@ const STATUS: { value: IdeaStatus; label: string }[] = [
 
 function useWhoOptions() {
   const me = useSession((s) => s.user);
+  const meLabel = useMeLabel();
   const partner = usePartnerStore((s) => s.partner);
   return [
     { value: 'both', label: t('Both of us') },
-    ...(me ? [{ value: me.id, label: t('Me') }] : []),
+    ...(me ? [{ value: me.id, label: meLabel }] : []),
     ...(partner ? [{ value: partner.id, label: partner.name }] : []),
   ];
 }

@@ -91,7 +91,8 @@ function Area({ value, onChange, placeholder, label }: { value: string; onChange
 }
 
 const empty = (week: string, by: string): WeekReview => ({ week, by, wins: '', hard: '', proud: '', focus: '', score: 0, updated_at: '' });
-const written = (r?: WeekReview) => Boolean(r && (r.wins.trim() || r.hard.trim() || r.proud.trim() || r.focus.trim() || r.score));
+const txt = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+const written = (r?: WeekReview) => Boolean(r && (txt(r.wins) || txt(r.hard) || txt(r.proud) || txt(r.focus) || r.score));
 
 export function ReviewPage() {
   const today = useToday();
@@ -112,11 +113,11 @@ export function ReviewPage() {
   const statsB = useWeekStats(right?.id, week);
 
   // Your answers, saved as you type.
-  const [draft, setDraft] = useState<WeekReview>(() => mine ?? empty(week, me?.id ?? ''));
+  const [draft, setDraft] = useState<WeekReview>(() => ({ ...empty(week, me?.id ?? ''), ...(mine ?? {}) }));
   const [seeded, setSeeded] = useState(`${week}|${left?.id}`);
   if (seeded !== `${week}|${left?.id}`) {
     setSeeded(`${week}|${left?.id}`);
-    setDraft(mine ?? empty(week, me?.id ?? ''));
+    setDraft({ ...empty(week, me?.id ?? ''), ...(mine ?? {}) });
   }
   const timer = useRef<number | undefined>(undefined);
   const change = (patch: Partial<WeekReview>) => {
@@ -247,7 +248,7 @@ function Answers({ title, r, partnerName, accent = 'var(--color-accent)' }: { ti
     <Card title={title} icon={RefreshCcw} accent={accent} action={r.score ? <span className="tabular text-sm font-bold" style={{ color: accent }}>{r.score}/10</span> : undefined}>
       <div className="space-y-3">
         {QUESTIONS.map((q) =>
-          r[q.key].trim() ? (
+          txt(r[q.key]) ? (
             <div key={q.key}>
               <div className="text-xs font-medium uppercase tracking-wider text-ink-3">{t(q.label, { name: partnerName })}</div>
               <p className="mt-0.5 whitespace-pre-wrap break-words text-[15px] leading-relaxed">{r[q.key]}</p>

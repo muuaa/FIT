@@ -20,6 +20,7 @@ import { ExerciseEditor } from './ExerciseEditor';
 import { OtherTrain } from '@/features/us/OtherPerson';
 import { parseISODate, todayISO } from '@/lib/date';
 import { WorkoutHistory } from './WorkoutHistory';
+import { viewedName, whose } from '@/lib/people';
 
 const SUGGESTED = ['Full body', 'Upper', 'Lower', 'Glutes', 'Legs', 'Push', 'Pull', 'Arms', 'Core', 'Cardio'];
 const WEEK_ORDER = [6, 0, 1, 2, 3, 4, 5]; // Saturday first
@@ -49,18 +50,20 @@ export function SplitEditor() {
 
   return (
     <Card
-      title={t('Your split')}
+      title={whose('Your split','{name}’s split')}
       icon={ArrowLeftRight}
       accent="var(--color-lift-2)"
       action={
-        !empty && (
+        !empty && !viewedName() && (
           <button type="button" onClick={() => setEditing((v) => !v)} className="press text-xs font-semibold text-lift-2">
             {editing ? t('Done') : t('Edit')}
           </button>
         )
       }
     >
-      {empty || editing ? (
+      {empty && viewedName() ? (
+        <p className="text-sm text-ink-3">{t('{name} hasn’t set up a split yet.', { name: viewedName()! })}</p>
+      ) : empty || editing ? (
         <div className="space-y-3">
           {empty && <p className="text-sm text-ink-3">{t('Make it yours: add your workout days, then pick which weekday each one is on.')}</p>}
           {split.days.length > 0 && (
@@ -101,7 +104,7 @@ export function SplitEditor() {
           </div>
           {split.days.length > 0 && (
             <div>
-              <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('Your week')}</span>
+              <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{whose('Your week','{name}’s week')}</span>
               <ul className="space-y-1.5">
                 {WEEK_ORDER.map((wd) => (
                   <li key={wd} className="flex items-center gap-2">

@@ -202,7 +202,7 @@ export function BillsPage() {
                       <span className="tabular text-sm font-semibold">{money(b.amount, home.currency)}</span>
                     </button>
                     {days <= 7 && (
-                      <Button size="sm" variant="primary" accent="var(--color-money)" onClick={() => pay(b)}>
+                      <Button data-write size="sm" variant="primary" accent="var(--color-money)" onClick={() => pay(b)}>
                         <Check size={15} /> {t('Paid')}
                       </Button>
                     )}

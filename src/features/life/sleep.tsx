@@ -186,7 +186,7 @@ export function SleepPage() {
               ))}
             </ul>
           )}
-          <Button block variant="ghost" className="mt-2" onClick={() => setEdit(addDays(today, -1))}>
+          <Button data-write block variant="ghost" className="mt-2" onClick={() => setEdit(addDays(today, -1))}>
             {t('Log an earlier night')}
           </Button>
         </Card>

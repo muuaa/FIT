@@ -1,5 +1,6 @@
 /** Goals, in sections (Learning, Health, Finance…): big goals with steps, or goals with a number to reach. */
 import { Check, Minus, Plus, Target, Trash2, X } from 'lucide-react';
+import { useMeLabel } from '@/lib/people';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/AppShell';
@@ -123,7 +124,7 @@ export function GoalsPage() {
         {!inTab.length && (
           <Card title={`${area.emoji} ${t(area.label)}`} icon={Target} accent={ACCENT}>
             <p className="text-sm text-ink-2">{t('No goals here yet.')}</p>
-            <Button variant="primary" accent={ACCENT} block className="mt-3" onClick={() => setSheet({ goal: null })}>
+            <Button data-write variant="primary" accent={ACCENT} block className="mt-3" onClick={() => setSheet({ goal: null })}>
               <Plus size={16} /> {t('Add a goal')}
             </Button>
           </Card>
@@ -173,6 +174,7 @@ export function GoalsPage() {
 
 function GoalSheet({ open, goal, area: defaultArea, onClose }: { open: boolean; goal: Goal | null; area: GoalArea; onClose: () => void }) {
   const me = useSession((s) => s.user);
+  const meLabel = useMeLabel();
   const partner = usePartnerStore((s) => s.partner);
   const actions = useTableActions('goals');
   const [title, setTitle] = useState('');
@@ -206,7 +208,7 @@ function GoalSheet({ open, goal, area: defaultArea, onClose }: { open: boolean; 
   }
   const whoOptions = [
     { value: 'both', label: t('Together') },
-    ...(me ? [{ value: me.id, label: t('Me') }] : []),
+    ...(me ? [{ value: me.id, label: meLabel }] : []),
     ...(partner ? [{ value: partner.id, label: partner.name }] : []),
   ];
   const n = numbered ? Number(target) : 0;

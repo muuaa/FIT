@@ -1,6 +1,12 @@
 import { create } from 'zustand';
 import { t } from '@/lib/i18n';
 
+let viewOnlyText: () => string = () => '';
+/** Set by lib/viewOnly (kept here as a string to avoid an import cycle). */
+export function setViewOnlyMessage(get: () => string): void {
+  viewOnlyText = get;
+}
+
 export interface ToastAction {
   label: string;
   onClick: () => void;
@@ -33,7 +39,8 @@ export const useToastStore = create<ToastState>()((set, get) => ({
 }));
 
 export const toast = {
-  error: (m: string) => useToastStore.getState().push(m, 'error'),
+  // A screen that shows its own errors: "view only" gets the calm note instead (see lib/viewOnly).
+  error: (m: string) => (m === viewOnlyText() ? window.dispatchEvent(new Event('btviewonly')) : useToastStore.getState().push(m, 'error')),
   success: (m: string) => useToastStore.getState().push(m, 'success'),
   info: (m: string) => useToastStore.getState().push(m, 'info'),
   /** "Deleted X" with an Undo button. */

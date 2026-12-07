@@ -146,7 +146,7 @@ export function MoneyToday() {
           ))}
         </div>
       )}
-      <Button block variant="secondary" onClick={() => setOpen(true)}>
+      <Button data-write block variant="secondary" onClick={() => setOpen(true)}>
         <Plus size={16} /> {t('Add expense')}
       </Button>
       <ExpenseSheet open={open} onClose={() => setOpen(false)} date={today} />

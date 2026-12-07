@@ -56,6 +56,10 @@ export default function App() {
   if (profile && !viewing && effectiveLanguage(profile.language) !== language()) setLanguage(profile.language);
   // Your own day start (not your partner's while viewing their side).
   if (profile && !viewing) setDayStart(profile.day_start_h ?? 0);
+  // Lets the styles hide edit controls while you're looking at your partner's data.
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-viewing', viewing);
+  }, [viewing]);
   const lang = language();
   return (
     <>

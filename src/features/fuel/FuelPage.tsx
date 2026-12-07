@@ -214,7 +214,7 @@ export function FuelPage() {
             icon={Flame}
             accent="var(--color-fuel)"
             action={
-              <Button size="sm" variant="primary" accent="var(--color-fuel)" onClick={() => setFoodOpen('custom')}>
+              <Button data-write size="sm" variant="primary" accent="var(--color-fuel)" onClick={() => setFoodOpen('custom')}>
                 <Plus size={16} /> {t('Log')}
               </Button>
             }

@@ -24,6 +24,7 @@ import { t } from '@/lib/i18n';
 import { usePartnerStore } from '@/lib/partner';
 import { supabase } from '@/lib/supabase';
 import type { CycleDay, PeriodDay, Profile } from '@/types/db';
+import { whose as whoseLabel } from '@/lib/people';
 
 export const PERIOD = '#ff8fa6';
 const FERTILE = '#66e3d1';
@@ -243,7 +244,7 @@ export function CyclePage() {
         {phase && <PhaseCard phase={phase} partner={Boolean(whose)} name={whose} />}
         <Insights model={model} today={today} />
         {data.canEdit && (
-          <Card title={t('Your cycle settings')} icon={Settings2} accent={PERIOD}>
+          <Card title={whoseLabel('Your cycle settings','{name}’s cycle settings')} icon={Settings2} accent={PERIOD}>
             <p className="mb-3 text-xs text-ink-3">
               {stats.own
                 ? t('Predictions use your own logged cycles. These are only used until then.')

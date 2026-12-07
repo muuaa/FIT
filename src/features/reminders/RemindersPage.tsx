@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useOwnData } from '@/lib/partner';
 import { Bell, BellOff, BellRing, HeartHandshake, MapPin, Moon, Plus, Send, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { CustomReminders } from './CustomReminders';
@@ -491,6 +492,7 @@ function PartnerActivity() {
 }
 
 export function RemindersPage() {
+  useOwnData();
   const { data, isLoading, error } = useReminders();
   if (!cloudEnabled)
     return (

@@ -1,6 +1,7 @@
 /** The other person in the app: find them, and switch the whole app to view their data. */
 import { PRAYER_HABIT_IDS } from './excused';
 import { dayLabel, dayOf, splitOf } from './split';
+import { useEffect } from 'react';
 import { create } from 'zustand';
 import { t } from './i18n';
 import { queryClient } from './queryClient';
@@ -81,6 +82,14 @@ export async function viewPartner(): Promise<void> {
   } finally {
     usePartnerStore.setState({ loading: false });
   }
+}
+
+/** Settings are always your own: opening them while viewing your partner switches back to you. */
+export function useOwnData(): void {
+  const viewing = usePartnerStore((s) => s.viewing);
+  useEffect(() => {
+    if (viewing) viewMe();
+  }, [viewing]);
 }
 
 export function viewMe(): void {

@@ -8,15 +8,15 @@ import { AuthGate } from './features/auth/AuthGate';
 import './lib/install';
 import './lib/excused';
 import { restoreLanguage } from './lib/i18n';
-import { requestPersistence, ViewOnlyError } from './lib/localDb';
-import { toast } from './stores/toastStore';
+import { requestPersistence } from './lib/localDb';
+import { handledViewOnly } from './lib/viewOnly';
 import { captureNativeLaunch } from './lib/push';
 import './index.css';
 
 captureNativeLaunch();
 
 // Tapping something while looking at your partner's data: explain instead of failing silently.
-const viewOnly = (e: unknown) => e instanceof ViewOnlyError && (toast.error(e.message), true);
+const viewOnly = handledViewOnly;
 window.addEventListener('error', (ev) => viewOnly(ev.error) && ev.preventDefault());
 window.addEventListener('unhandledrejection', (ev) => viewOnly(ev.reason) && ev.preventDefault());
 requestPersistence();

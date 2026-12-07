@@ -1,4 +1,5 @@
 import { Trash2 } from 'lucide-react';
+import { useMeLabel } from '@/lib/people';
 import { sendActivity } from '@/lib/activity';
 import { shortDate } from '@/lib/date';
 import { useState } from 'react';
@@ -28,6 +29,7 @@ const REPEAT: { value: EventRepeat; label: string }[] = [
 export function EventSheet({ event, date, time: startTime, open, onClose }: { event: CalEvent | null; date: string; time?: string; open: boolean; onClose: () => void }) {
   const actions = useTableActions('events');
   const me = useSession((s) => s.user);
+  const meLabel = useMeLabel();
   const partner = usePartnerStore((s) => s.partner);
   const [title, setTitle] = useState('');
   const [emoji, setEmoji] = useState('📅');
@@ -54,7 +56,7 @@ export function EventSheet({ event, date, time: startTime, open, onClose }: { ev
   }
   const whoOptions = [
     { value: 'both', label: t('Both of us') },
-    ...(me ? [{ value: me.id, label: t('Me') }] : []),
+    ...(me ? [{ value: me.id, label: meLabel }] : []),
     ...(partner ? [{ value: partner.id, label: partner.name }] : []),
   ];
   const save = () => {

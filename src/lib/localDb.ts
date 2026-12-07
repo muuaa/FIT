@@ -194,8 +194,10 @@ export function personId(): string {
 
 export class ViewOnlyError extends Error {}
 
+export const viewOnlyMessage = () => t("You're looking at your partner's data. Switch back to yourself to make changes.");
+
 function guardWrite(): void {
-  if (viewOnly) throw new ViewOnlyError(t("You're looking at your partner's data. Switch back to yourself to make changes."));
+  if (viewOnly) throw new ViewOnlyError(viewOnlyMessage());
 }
 
 export function isViewingPartner(): boolean {

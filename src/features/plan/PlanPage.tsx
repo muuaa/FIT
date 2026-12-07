@@ -1,4 +1,5 @@
 import { CalendarDays, ChevronLeft, ChevronRight, ListTodo, Plus } from 'lucide-react';
+import { useMeLabel } from '@/lib/people';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/AppShell';
@@ -137,6 +138,7 @@ export function PlanPage() {
   const today = useToday();
   const me = useSession((s) => s.user);
   const partner = usePartnerStore((s) => s.partner);
+  const meLabel = useMeLabel();
   const [date, setDate] = useState(today);
   const [view, setViewState] = useState<CalView>(savedView);
   const setView = (v: CalView) => {
@@ -269,7 +271,7 @@ export function PlanPage() {
       <div className={cn('mb-2 flex gap-1.5', hiddenMode && 'hidden')} role="group" aria-label={t('Whose plans')}>
         {(
           [
-            { k: 'me', label: t('Me') },
+            { k: 'me', label: meLabel },
             { k: 'them', label: partner?.name ?? t('Partner') },
             { k: 'both', label: t('Both of us') },
           ] as { k: Whose; label: string }[]

@@ -215,3 +215,24 @@
     display: none;
   }
 }
+
+/* Looking at your partner's data (read-only): hide the controls that would change it, and make
+   text boxes read-only, so the screen reads as theirs instead of throwing "view only" at each tap. */
+html[data-viewing] main :is(button, a)[aria-label^="Delete" i],
+html[data-viewing] main :is(button, a)[aria-label^="Remove" i],
+html[data-viewing] main :is(button, a)[aria-label^="Pin" i],
+html[data-viewing] main :is(button, a)[aria-label^="Unpin" i],
+html[data-viewing] main :is(button, a)[aria-label^="Move up" i],
+html[data-viewing] main :is(button, a)[aria-label^="Move down" i],
+html[data-viewing] main :is(button, a)[aria-label^="Edit" i],
+html[data-viewing] main :is(button, a)[aria-label^="Add" i],
+html[data-viewing] main :is(button, a)[aria-label^="New" i],
+html[data-viewing] main :is(button, a)[aria-label^="Customize" i],
+html[data-viewing] main :is(button, a)[aria-label^="Save" i],
+html[data-viewing] main [data-write] {
+  display: none !important;
+}
+html[data-viewing] main :is(input, textarea):not([type="search"]):not([placeholder*="Search" i]):not([aria-label*="Search" i]) {
+  pointer-events: none;
+  caret-color: transparent;
+}

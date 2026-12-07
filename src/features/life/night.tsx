@@ -13,6 +13,7 @@ import { t } from '@/lib/i18n';
 import { hm, sleepMinutes, sleptMin } from '@/lib/life';
 import type { SleepLog } from '@/types/db';
 import { formatTime } from '@/components/ui/TimePicker';
+import { viewedName, whose } from '@/lib/people';
 
 const ACCENT = 'var(--color-sleep)';
 
@@ -116,8 +117,8 @@ const minOf = (hhmm: string) => {
 function notesFor(l: SleepLog, others: SleepLog[], target: number): string[] {
   const out: string[] = [];
   const slept = sleptMin(l);
-  if (slept >= target) out.push(t('You reached your sleep goal.'));
-  else out.push(t('{h} short of your {goal} goal.', { h: hm(target - slept), goal: hm(target) }));
+  if (slept >= target) out.push(whose('You reached your sleep goal.', '{name} reached their sleep goal.'));
+  else out.push(viewedName() ? t('{h} short of {name}’s {goal} goal.', { h: hm(target - slept), goal: hm(target), name: viewedName()! }) : t('{h} short of your {goal} goal.', { h: hm(target - slept), goal: hm(target) }));
   const { tot, real } = stageTotals(l);
   const asleep = tot.rem + tot.light + tot.deep;
   if (real && asleep > 0) {
@@ -171,7 +172,7 @@ export function NightCard({
     return (
       <Card title={title} icon={Moon} accent={ACCENT} action={nav}>
         <p className="text-sm text-ink-3">{t('Nothing logged for this night.')}</p>
-        {!readOnly && onEdit && (
+        {!readOnly && !viewedName() && onEdit && (
           <Button variant="secondary" block className="mt-3" onClick={onEdit}>
             {t('Log this night')}
           </Button>
@@ -250,7 +251,7 @@ export function NightCard({
             sub={t('{min}–{max} bpm', { min: l.hr.min, max: l.hr.max })}
           />
         )}
-        {diff !== null && <Tile label={t('Vs your average')} value={`${diff >= 0 ? '+' : '−'}${hm(Math.abs(diff))}`} sub={t('avg {h}', { h: hm(avg!) })} />}
+        {diff !== null && <Tile label={whose('Vs your average','Vs {name}’s average')} value={`${diff >= 0 ? '+' : '−'}${hm(Math.abs(diff))}`} sub={t('avg {h}', { h: hm(avg!) })} />}
         {l.nap_min > 0 && <Tile label={t('Nap')} value={hm(l.nap_min)} />}
       </div>
 
@@ -267,7 +268,7 @@ export function NightCard({
       {note && <p className="mt-2 text-sm text-ink-2">“{note}”</p>}
       <div className="mt-3 flex items-center gap-2">
         <span className="min-w-0 flex-1 truncate text-[11px] text-ink-3">{fromHealth(l) ? t('From {app}', { app: l.app || 'Health Connect' }) : t('Logged by hand')}</span>
-        {!readOnly && onEdit && (
+        {!readOnly && !viewedName() && onEdit && (
           <Button variant="secondary" size="sm" onClick={onEdit}>
             <Pencil size={14} /> {t('Edit')}
           </Button>

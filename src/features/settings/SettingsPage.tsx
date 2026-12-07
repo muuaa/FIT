@@ -1,4 +1,5 @@
 import { Bell, ChevronRight, Droplets, Flame, LayoutList, Sparkles, Timer, User } from 'lucide-react';
+import { useOwnData } from '@/lib/partner';
 import { Link } from 'react-router-dom';
 import { cloudEnabled } from '@/lib/supabase';
 import { useEffect, useRef, useState } from 'react';
@@ -62,6 +63,7 @@ const LIMITS: Record<Exclude<keyof Form, 'display_name'>, [number, number]> = {
 const OPTIONAL = new Set<keyof Form>(['kcal_target', 'protein_target_g', 'carbs_target_g', 'fat_target_g']);
 
 export function SettingsPage() {
+  useOwnData();
   const { data: profile } = useProfile();
   const update = useUpdateProfile();
   const home = useHomeSettings();

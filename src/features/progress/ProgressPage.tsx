@@ -100,7 +100,7 @@ export function ProgressPage() {
           icon={Activity}
           accent="var(--color-cardio)"
           action={
-            <Button size="sm" variant="primary" accent="var(--color-cardio)" onClick={() => setCardioOpen(true)}>
+            <Button data-write size="sm" variant="primary" accent="var(--color-cardio)" onClick={() => setCardioOpen(true)}>
               {t('Log')}
             </Button>
           }

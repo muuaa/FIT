@@ -1,4 +1,5 @@
 import { ExternalLink, Loader2, Trash2, Unlink, type LucideIcon } from 'lucide-react';
+import { useMeLabel } from '@/lib/people';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button, IconButton } from '@/components/ui/Button';
@@ -64,8 +65,10 @@ export function GoogleConnectCard() {
   const status = useGoogleStatus();
   const qc = useQueryClient();
   const partner = usePartnerStore((s) => s.partner);
+  const viewing = usePartnerStore((s) => s.viewing);
   const [busy, setBusy] = useState(false);
-  if (!supabase || status.isLoading) return null;
+  // Connecting a calendar is an account setting: not something to do from your partner's view.
+  if (!supabase || status.isLoading || viewing) return null;
   const s = status.data;
   if (!s) return null;
   const go = async () => {
@@ -144,6 +147,7 @@ function minutesBetween(e: GEvent): number {
 export function GEventSheet({ event, date, time: startTime, open, onClose }: { event: GEvent | null; date: string; time?: string; open: boolean; onClose: () => void }) {
   const qc = useQueryClient();
   const me = useSession((s) => s.user);
+  const meLabel = useMeLabel();
   const partner = usePartnerStore((s) => s.partner);
   const status = useGoogleStatus();
   const [title, setTitle] = useState('');
@@ -180,7 +184,7 @@ export function GEventSheet({ event, date, time: startTime, open, onClose }: { e
   const isRepeat = Boolean(event?.recurringId);
   const whoOptions = [
     { value: 'both', label: t('Both of us') },
-    ...(me ? [{ value: me.id, label: t('Me') }] : []),
+    ...(me ? [{ value: me.id, label: meLabel }] : []),
     ...(partner && status.data?.partner ? [{ value: partner.id, label: partner.name }] : []),
   ];
   const refresh = () => qc.invalidateQueries({ queryKey: ['google-events'] });

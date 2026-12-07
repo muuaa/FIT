@@ -57,7 +57,7 @@ export function BodyweightQuick() {
           <Sparkline data={series} />
         </div>
       </div>
-      <div className="flex items-end gap-2">
+      <div data-write className="flex items-end gap-2">
         <Stepper label={t('Morning weight · kg')} value={value} onChange={setValue} step={0.1} decimals={1} fallback={70} />
         <button
           type="button"

@@ -22,6 +22,7 @@ import { dayLabel, dayTypeForDate } from '@/lib/split';
 import { choreStatus, daysUntil } from '@/lib/plan';
 import { usePartnerStore } from '@/lib/partner';
 import { useSession } from '@/features/auth/session';
+import { whose } from '@/lib/people';
 
 interface Item {
   kind: DayItemKind;
@@ -153,7 +154,7 @@ function DayHeroSettings({ open, onClose }: { open: boolean; onClose: () => void
   const on = profile?.day_items ?? ALL_KINDS;
   const set = (k: DayItemKind, v: boolean) => update.mutate({ day_items: v ? [...on, k] : on.filter((x) => x !== k) });
   return (
-    <Sheet open={open} onClose={onClose} title={t('Your day')}>
+    <Sheet open={open} onClose={onClose} title={whose('Your day','{name}’s day')}>
       <p className="text-sm leading-relaxed text-ink-2">
         {t(
           'This is your day at a glance. The ring shows how much of today’s list you’ve finished, and “Next up” shows what’s left, so you can tick things off right here. Choose what counts:',

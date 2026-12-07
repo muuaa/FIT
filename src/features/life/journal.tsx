@@ -12,7 +12,7 @@ import { relativeDay } from '@/lib/date';
 import { filesAvailable } from '@/lib/files';
 import { t } from '@/lib/i18n';
 import { personId } from '@/lib/localDb';
-import { useOtherPerson } from '@/lib/partner';
+import { useOtherPerson, usePartnerStore } from '@/lib/partner';
 import { supabase } from '@/lib/supabase';
 import type { Attachment, JournalEntry } from '@/types/db';
 import { Handwriting } from './Handwriting';
@@ -209,7 +209,7 @@ function OtherEntry({ date }: { date: string }) {
     },
   });
   if (!other || (!entry && !files.length)) return null;
-  const gratitude = entry?.gratitude.filter((g) => g.trim()) ?? [];
+  const gratitude = (entry?.gratitude ?? []).filter((g) => typeof g === 'string' && g.trim());
   return (
     <Card title={t('{name}’s entry', { name: other.name })} icon={BookOpen} accent="var(--color-us)">
       {gratitude.length > 0 && (
@@ -246,6 +246,7 @@ export function JournalPage() {
     .filter((r) => r.date !== date && (r.by === me || r.by === other?.id))
     .sort((a, b) => b.date.localeCompare(a.date) || (a.by === me ? -1 : 1))
     .slice(0, 20);
+  const viewing = usePartnerStore((st) => st.viewing);
   return (
     <>
       <PageHeader title={t('Journal')} back="/life" />
@@ -254,9 +255,11 @@ export function JournalPage() {
         <Card title={relativeDay(date)} icon={BookOpen} accent={ACCENT}>
           <EntryEditor key={date} date={date} />
         </Card>
-        <Card title={t('Handwriting, photos & files')} icon={Paperclip} accent={ACCENT}>
-          <Attachments date={date} />
-        </Card>
+        {!viewing && (
+          <Card title={t('Handwriting, photos & files')} icon={Paperclip} accent={ACCENT}>
+            <Attachments date={date} />
+          </Card>
+        )}
         <OtherEntry date={date} />
         {recent.length > 0 && (
           <Card title={t('Earlier entries')} icon={BookOpen} accent={ACCENT}>

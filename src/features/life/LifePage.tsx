@@ -12,6 +12,7 @@ import { HabitsToday, useHabitsSummary } from './habits';
 import { useJournalSummary } from './journal';
 import { useLearningSummary } from './learning';
 import { useMoneySummary } from './money';
+import { whose } from '@/lib/people';
 
 function Tiles() {
   return (
@@ -24,7 +25,7 @@ function Tiles() {
       <Tile to="/life/chores" icon={Sparkles} label={t('Chores')} value={useChoresSummary()} accent="var(--color-steps)" />
       <Tile to="/life/journal" icon={BookOpen} label={t('Journal')} value={useJournalSummary()} accent="var(--color-journal)" />
       <Tile to="/life/notes" icon={StickyNote} label={t('Notes')} value={useNotesSummary()} accent="var(--color-lift)" />
-      <Tile to="/life/insights" icon={BarChart3} label={t('Insights')} value={t('Your week')} accent="var(--color-accent)" />
+      <Tile to="/life/insights" icon={BarChart3} label={t('Insights')} value={whose('Your week','{name}’s week')} accent="var(--color-accent)" />
     </div>
   );
 }
