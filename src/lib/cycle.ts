@@ -119,7 +119,7 @@ export function phaseOn(date: string, logged: Set<string>, stats: CycleStats, fc
 }
 
 /**
- * The period still going on today, if any: it carries on by itself (like Samsung Health) until it's
+ * The period still going on today, if any: it carries on by itself (like Huawei Health) until it's
  * marked ended, up to the usual length. `endedOn` are the days a period was marked ended.
  */
 export function ongoingPeriod(dates: string[], endedOn: string[], today: string, len: number): (Period & { len: number; day: number }) | null {

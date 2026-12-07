@@ -1,5 +1,5 @@
 /**
- * A period keeps going on its own, like in Samsung Health: once it has started, each new day is
+ * A period keeps going on its own, like in Huawei Health: once it has started, each new day is
  * logged as a period day until you mark it ended (or your usual period length is reached).
  */
 import { useEffect } from 'react';
