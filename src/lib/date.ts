@@ -9,7 +9,39 @@ export function toISODate(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
+/**
+ * When your day starts (hours after midnight, 0–6). Until then, it's still "yesterday" in the app,
+ * so a late night counts for the day you're still in. Remembered on the phone so it applies from
+ * the very first screen.
+ */
+let dayStartH = (() => {
+  try {
+    return Math.max(0, Math.min(6, Number(localStorage.getItem('fit.dayStart') ?? 0) || 0));
+  } catch {
+    return 0;
+  }
+})();
+export function setDayStart(h: number): void {
+  const v = Math.max(0, Math.min(6, Math.round(Number(h) || 0)));
+  if (v === dayStartH) return;
+  dayStartH = v;
+  try {
+    localStorage.setItem('fit.dayStart', String(v));
+  } catch {
+    /* ignore */
+  }
+  // Let screens that hold "today" pick up the change.
+  setTimeout(() => window.dispatchEvent(new Event('btday')), 0);
+}
+export const dayStart = () => dayStartH;
+
+/** The app's "today": the calendar date, but before your day starts it's still yesterday. */
 export function todayISO(): string {
+  return toISODate(new Date(Date.now() - dayStartH * 3_600_000));
+}
+
+/** The real calendar date, ignoring when your day starts. */
+export function calendarToday(): string {
   return toISODate(new Date());
 }
 

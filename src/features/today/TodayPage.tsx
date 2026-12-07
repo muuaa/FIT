@@ -39,7 +39,7 @@ import { BodyweightQuick } from '@/features/progress/BodyweightQuick';
 import { useCardio } from '@/hooks/useCardio';
 import { useProfile } from '@/hooks/useProfile';
 import { exercisesFor, useExercises, useStartWorkout, useTodaySessions } from '@/hooks/useWorkouts';
-import { todayISO } from '@/lib/date';
+import { parseISODate, todayISO } from '@/lib/date';
 import { formatClock } from '@/lib/format';
 import { dayLabel, dayTypeForDate, nextTrainingDay, splitOf } from '@/lib/split';
 import { weekdayShort } from '@/lib/date';
@@ -387,7 +387,7 @@ export function TodayPage() {
     <>
       <PageHeader
         title={name ? `${hello}, ${name}` : hello}
-        subtitle={new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}
+        subtitle={parseISODate(todayISO()).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}
       />
       {!profile ? (
         <Spinner />

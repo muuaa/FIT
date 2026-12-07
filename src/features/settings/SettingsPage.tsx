@@ -224,7 +224,22 @@ export function SettingsPage() {
         <Card title={t('Life targets')} icon={Sparkles} accent="var(--color-life)">
           <div className="grid grid-cols-2 gap-2">
             <Field label={t('Sleep goal')} inputMode="numeric" value={form.sleep_target_h} onChange={set('sleep_target_h')} suffix={t('h')} hint={invalid('sleep_target_h')} />
+            <label className="block">
+              <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('My day starts at')}</span>
+              <select
+                value={profile?.day_start_h ?? 0}
+                onChange={(e) => update.mutate({ day_start_h: Number(e.target.value) })}
+                className="h-12 w-full rounded-2xl border border-line bg-surface-2 px-3 text-ink outline-none"
+              >
+                {[0, 1, 2, 3, 4, 5, 6].map((h) => (
+                  <option key={h} value={h}>
+                    {h === 0 ? t('Midnight') : new Date(2020, 0, 1, h).toLocaleTimeString([], { hour: 'numeric' })}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
+          <p className="mt-1.5 text-xs text-ink-3">{t('Until then it still counts as the day before, so late nights stay on the same day. Prayers always run Fajr to Fajr.')}</p>
           <div className="mt-3 grid grid-cols-[minmax(0,1fr)_6.5rem] gap-2">
             <Field
               label={t('Monthly budget')}

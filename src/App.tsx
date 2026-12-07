@@ -1,3 +1,4 @@
+import { setDayStart } from '@/lib/date';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { usePartnerStore } from '@/lib/partner';
 import { Navigate, Route, Routes } from 'react-router-dom';
@@ -52,6 +53,8 @@ export default function App() {
   const viewing = usePartnerStore((s) => s.viewing);
   // Keep your own language while looking at your partner's data.
   if (profile && !viewing && effectiveLanguage(profile.language) !== language()) setLanguage(profile.language);
+  // Your own day start (not your partner's while viewing their side).
+  if (profile && !viewing) setDayStart(profile.day_start_h ?? 0);
   const lang = language();
   return (
     <>

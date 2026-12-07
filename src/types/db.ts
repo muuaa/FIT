@@ -54,6 +54,13 @@ export interface Profile {
   day_items?: DayItemKind[];
   /** Partner activity notifications to receive (missing = on). */
   activity_prefs: Record<string, boolean>;
+  /** When your day starts, in hours after midnight (0–6): until then it still counts as yesterday. */
+  day_start_h?: number;
+  /** Where you pray, for prayer times (the prayer day runs Fajr to Fajr). */
+  prayer_place?: { name: string; lat: number; lng: number } | null;
+  /** Prayer time calculation method (see prayerTimes METHODS) and Hanafi Asr. */
+  prayer_method?: string;
+  asr_hanafi?: boolean;
   /** Show the period / cycle tracker for this person. */
   track_cycle?: boolean;
   /** Usual cycle and period length (used until enough cycles are logged). */

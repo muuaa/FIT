@@ -1,4 +1,5 @@
 /** Learning tracker: languages, skills, books, courses and hobbies, for each of you or both, with progress. */
+import { todayISO } from '@/lib/date';
 import { GraduationCap, Link2, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -233,7 +234,7 @@ function LearningSheet({ open, item, type: defaultType, onClose }: { open: boole
     const mine: Mine = {
       status: st,
       progress: st === 'done' ? 100 : progress,
-      started: before?.started ?? (st === 'doing' ? new Date().toISOString().slice(0, 10) : null),
+      started: before?.started ?? (st === 'doing' ? todayISO() : null),
     };
     // Keep the item's own fields as they were (they're the starting point for whoever hasn't started).
     const base = orig ?? { status: 'planned' as LearningStatus, progress: 0, started: null };

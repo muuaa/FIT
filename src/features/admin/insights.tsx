@@ -6,7 +6,7 @@ import { useHomeSettings } from '@/hooks/useHome';
 import { useTable } from '@/hooks/useTable';
 import { useToday } from '@/hooks/useToday';
 import { cn } from '@/lib/cn';
-import { addDays, parseISODate } from '@/lib/date';
+import { addDays, parseISODate, todayISO } from '@/lib/date';
 import { round1 } from '@/lib/format';
 import { locale, t } from '@/lib/i18n';
 import { habitDueOn, hm, money, sleptMin } from '@/lib/life';
@@ -170,7 +170,7 @@ function Patterns({ d }: { d: Data }) {
     }
     const logged = new Set(d.habitLogs.map((l) => `${l.habit_id}|${l.date}`));
     let we = 0, weDue = 0, wd = 0, wdDue = 0;
-    for (const day of range(addDays(new Date().toISOString().slice(0, 10), -1), 56))
+    for (const day of range(addDays(todayISO(), -1), 56))
       for (const h of d.habits)
         if (habitDueOn(h, day)) {
           const weekend = [5, 6].includes(parseISODate(day).getDay()); // Fri & Sat

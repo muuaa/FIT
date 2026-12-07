@@ -13,7 +13,8 @@ import { useProfile } from '@/hooks/useProfile';
 import { usePeriodEnded } from '@/lib/cycleAuto';
 import { useTable, useTableActions, useTableEveryone } from '@/hooks/useTable';
 import { usePartnerOnPeriod } from '@/features/health/cycle';
-import { useToday } from '@/hooks/useToday';
+import { usePrayerDay, useToday } from '@/hooks/useToday';
+import { clock, NextPrayer, PrayerSettings, usePrayerTimes } from './PrayerTimes';
 import { tick } from '@/lib/alerts';
 import { cn } from '@/lib/cn';
 import { t } from '@/lib/i18n';
@@ -93,7 +94,9 @@ function Dots({ n, of, accent = ACCENT }: { n: number; of: number; accent?: stri
 // ================================================================ the tab
 
 export function IslamPage() {
-  const today = useToday();
+  // The prayer day runs Fajr to Fajr: after midnight it's still the day before until Fajr.
+  const today = usePrayerDay();
+  const pt = usePrayerTimes(today);
   const { mine, theirs, update, right, canWrite } = useIslamDay(today);
   const prayed = (d?: IslamDay) => PRAYERS.filter((p) => d?.prayers[p.key]).length;
   const period = usePeriodToday(today);
@@ -142,6 +145,7 @@ export function IslamPage() {
                   <span className="text-[10px] text-ink-3" lang="ar">
                     {p.ar}
                   </span>
+                  {pt.times && <span className={cn('tabular text-[10px]', pt.next?.at.getTime() === pt.times[p.key].getTime() ? 'font-semibold text-islam' : 'text-ink-3')}>{clock(pt.times[p.key])}</span>}
                 </button>
               );
             })}
@@ -267,6 +271,7 @@ export function IslamPage() {
               ))}
             </div>
           </div>
+          <NextPrayer day={today} />
           {period.tracks && canWrite && (
             <button type="button" onClick={period.start} className="press mt-2 flex w-full items-center justify-center gap-1.5 rounded-2xl bg-white/[0.03] py-2 text-xs font-semibold text-ink-3">
               🌸 {t('I’m on my period')}
@@ -374,6 +379,7 @@ export function IslamPage() {
         </Card>
 
         <QuranCard />
+        {canWrite && <PrayerSettings />}
 
       </div>
     </>

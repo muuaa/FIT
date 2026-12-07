@@ -17,7 +17,7 @@ import type { DayType, Split } from '@/types/db';
 import { ActiveWorkout } from './ActiveWorkout';
 import { ExerciseEditor } from './ExerciseEditor';
 import { OtherTrain } from '@/features/us/OtherPerson';
-import { todayISO } from '@/lib/date';
+import { parseISODate, todayISO } from '@/lib/date';
 import { WorkoutHistory } from './WorkoutHistory';
 
 const SUGGESTED = ['Full body', 'Upper', 'Lower', 'Glutes', 'Legs', 'Push', 'Pull', 'Arms', 'Core', 'Cardio'];
@@ -42,7 +42,7 @@ export function SplitEditor() {
   const rename = (id: string, n: string) => save({ ...split, days: split.days.map((d) => (d.id === id ? { ...d, name: n.slice(0, 30) } : d)) });
   const removeDay = (id: string) => save({ days: split.days.filter((d) => d.id !== id), week: split.week.map((w) => (w === id ? null : w)) });
   const setWeekday = (wd: number, id: string | null) => save({ ...split, week: split.week.map((w, i) => (i === wd ? id : w)) });
-  const today = new Date().getDay();
+  const today = parseISODate(todayISO()).getDay();
   const empty = split.days.length === 0;
   const trainingDays = split.week.filter((w) => w && split.days.some((d) => d.id === w)).length;
 
