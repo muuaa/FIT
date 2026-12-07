@@ -447,6 +447,9 @@ export interface IslamDay {
   /** Daily wird & duaa, and memorizing Quran today. */
   wird?: boolean;
   quranToday?: boolean;
+  /** Friday: Surah Al-Kahf read, and the other Friday sunnahs. */
+  kahf?: boolean;
+  friday?: Partial<Record<'ghusl' | 'early' | 'salawat' | 'dua', boolean>>;
   /** Azkar sets finished today. */
   azkar: Partial<Record<'wakeup' | 'morning' | 'evening' | 'prayer' | 'sleep', boolean>>;
   /** How far into each zikr (`set.id` → count). */

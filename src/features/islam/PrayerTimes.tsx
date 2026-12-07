@@ -2,8 +2,9 @@
  * Prayer times on the Islam page: today's times and the next prayer, and where you pray (a city,
  * or your location) with the calculation method. The prayer day runs Fajr to Fajr.
  */
-import { Loader2, LocateFixed, MapPin, Search } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Bell, ChevronRight, Loader2, LocateFixed, MapPin, Search } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Field } from '@/components/ui/Field';
@@ -70,6 +71,11 @@ export function PrayerSettings() {
   const [q, setQ] = useState('');
   const [hits, setHits] = useState<Hit[] | null>(null);
   const [busy, setBusy] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === '#prayer-settings') window.setTimeout(() => box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 250);
+  }, [hash]);
   const save = (p: PrayerPlace) => {
     update.mutate({ prayer_place: p });
     setHits(null);
@@ -105,6 +111,7 @@ export function PrayerSettings() {
     );
   };
   return (
+    <div ref={box} id="prayer-settings" className="scroll-mt-4">
     <Card title={t('Prayer times')} icon={MapPin} accent={ACCENT}>
       <p className="text-sm text-ink-2">
         {place ? t('Times for {place}.', { place: place.name }) : t('Set your city to see prayer times. The prayer day runs from Fajr to Fajr, so prayers after midnight count for the day before.')}
@@ -161,6 +168,15 @@ export function PrayerSettings() {
         <Toggle checked={Boolean(profile?.asr_hanafi)} onChange={(v) => update.mutate({ asr_hanafi: v })} label={t('Hanafi Asr')} accent={ACCENT} />
       </label>
       <p className="mt-3 text-[11px] text-ink-3">{t('Worked out on your phone; may differ by a minute or two from your mosque.')}</p>
+      <Link to="/settings/reminders" className="press mt-3 flex items-center gap-3 rounded-2xl bg-white/[0.035] px-3 py-3">
+        <Bell size={16} style={{ color: ACCENT }} />
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-medium">{t('Prayer & azkar reminders')}</span>
+          <span className="block text-xs text-ink-3">{t('Adhan times, morning and evening azkar, Friday')}</span>
+        </span>
+        <ChevronRight size={16} className="text-ink-3 rtl:rotate-180" />
+      </Link>
     </Card>
+    </div>
   );
 }

@@ -3,6 +3,7 @@
 // to send themselves a test notification.
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import webpush from 'npm:web-push@3.6.7';
+import { prayerMinutes, type PrayerPlace } from './prayer.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -21,6 +22,7 @@ interface Reminder {
   days: number[];
   smart: boolean;
   tz: string;
+  opts: Record<string, unknown> | null;
 }
 interface Sub {
   id: string;
@@ -240,11 +242,145 @@ async function reviewed(userId: string, date: string): Promise<boolean> {
   return Boolean(r && ['wins', 'hard', 'proud', 'focus'].some((k) => String(r[k] ?? '').trim()));
 }
 
+// ---------------------------------------------------------------- Islam: prayer times, azkar, Friday
+
+const PRAYER_NAMES: Record<string, string> = { fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' };
+const pad = (n: number) => String(n).padStart(2, '0');
+const hhmm = (min: number) => `${pad(Math.floor((((min % 1440) + 1440) % 1440) / 60))}:${pad((((min % 1440) + 1440) % 1440) % 60)}`;
+const ampm = (min: number) => {
+  const h = Math.floor(min / 60) % 24;
+  return `${h % 12 || 12}:${pad(min % 60)} ${h < 12 ? 'AM' : 'PM'}`;
+};
+/** Hours the time zone is ahead of UTC on a date. */
+function tzOffset(tz: string, date: string): number {
+  const d = new Date(`${date}T12:00:00Z`);
+  try {
+    const p = Object.fromEntries(
+      new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+        .formatToParts(d)
+        .map((x) => [x.type, x.value]),
+    );
+    return (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - d.getTime()) / 3_600_000;
+  } catch {
+    return 0;
+  }
+}
+
+interface IslamState {
+  place: PrayerPlace | null;
+  method?: string;
+  hanafi: boolean;
+  day: Record<string, unknown>;
+  excused: boolean;
+}
+const islamCache = new Map<string, Promise<IslamState>>();
+function islamState(userId: string, date: string): Promise<IslamState> {
+  const k = `${userId}|${date}`;
+  if (!islamCache.has(k)) islamCache.set(k, loadIslamState(userId, date));
+  return islamCache.get(k)!;
+}
+async function loadIslamState(userId: string, date: string): Promise<IslamState> {
+  const [prof, day, period] = await Promise.all([
+    db.from('records').select('data').eq('user_id', userId).eq('tbl', 'profile').eq('deleted', false).maybeSingle(),
+    db.from('household_records').select('data').eq('tbl', 'islam_days').eq('deleted', false).eq('data->>date', date).eq('data->>by', userId).maybeSingle(),
+    db.from('records').select('row_id').eq('user_id', userId).eq('tbl', 'period_days').eq('deleted', false).eq('data->>date', date).limit(1),
+  ]);
+  const p = (prof.data?.data ?? {}) as Record<string, unknown>;
+  const place = p.prayer_place as PrayerPlace | null | undefined;
+  return {
+    place: place && Number.isFinite(place.lat) && Number.isFinite(place.lng) ? place : null,
+    method: typeof p.prayer_method === 'string' ? p.prayer_method : undefined,
+    hanafi: Boolean(p.asr_hanafi),
+    day: (day.data?.data ?? {}) as Record<string, unknown>,
+    excused: (period.data ?? []).length > 0,
+  };
+}
+
+interface IslamEvent {
+  key: string;
+  time: string;
+  title: string;
+  body: string;
+  url: string;
+  done: (s: IslamState) => boolean;
+}
+/** What an Islam reminder sends on a day, from that day's prayer times. */
+function islamEvents(r: Reminder, s: IslamState, date: string, wd: number, tz: string): IslamEvent[] {
+  if (!s.place) return [];
+  const t = prayerMinutes(date, s.place, tzOffset(tz, date), s.method, s.hanafi);
+  const o = r.opts ?? {};
+  const out: IslamEvent[] = [];
+  const day = s.day as { prayers?: Record<string, boolean>; azkar?: Record<string, boolean>; kahf?: boolean; friday?: Record<string, boolean> };
+  if (r.kind === 'prayer') {
+    const before = Math.max(0, Math.min(60, Number(o.before ?? 0) || 0));
+    const list = Array.isArray(o.prayers) ? (o.prayers as string[]) : Object.keys(PRAYER_NAMES);
+    for (const k of list) {
+      const at = t[k as keyof typeof t];
+      if (at === undefined || !PRAYER_NAMES[k]) continue;
+      const name = wd === 5 && k === 'dhuhr' ? 'Jumu’ah' : PRAYER_NAMES[k];
+      out.push({
+        key: `p-${k}`,
+        time: hhmm(at - before),
+        title: before ? `🕌 ${name} in ${before} min` : `🕌 ${name} · ${ampm(at)}`,
+        body: before ? `${name} is at ${ampm(at)}.` : `It’s time for ${name}.`,
+        url: '/FIT/islam',
+        done: (st) => st.excused || Boolean(day.prayers?.[k]),
+      });
+    }
+  }
+  if (r.kind === 'azkar') {
+    if (o.morning !== false)
+      out.push({ key: 'a-morning', time: hhmm(Math.min(t.fajr + 30, t.sunrise - 10)), title: '🌅 Morning azkar', body: 'Start your day with the morning remembrance.', url: '/FIT/islam/azkar/morning', done: () => Boolean(day.azkar?.morning) });
+    if (o.evening !== false)
+      out.push({ key: 'a-evening', time: hhmm(t.asr + 30), title: '🌇 Evening azkar', body: 'The evening remembrance, before Maghrib.', url: '/FIT/islam/azkar/evening', done: () => Boolean(day.azkar?.evening) });
+    if (typeof o.sleep === 'string' && /^\d\d:\d\d$/.test(o.sleep))
+      out.push({ key: 'a-sleep', time: o.sleep, title: '🌙 Before sleep', body: 'Ayat al-Kursi, the last verses of al-Baqarah and the sleep azkar.', url: '/FIT/islam/azkar/sleep', done: () => Boolean(day.azkar?.sleep) });
+  }
+  if (r.kind === 'friday' && wd === 5) {
+    if (o.jumuah !== false)
+      out.push({ key: 'f-jumuah', time: hhmm(t.dhuhr - 75), title: '🕌 Jumu’ah today', body: `Ghusl, best clothes and go early. Khutbah around ${ampm(t.dhuhr)}.`, url: '/FIT/islam', done: () => Boolean(day.friday?.early) });
+    const kahf = typeof o.kahf === 'string' && /^\d\d:\d\d$/.test(o.kahf) ? o.kahf : '10:00';
+    if (o.kahf !== false)
+      out.push({ key: 'f-kahf', time: kahf, title: '📖 Surah Al-Kahf', body: 'It’s Friday: read Surah Al-Kahf and send lots of salawat on the Prophet ﷺ.', url: '/FIT/islam', done: () => Boolean(day.kahf) });
+    if (o.dua !== false)
+      out.push({ key: 'f-dua', time: hhmm(t.maghrib - 60), title: '🤲 The last hour of Friday', body: `Until Maghrib at ${ampm(t.maghrib)}: make du’a, it’s the hour that’s answered.`, url: '/FIT/islam', done: () => Boolean(day.friday?.dua) });
+  }
+  return out;
+}
+
+async function runIslam(r: Reminder): Promise<number> {
+  let sent = 0;
+  for (const back of [0, 1, 2]) {
+    const now = localNow(r.tz, back);
+    const st = await islamState(r.user_id, now.date);
+    for (const ev of islamEvents(r, st, now.date, now.wd, r.tz)) {
+      if (ev.time !== now.time) continue;
+      const { error } = await db.from('reminder_sends').insert({ reminder_id: r.id, slot: `${now.date} ${now.time} ${ev.key}` });
+      if (error) {
+        if (error.code !== '23505') console.error('claim slot failed', error.message);
+        continue;
+      }
+      if (r.smart && ev.done(st)) continue;
+      sent += await sendTo(r.user_id, { title: ev.title, body: ev.body, tag: `islam-${ev.key}`, url: ev.url });
+    }
+  }
+  return sent;
+}
+
 async function runDue() {
-  const { data, error: loadError } = await db.from('reminders').select('id,user_id,kind,title,times,days,smart,tz').eq('enabled', true);
+  islamCache.clear();
+  const { data, error: loadError } = await db.from('reminders').select('id,user_id,kind,title,times,days,smart,tz,opts').eq('enabled', true);
   if (loadError) throw new Error(`load reminders: ${loadError.message}`);
   let sent = 0;
   for (const r of (data ?? []) as Reminder[]) {
+    if (r.kind === 'prayer' || r.kind === 'azkar' || r.kind === 'friday') {
+      try {
+        sent += await runIslam(r);
+      } catch (e) {
+        console.error('islam reminder failed', (e as Error).message);
+      }
+      continue;
+    }
     // Look at this minute and the previous two, in case a scheduled run started late.
     for (const back of [0, 1, 2]) {
       const now = localNow(r.tz, back);

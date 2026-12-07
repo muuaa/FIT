@@ -14,17 +14,28 @@ import { usePeriodEnded } from '@/lib/cycleAuto';
 import { useTable, useTableActions, useTableEveryone } from '@/hooks/useTable';
 import { usePartnerOnPeriod } from '@/features/health/cycle';
 import { usePrayerDay, useToday } from '@/hooks/useToday';
+import { parseISODate } from '@/lib/date';
 import { clock, NextPrayer, PrayerSettings, usePrayerTimes } from './PrayerTimes';
+import { FridayCard, useFridayDate } from './FridayCard';
+import { AZKAR_TEXTS, type ReadableSet } from '@/lib/azkarTexts';
+import type { PrayerKey } from '@/lib/islam';
 import { tick } from '@/lib/alerts';
 import { cn } from '@/lib/cn';
 import { t } from '@/lib/i18n';
-import { AZKAR, AZKAR_SETS, JUZ_AMMA_FROM, PRAYERS, SUNNAH, SURAHS, TOTAL_AYAHS, hijri } from '@/lib/islam';
+import { AZKAR, JUZ_AMMA_FROM, PRAYERS, SUNNAH, SURAHS, TOTAL_AYAHS, hijri } from '@/lib/islam';
 import { usePartnerStore } from '@/lib/partner';
 import { changedHabits } from '@/lib/islamHabits';
 import { toast } from '@/stores/toastStore';
 import type { IslamDay, QuranProgress, QuranStatus } from '@/types/db';
 
 const ACCENT = 'var(--color-islam)';
+
+/** How many azkar of a set are finished today (from the synced counts). */
+function progressOf(counts: Record<string, number> | undefined, set: ReadableSet, prayer?: PrayerKey) {
+  const list = AZKAR_TEXTS[set];
+  const prefix = prayer ? `prayer-${prayer}` : set;
+  return { done: list.filter((z) => (counts?.[`${prefix}.${z.id}`] ?? 0) >= z.count).length, of: list.length };
+}
 
 /** You and your partner, in screen order (your partner first while you're viewing their side). */
 function usePeople() {
@@ -39,7 +50,7 @@ function usePeople() {
 const blank = (date: string): Omit<IslamDay, 'by'> => ({ date, prayers: {}, azkar: {}, counts: {}, pages: 0, tasbih: 0, updated_at: '' });
 
 /** A day's worship for both of you, and a way to update yours. */
-function useIslamDay(date: string) {
+export function useIslamDay(date: string) {
   const { left, right, canWrite } = usePeople();
   const { data: rows = [] } = useTableEveryone('islam_days');
   const actions = useTableActions('islam_days');
@@ -97,6 +108,10 @@ export function IslamPage() {
   // The prayer day runs Fajr to Fajr: after midnight it's still the day before until Fajr.
   const today = usePrayerDay();
   const pt = usePrayerTimes(today);
+  const friday = useFridayDate(today);
+  const isFriday = parseISODate(today).getDay() === 5;
+  // The prayer whose time has come most recently (for the after-prayer azkar).
+  const currentPrayer = (pt.times ? [...PRAYERS].reverse().find((p) => pt.times![p.key] <= new Date())?.key : null) ?? (new Date().getHours() < 12 ? 'fajr' : new Date().getHours() < 15 ? 'dhuhr' : new Date().getHours() < 17 ? 'asr' : new Date().getHours() < 19 ? 'maghrib' : 'isha');
   const { mine, theirs, update, right, canWrite } = useIslamDay(today);
   const prayed = (d?: IslamDay) => PRAYERS.filter((p) => d?.prayers[p.key]).length;
   const period = usePeriodToday(today);
@@ -141,7 +156,7 @@ export function IslamPage() {
                   className={cn('press flex flex-col items-center gap-1 rounded-2xl py-2.5', on ? 'bg-islam/20 text-ink ring-1 ring-islam/60' : 'bg-white/[0.04] text-ink-2')}
                 >
                   <span className={cn('grid size-7 place-items-center rounded-full', on ? 'bg-islam text-bg' : 'border border-white/20')}>{on && <Check size={15} strokeWidth={3} />}</span>
-                  <span className="text-[11.5px] font-semibold">{t(p.label)}</span>
+                  <span className="text-[11.5px] font-semibold">{isFriday && p.key === 'dhuhr' ? t('Jumu’ah') : t(p.label)}</span>
                   <span className="text-[10px] text-ink-3" lang="ar">
                     {p.ar}
                   </span>
@@ -300,38 +315,51 @@ export function IslamPage() {
           )}
         </Card>
 
-        {/* azkar */}
+        {friday && <FridayCard friday={friday} />}
+
+        {/* azkar: open to read and count; the circle ticks it off quickly */}
         <Card title={t('Azkar')} icon={Sparkles} accent={ACCENT}>
-          <div className="grid grid-cols-3 gap-2">
-            {AZKAR_SETS.map((s) => {
+          <div className="grid grid-cols-2 gap-2">
+            {(['morning', 'evening', 'prayer', 'sleep'] as const).map((s) => {
               const a = AZKAR[s];
-              const on = Boolean(mine?.azkar[s]);
+              const forPrayer = s === 'prayer' ? currentPrayer : undefined;
+              const on = s === 'prayer' ? Boolean(mine?.afterAzkar?.[currentPrayer]) : Boolean(mine?.azkar[s]);
+              const theirsOn = s === 'prayer' ? Boolean(theirs?.afterAzkar?.[currentPrayer]) : Boolean(theirs?.azkar[s]);
+              const prog = progressOf(mine?.counts, s, forPrayer);
               return (
-                <button
+                <Link
                   key={s}
-                  type="button"
-                  disabled={!canWrite}
-                  aria-pressed={on}
-                  onClick={() => {
-                    tick();
-                    update({ azkar: { ...(mine?.azkar ?? {}), [s]: !on, ...(s === 'morning' ? { wakeup: !on } : {}) } });
-                  }}
-                  className={cn('press rounded-2xl p-3 text-start', on ? 'bg-islam/15 ring-1 ring-islam/60' : 'bg-white/[0.04]')}
+                  to={`/islam/azkar/${s}${forPrayer ? `?p=${forPrayer}` : ''}`}
+                  className={cn('press relative rounded-2xl p-3 text-start', on ? 'bg-islam/15 ring-1 ring-islam/60' : 'bg-white/[0.04]')}
                 >
                   <div className="flex items-start justify-between">
                     <span className="text-2xl">{a.emoji}</span>
-                    <span className={cn('grid size-6 place-items-center rounded-full', on ? 'bg-islam text-bg' : 'border border-white/20')}>{on && <Check size={14} strokeWidth={3} />}</span>
+                    <button
+                      type="button"
+                      disabled={!canWrite}
+                      aria-pressed={on}
+                      aria-label={t('Mark {set} done', { set: t(a.title) })}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        tick();
+                        if (s === 'prayer') update({ afterAzkar: { ...(mine?.afterAzkar ?? {}), [currentPrayer]: !on } });
+                        else update({ azkar: { ...(mine?.azkar ?? {}), [s]: !on, ...(s === 'morning' ? { wakeup: !on } : {}) } });
+                      }}
+                      className={cn('grid size-7 place-items-center rounded-full', on ? 'bg-islam text-bg' : 'border border-white/20')}
+                    >
+                      {on && <Check size={14} strokeWidth={3} />}
+                    </button>
                   </div>
-                  <div className="mt-1 text-sm font-semibold">{t(a.title)}</div>
+                  <div className="mt-1 text-sm font-semibold">{s === 'prayer' ? t('After {prayer}', { prayer: t(PRAYERS.find((p) => p.key === currentPrayer)!.label) }) : t(a.title)}</div>
                   <div className="text-xs text-ink-3" lang="ar">
                     {a.ar}
                   </div>
-                  {right && (
-                    <div className={cn('mt-1.5 text-[11px]', theirs?.azkar[s] ? 'text-us' : 'text-ink-3')}>
-                      {right.name} {theirs?.azkar[s] ? '✓' : '…'}
-                    </div>
-                  )}
-                </button>
+                  <div className="mt-1.5 flex items-center justify-between text-[11px]">
+                    <span className={on ? 'font-semibold text-islam' : 'text-ink-3'}>{on ? t('Done') : prog.done ? t('{n} of {of}', { n: prog.done, of: prog.of }) : t('Read · {n}', { n: prog.of })}</span>
+                    {right && <span className={theirsOn ? 'text-us' : 'text-ink-3'}>{right.name} {theirsOn ? '✓' : '…'}</span>}
+                  </div>
+                </Link>
               );
             })}
           </div>

@@ -1,8 +1,9 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, BellOff, BellRing, HeartHandshake, Plus, Send, Trash2, X } from 'lucide-react';
+import { Bell, BellOff, BellRing, HeartHandshake, MapPin, Moon, Plus, Send, Trash2, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useProfile, useUpdateProfile } from '@/hooks/useProfile';
 import { usePartnerStore } from '@/lib/partner';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -16,7 +17,8 @@ import { canOpenNotificationSettings, disablePush, enablePush, openNotificationS
 import { cloudEnabled, supabase } from '@/lib/supabase';
 import { toast } from '@/stores/toastStore';
 
-type Kind = 'water' | 'supplements' | 'weighin' | 'workout' | 'journal' | 'bedtime' | 'habits' | 'review' | 'custom';
+type Kind = 'water' | 'supplements' | 'weighin' | 'workout' | 'journal' | 'bedtime' | 'habits' | 'review' | 'custom' | IslamKind;
+type IslamKind = 'prayer' | 'azkar' | 'friday';
 
 interface Reminder {
   id: string;
@@ -27,9 +29,10 @@ interface Reminder {
   enabled: boolean;
   smart: boolean;
   tz: string;
+  opts?: Record<string, unknown> | null;
 }
 
-const PRESETS: { kind: Exclude<Kind, 'custom'>; emoji: string; label: string; times: string[]; days?: number[]; smart: string | null }[] = [
+const PRESETS: { kind: Exclude<Kind, 'custom' | IslamKind>; emoji: string; label: string; times: string[]; days?: number[]; smart: string | null }[] = [
   { kind: 'water', emoji: '💧', label: 'Drink water', times: ['10:00', '12:00', '14:00', '16:00', '18:00', '20:00'], smart: 'Stop once you hit your water goal' },
   { kind: 'supplements', emoji: '💊', label: 'Supplements', times: ['09:00'], smart: 'Skip once all are ticked' },
   { kind: 'weighin', emoji: '⚖️', label: 'Morning weigh-in', times: ['08:00'], smart: 'Skip if you already weighed in' },
@@ -49,7 +52,7 @@ function db() {
 }
 
 async function fetchReminders(): Promise<Reminder[]> {
-  const { data, error } = await db().from('reminders').select('id,kind,title,times,days,enabled,smart,tz').order('created_at');
+  const { data, error } = await db().from('reminders').select('id,kind,title,times,days,enabled,smart,tz,opts').order('created_at');
   if (error) throw new Error(error.message);
   const rows = (data ?? []) as Reminder[];
   // Keep reminders on the phone's current time zone (e.g. after travelling).
@@ -302,6 +305,202 @@ function DeviceCard() {
   );
 }
 
+const PRAYERS = [
+  { key: 'fajr', label: 'Fajr' },
+  { key: 'dhuhr', label: 'Dhuhr' },
+  { key: 'asr', label: 'Asr' },
+  { key: 'maghrib', label: 'Maghrib' },
+  { key: 'isha', label: 'Isha' },
+] as const;
+const ISLAM: { kind: IslamKind; emoji: string; label: string; hint: string; opts: Record<string, unknown> }[] = [
+  { kind: 'prayer', emoji: '🕌', label: 'Prayer times', hint: 'At each prayer time, from your city.', opts: { prayers: PRAYERS.map((p) => p.key), before: 0 } },
+  { kind: 'azkar', emoji: '📿', label: 'Azkar', hint: 'Morning after Fajr, evening after Asr.', opts: { morning: true, evening: true, sleep: '' } },
+  { kind: 'friday', emoji: '🕋', label: 'Friday', hint: 'Jumu’ah, Surah Al-Kahf and the last hour.', opts: { jumuah: true, kahf: '10:00', dua: true } },
+];
+const ISLAM_ACCENT = 'var(--color-islam)';
+
+function Chip({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={`h-9 rounded-full px-3.5 text-sm font-semibold transition-colors ${on ? 'text-ink' : 'bg-surface-3 text-ink-3'}`}
+      style={on ? { background: `color-mix(in oklab, ${ISLAM_ACCENT} 24%, transparent)` } : undefined}
+    >
+      {label}
+    </button>
+  );
+}
+
+function Line({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="flex min-h-9 items-center justify-between gap-3">
+      <span className="text-sm text-ink-2">{label}</span>
+      {children}
+    </label>
+  );
+}
+
+function TimeInput({ value, label, onChange }: { value: string; label: string; onChange: (v: string) => void }) {
+  return (
+    <input
+      type="time"
+      aria-label={label}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className="tabular h-9 w-[7.5rem] rounded-xl bg-surface-3 px-2 text-sm text-ink outline-none"
+    />
+  );
+}
+
+function IslamRow({ def, row }: { def: (typeof ISLAM)[number]; row: Reminder | undefined }) {
+  const save = useSave();
+  const on = Boolean(row?.enabled);
+  const o = { ...def.opts, ...(row?.opts ?? {}) };
+  const set = (patch: Record<string, unknown>) => row && void save({ kind: def.kind, opts: { ...o, ...patch } }, row.id);
+  const prayers = Array.isArray(o.prayers) ? (o.prayers as string[]) : PRAYERS.map((p) => p.key as string);
+  return (
+    <li className="rounded-2xl bg-surface-2 p-3">
+      <div className="flex items-center gap-3">
+        <span className="text-2xl">{def.emoji}</span>
+        <div className="min-w-0 flex-1">
+          <div className="font-medium">{t(def.label)}</div>
+          <div className="text-xs text-ink-3">{t(def.hint)}</div>
+        </div>
+        <Toggle
+          checked={on}
+          label={t(def.label)}
+          accent={ISLAM_ACCENT}
+          onChange={(v) =>
+            row
+              ? void save({ kind: def.kind, enabled: v }, row.id)
+              : void save({ kind: def.kind, title: '', times: [], days: [], enabled: true, smart: true, opts: def.opts })
+          }
+        />
+      </div>
+      {on && row && (
+        <div className="mt-3 space-y-2.5 border-t border-line/60 pt-3">
+          {def.kind === 'prayer' && (
+            <>
+              <div className="flex flex-wrap gap-1.5">
+                {PRAYERS.map((p) => (
+                  <Chip
+                    key={p.key}
+                    on={prayers.includes(p.key)}
+                    label={t(p.label)}
+                    onClick={() => {
+                      const next = prayers.includes(p.key) ? prayers.filter((k) => k !== p.key) : [...prayers, p.key];
+                      if (next.length) set({ prayers: PRAYERS.map((x) => x.key as string).filter((k) => next.includes(k)) });
+                    }}
+                  />
+                ))}
+              </div>
+              <Line label={t('Remind me')}>
+                <select
+                  aria-label={t('Remind me')}
+                  value={Number(o.before) || 0}
+                  onChange={(e) => set({ before: Number(e.target.value) })}
+                  className="h-9 rounded-xl bg-surface-3 px-2 text-sm text-ink outline-none"
+                >
+                  <option value={0}>{t('At the time')}</option>
+                  {[5, 10, 15, 20, 30].map((m) => (
+                    <option key={m} value={m}>
+                      {t('{n} min before', { n: m })}
+                    </option>
+                  ))}
+                </select>
+              </Line>
+              <Line label={t('Skip prayers I’ve already ticked')}>
+                <Toggle checked={row.smart} label={t('Skip prayers I’ve already ticked')} accent={ISLAM_ACCENT} onChange={(smart) => void save({ kind: def.kind, smart }, row.id)} />
+              </Line>
+            </>
+          )}
+          {def.kind === 'azkar' && (
+            <>
+              <Line label={t('Morning azkar · after Fajr')}>
+                <Toggle checked={o.morning !== false} label={t('Morning azkar')} accent={ISLAM_ACCENT} onChange={(v) => set({ morning: v })} />
+              </Line>
+              <Line label={t('Evening azkar · after Asr')}>
+                <Toggle checked={o.evening !== false} label={t('Evening azkar')} accent={ISLAM_ACCENT} onChange={(v) => set({ evening: v })} />
+              </Line>
+              <Line label={t('Before sleep')}>
+                <div className="flex items-center gap-2">
+                  {typeof o.sleep === 'string' && o.sleep ? (
+                    <>
+                      <TimeInput value={o.sleep} label={t('Before sleep')} onChange={(v) => set({ sleep: v })} />
+                      <IconButton label={t('Remove')} className="size-9" onClick={() => set({ sleep: '' })}>
+                        <X size={14} />
+                      </IconButton>
+                    </>
+                  ) : (
+                    <Toggle checked={false} label={t('Before sleep')} accent={ISLAM_ACCENT} onChange={() => set({ sleep: '22:30' })} />
+                  )}
+                </div>
+              </Line>
+              <Line label={t('Skip ones I’ve already read')}>
+                <Toggle checked={row.smart} label={t('Skip ones I’ve already read')} accent={ISLAM_ACCENT} onChange={(smart) => void save({ kind: def.kind, smart }, row.id)} />
+              </Line>
+            </>
+          )}
+          {def.kind === 'friday' && (
+            <>
+              <Line label={t('Jumu’ah · 75 min before')}>
+                <Toggle checked={o.jumuah !== false} label={t('Jumu’ah')} accent={ISLAM_ACCENT} onChange={(v) => set({ jumuah: v })} />
+              </Line>
+              <Line label={t('Surah Al-Kahf')}>
+                <div className="flex items-center gap-2">
+                  {o.kahf !== false && <TimeInput value={typeof o.kahf === 'string' && o.kahf ? o.kahf : '10:00'} label={t('Surah Al-Kahf')} onChange={(v) => v && set({ kahf: v })} />}
+                  <Toggle checked={o.kahf !== false} label={t('Surah Al-Kahf')} accent={ISLAM_ACCENT} onChange={(v) => set({ kahf: v ? '10:00' : false })} />
+                </div>
+              </Line>
+              <Line label={t('The last hour · before Maghrib')}>
+                <Toggle checked={o.dua !== false} label={t('The last hour')} accent={ISLAM_ACCENT} onChange={(v) => set({ dua: v })} />
+              </Line>
+              <Line label={t('Skip ones I’ve already done')}>
+                <Toggle checked={row.smart} label={t('Skip ones I’ve already done')} accent={ISLAM_ACCENT} onChange={(smart) => void save({ kind: def.kind, smart }, row.id)} />
+              </Line>
+            </>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+
+function IslamReminders({ rows, loading }: { rows: Reminder[]; loading: boolean }) {
+  const { data: profile } = useProfile();
+  const place = profile?.prayer_place;
+  return (
+    <Card title={t('Prayer & azkar')} icon={Moon} accent={ISLAM_ACCENT}>
+      {place ? (
+        <p className="mb-3 flex items-center gap-1.5 text-xs text-ink-3">
+          <MapPin size={12} /> {t('Times for {place}.', { place: place.name })}{' '}
+          <Link to="/islam#prayer-settings" className="font-semibold text-islam">
+            {t('Change')}
+          </Link>
+        </p>
+      ) : (
+        <div className="mb-3 rounded-2xl bg-surface-2 p-3 text-sm text-ink-2">
+          {t('Set your city first so reminders follow the real prayer times.')}{' '}
+          <Link to="/islam#prayer-settings" className="font-semibold text-islam">
+            {t('Set city')}
+          </Link>
+        </div>
+      )}
+      {loading ? (
+        <Spinner />
+      ) : (
+        <ul className="space-y-2">
+          {ISLAM.map((d) => (
+            <IslamRow key={d.kind} def={d} row={rows.find((r) => r.kind === d.kind)} />
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+}
+
 const ACTIVITY_KINDS: { kind: string; emoji: string; label: string }[] = [
   { kind: 'workout', emoji: '🏋️', label: 'Finishes a workout' },
   { kind: 'habits', emoji: '🔥', label: 'Finishes all habits for the day' },
@@ -372,6 +571,7 @@ export function RemindersPage() {
             </ul>
           )}
         </Card>
+        <IslamReminders rows={rows} loading={isLoading} />
         <PartnerActivity />
         <Card title={t('Your own reminders')} icon={Plus} accent="var(--color-life)">
           <CustomReminders rows={rows.filter((r) => r.kind === 'custom')} />
