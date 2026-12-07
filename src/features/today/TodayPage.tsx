@@ -41,7 +41,7 @@ import { useProfile } from '@/hooks/useProfile';
 import { exercisesFor, useExercises, useStartWorkout, useTodaySessions } from '@/hooks/useWorkouts';
 import { todayISO } from '@/lib/date';
 import { formatClock } from '@/lib/format';
-import { dayLabel, dayTypeForDate, nextTrainingDay } from '@/lib/split';
+import { dayLabel, dayTypeForDate, nextTrainingDay, splitOf } from '@/lib/split';
 import { weekdayShort } from '@/lib/date';
 import { useActiveWorkout } from '@/stores/workoutStore';
 import type { CardioKind, Profile, TodayCard } from '@/types/db';
@@ -89,7 +89,8 @@ function WorkoutCard({ profile }: { profile: Profile }) {
   const { data: exercises } = useExercises();
   const { data: doneToday = [] } = useTodaySessions();
   const start = useStartWorkout();
-  const scheduled = dayTypeForDate(profile.split_mode, new Date());
+  const scheduled = dayTypeForDate(profile, new Date());
+  const hasSplit = splitOf(profile).days.length > 0;
 
   const shell = 'glass rounded-[28px] p-4';
 
@@ -124,8 +125,26 @@ function WorkoutCard({ profile }: { profile: Profile }) {
     );
   }
 
+  if (!hasSplit)
+    return (
+      <section className={`${shell} border-line/70 bg-surface`}>
+        <div className="flex items-center gap-3">
+          <span className="grid size-11 place-items-center rounded-2xl bg-lift/15 text-lift">
+            <Dumbbell size={22} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="text-lg font-bold">{t('Your training')}</div>
+            <div className="text-sm text-ink-3">{t('Set up your own split and exercises.')}</div>
+          </div>
+          <Button size="sm" variant="secondary" onClick={() => navigate('/train')}>
+            {t('Set up')}
+          </Button>
+        </div>
+      </section>
+    );
+
   if (!scheduled) {
-    const next = nextTrainingDay(profile.split_mode, new Date());
+    const next = nextTrainingDay(profile, new Date());
     return (
       <section className={`${shell} border-line/70 bg-surface`}>
         <div className="flex items-center gap-3">
@@ -135,7 +154,7 @@ function WorkoutCard({ profile }: { profile: Profile }) {
           <div className="min-w-0 flex-1">
             <div className="text-xl font-bold">{t('Rest day')}</div>
             <div className="text-sm text-ink-3">
-              {t('Next: {day} · {type}', { day: weekdayShort(next.date.getDay()), type: dayLabel(next.dayType) })}
+              {next ? t('Next: {day} · {type}', { day: weekdayShort(next.date.getDay()), type: dayLabel(next.dayType) }) : t('No workout days on your week yet')}
             </div>
           </div>
           <Button size="sm" variant="secondary" onClick={() => navigate('/train')}>
@@ -154,8 +173,8 @@ function WorkoutCard({ profile }: { profile: Profile }) {
           <Dumbbell size={22} />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="text-xs font-medium uppercase tracking-wider text-lift">Today · {profile.split_mode}</div>
-          <div className="text-2xl font-bold tracking-tight">{dayLabel(scheduled)} day</div>
+          <div className="text-xs font-medium uppercase tracking-wider text-lift">{t('Today')}</div>
+          <div className="text-2xl font-bold tracking-tight">{dayLabel(scheduled)}</div>
           <div className="text-sm text-ink-3">{count ? tn(count, '{n} exercise', '{n} exercises') : t('No exercises set up yet')}</div>
         </div>
       </div>

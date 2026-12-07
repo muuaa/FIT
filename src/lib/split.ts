@@ -1,53 +1,62 @@
-import type { DayType, SplitMode } from '@/types/db';
+/**
+ * Each person's own training split: their workout days (named however they like) and the weekday
+ * each one falls on. A new account starts with none, so nobody gets someone else's program.
+ */
+import type { Profile, Split, SplitMode } from '@/types/db';
 import { t } from './i18n';
+import { currentNamespace, isViewingPartner } from './localDb';
 
-/** Lifting days in program order: Thu, Fri, Sat, Mon, Tue (JS getDay numbers). */
-export const TRAINING_WEEKDAYS = [4, 5, 6, 1, 2] as const;
-
-export const SPLITS: Record<SplitMode, DayType[]> = {
+/** The split the app used to give everyone: Thu, Fri, Sat, Mon, Tue. */
+const LEGACY_WEEKDAYS = [4, 5, 6, 1, 2] as const;
+const LEGACY: Record<SplitMode, string[]> = {
   'PPL-UL': ['push', 'pull', 'legs', 'upper', 'lower'],
   'UL-PPL': ['upper', 'lower', 'push', 'pull', 'legs'],
 };
+const BUILT_IN: Record<string, string> = { push: 'Push', pull: 'Pull', legs: 'Legs', upper: 'Upper', lower: 'Lower' };
 
-export const DAY_TYPES: DayType[] = ['push', 'pull', 'legs', 'upper', 'lower'];
-
-export const DAY_LABEL: Record<DayType, string> = {
-  push: 'Push',
-  pull: 'Pull',
-  legs: 'Legs',
-  upper: 'Upper',
-  lower: 'Lower',
-};
-
-export const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-/** Day type scheduled for a given JS weekday, or null for a rest day. */
-export function dayTypeForWeekday(mode: SplitMode, weekday: number): DayType | null {
-  const idx = (TRAINING_WEEKDAYS as readonly number[]).indexOf(weekday);
-  return idx === -1 ? null : SPLITS[mode][idx];
+export function legacySplit(mode: SplitMode = 'PPL-UL'): Split {
+  const week: (string | null)[] = Array(7).fill(null);
+  LEGACY_WEEKDAYS.forEach((wd, i) => (week[wd] = LEGACY[mode][i]));
+  return { days: ['push', 'pull', 'legs', 'upper', 'lower'].map((id) => ({ id, name: BUILT_IN[id] })), week };
 }
 
-export function dayTypeForDate(mode: SplitMode, date: Date): DayType | null {
-  return dayTypeForWeekday(mode, date.getDay());
+export const EMPTY_SPLIT: Split = { days: [], week: Array(7).fill(null) };
+
+// Mustafa's account had this split before splits were personal: it stays his until he changes it.
+const LEGACY_OWNER = '97958d18-1cf4-4e34-9391-0898cb411afa';
+
+// Names of workout days seen so far (so a session's day shows its name anywhere).
+const names = new Map<string, string>();
+
+/** The person's split (empty until they set one up). */
+export function splitOf(p: Profile | null | undefined): Split {
+  if (!p) return EMPTY_SPLIT;
+  const s = p.split ?? (!isViewingPartner() && currentNamespace() === LEGACY_OWNER ? legacySplit(p.split_mode) : EMPTY_SPLIT);
+  for (const d of s.days) names.set(d.id, d.name);
+  return s;
 }
 
-/** The weekly schedule in program order, for display. */
-export function weekSchedule(mode: SplitMode): { weekday: number; dayType: DayType }[] {
-  return TRAINING_WEEKDAYS.map((weekday, i) => ({ weekday, dayType: SPLITS[mode][i] }));
+/** Workout day scheduled on a date, or null (rest day / no split). */
+export function dayTypeForDate(p: Profile | null | undefined, date: Date): string | null {
+  const s = splitOf(p);
+  const id = s.week[date.getDay()] ?? null;
+  return id && s.days.some((d) => d.id === id) ? id : null;
 }
 
-/** Next scheduled training day strictly after `from`. */
-export function nextTrainingDay(mode: SplitMode, from: Date): { date: Date; dayType: DayType } {
+/** Next scheduled workout day strictly after `from` (null if none is scheduled). */
+export function nextTrainingDay(p: Profile | null | undefined, from: Date): { date: Date; dayType: string } | null {
   for (let i = 1; i <= 7; i++) {
     const d = new Date(from);
     d.setDate(d.getDate() + i);
-    const t = dayTypeForDate(mode, d);
-    if (t) return { date: d, dayType: t };
+    const id = dayTypeForDate(p, d);
+    if (id) return { date: d, dayType: id };
   }
-  throw new Error('No training days configured');
+  return null;
 }
 
-/** Translated day-type name. */
-export function dayLabel(d: DayType): string {
-  return t(DAY_LABEL[d]);
+/** A workout day's name. */
+export function dayLabel(id: string): string {
+  const name = names.get(id);
+  if (name !== undefined) return name === BUILT_IN[id] ? t(name) : name;
+  return BUILT_IN[id] ? t(BUILT_IN[id]) : t('Workout');
 }

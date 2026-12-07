@@ -537,16 +537,6 @@ export const DEFAULT_PROFILE: Profile = {
   activity_prefs: {},
 };
 
-const DEFAULT_SUPPLEMENTS: [string, string][] = [
-  ['Whey Protein', '1 scoop (~25 g protein)'],
-  ['Creatine Monohydrate', '5 g'],
-  ['Omega-3', '1–2 g EPA+DHA'],
-  ['Zinc', '15–25 mg'],
-  ['Magnesium Glycinate', '200–400 mg'],
-  ['Vitamin D3', '1,000–2,000 IU'],
-  ['Vitamin B12', 'per label'],
-];
-
 let profileCache: Profile | null = null;
 
 export function getProfile(): Profile {
@@ -560,17 +550,11 @@ export function getProfile(): Profile {
     stored = null;
   }
   if (!stored) {
-    // First launch (on this device, or for this account): create the profile and the default
-    // (inactive) supplement shelf.
+    // First launch (on this device, or for this account): create the profile. Nothing else is
+    // filled in: each person adds their own supplements, split and exercises.
     stored = DEFAULT_PROFILE;
     writeRaw('profile', JSON.stringify(stored));
     emit([{ tbl: 'profile', row_id: 'local', data: stored }]);
-    if (all('supplements').length === 0) {
-      commit(
-        'supplements',
-        DEFAULT_SUPPLEMENTS.map(([name, dosage], position) => ({ id: uid(), name, dosage, active: false, position })),
-      );
-    }
   }
   profileCache = { ...DEFAULT_PROFILE, ...stored, id: 'local' };
   return profileCache;

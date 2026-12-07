@@ -23,7 +23,7 @@ export function HealthPage() {
   const { data: food = [] } = useFoodEntries(today);
   const active = useActiveWorkout();
   const kcal = Math.round(sumMacros(food).kcal);
-  const scheduled = profile ? dayTypeForDate(profile.split_mode, new Date()) : null;
+  const scheduled = profile ? dayTypeForDate(profile, new Date()) : null;
   const train = active ? t('In progress') : scheduled ? dayLabel(scheduled) : t('Rest day');
   return (
     <>

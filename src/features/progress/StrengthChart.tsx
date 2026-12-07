@@ -8,7 +8,7 @@ import { useExerciseProgress, useExercises } from '@/hooks/useWorkouts';
 import { CHART } from '@/lib/chartColors';
 import { shortDate } from '@/lib/date';
 import { round1 } from '@/lib/format';
-import { dayLabel, DAY_TYPES } from '@/lib/split';
+import { dayLabel } from '@/lib/split';
 
 export function StrengthChart() {
   const { data: exercises = [] } = useExercises();
@@ -17,7 +17,7 @@ export function StrengthChart() {
   const { data: points = [], isLoading } = useExerciseProgress(selected);
 
   const grouped = useMemo(
-    () => DAY_TYPES.map((d) => ({ d, items: exercises.filter((e) => e.day_type === d) })).filter((g) => g.items.length),
+    () => [...new Set(exercises.map((e) => e.day_type))].map((d) => ({ d, items: exercises.filter((e) => e.day_type === d) })),
     [exercises],
   );
 

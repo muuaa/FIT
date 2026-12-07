@@ -56,7 +56,7 @@ function useDayItems(): Item[] {
 
   return useMemo(() => {
     const out: Item[] = [];
-    const scheduled = profile ? dayTypeForDate(profile.split_mode, new Date()) : null;
+    const scheduled = profile ? dayTypeForDate(profile, new Date()) : null;
     if (scheduled)
       out.push({
         kind: 'workout',

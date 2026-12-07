@@ -1,5 +1,19 @@
 export type SplitMode = 'PPL-UL' | 'UL-PPL';
-export type DayType = 'push' | 'pull' | 'legs' | 'upper' | 'lower';
+/** A workout day's id in the person's own split (older built-in ids: push, pull, legs, upper, lower). */
+export type DayType = string;
+
+/** One workout day of a split (e.g. "Glutes", "Upper"). */
+export interface SplitDay {
+  id: string;
+  name: string;
+}
+
+/** A person's own training split: their workout days and which weekday each falls on. */
+export interface Split {
+  days: SplitDay[];
+  /** Sunday..Saturday (JS getDay order): the day's id, or null for rest. */
+  week: (string | null)[];
+}
 export type CardioKind = 'running' | 'jump_rope';
 export type Language = 'en' | 'ar';
 export type DayItemKind = 'workout' | 'water' | 'supplements' | 'habits' | 'routines' | 'bills' | 'chores';
@@ -43,7 +57,10 @@ export interface Profile {
   activity_prefs: Record<string, boolean>;
   /** Show the period / cycle tracker for this person. */
   track_cycle?: boolean;
+  /** Older two-option split (kept for history). The split in use is `split`. */
   split_mode: SplitMode;
+  /** Your own split. Missing = none set up yet. */
+  split?: Split;
   default_rest_seconds: number;
 }
 

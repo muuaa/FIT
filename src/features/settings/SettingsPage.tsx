@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Field } from '@/components/ui/Field';
 import { Spinner } from '@/components/ui/States';
-import { SplitSwitcher } from '@/features/train/TrainPage';
+import { SplitEditor } from '@/features/train/TrainPage';
 import { useHomeSettings } from '@/hooks/useHome';
 import { useProfile, useUpdateProfile } from '@/hooks/useProfile';
 import { appInfo, bridge } from '@/lib/push';
@@ -249,7 +249,7 @@ export function SettingsPage() {
           </div>
         </Card>
 
-        <SplitSwitcher />
+        <SplitEditor />
 
         <Card title={t('Rest timer')} icon={Timer} accent="var(--color-lift)">
           <Field

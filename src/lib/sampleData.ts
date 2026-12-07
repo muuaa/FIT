@@ -1,10 +1,10 @@
 /** Example data so the app can be explored before real logging starts. Clearly flagged and erasable. */
 import { addDays, todayISO } from './date';
-import { all, getProfile, insert, setMeta, uid, update, upsert } from './localDb';
-import { SPLITS, TRAINING_WEEKDAYS } from './split';
+import { all, getProfile, insert, setMeta, setProfile, uid, update, upsert } from './localDb';
+import { dayTypeForDate, legacySplit } from './split';
 import type { DayType } from '@/types/db';
 
-const EXERCISES: Record<DayType, [string, number, string, number][]> = {
+const EXERCISES: Record<string, [string, number, string, number][]> = {
   push: [['Bench Press', 3, '6-8', 80], ['Overhead Press', 3, '8-10', 47.5], ['Lateral Raise', 3, '12-15', 10]],
   pull: [['Barbell Row', 3, '6-8', 70], ['Lat Pulldown', 3, '10-12', 60], ['Hammer Curl', 3, '10-12', 16]],
   legs: [['Back Squat', 3, '5-8', 100], ['Romanian Deadlift', 3, '8-10', 90], ['Leg Curl', 3, '10-12', 45]],
@@ -13,6 +13,7 @@ const EXERCISES: Record<DayType, [string, number, string, number][]> = {
 };
 
 export function loadSampleData(): void {
+  if (!getProfile().split?.days.length) setProfile({ split: legacySplit() });
   const profile = getProfile();
   const today = todayISO();
 
@@ -29,9 +30,8 @@ export function loadSampleData(): void {
   for (let back = 21; back >= 1; back--) {
     const date = addDays(today, -back);
     const d = new Date(`${date}T18:00:00`);
-    const slot = (TRAINING_WEEKDAYS as readonly number[]).indexOf(d.getDay());
-    if (slot === -1) continue;
-    const day = SPLITS[profile.split_mode][slot];
+    const day = dayTypeForDate(profile, d);
+    if (!day || !EXERCISES[day]) continue;
     const week = Math.floor((21 - back) / 7);
     const sessionId = uid();
     const duration = 3600 + Math.round(Math.random() * 900);
