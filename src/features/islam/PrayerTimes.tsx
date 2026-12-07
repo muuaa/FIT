@@ -2,18 +2,17 @@
  * Prayer times on the Islam page: today's times and the next prayer, and where you pray (a city,
  * or your location) with the calculation method. The prayer day runs Fajr to Fajr.
  */
-import { Bell, ChevronRight, Loader2, LocateFixed, MapPin, Search } from 'lucide-react';
+import { Bell, ChevronRight, Loader2, MapPin, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Field } from '@/components/ui/Field';
-import { Toggle } from '@/components/ui/Toggle';
 import { useProfile, useUpdateProfile } from '@/hooks/useProfile';
 import { addDays, calendarToday } from '@/lib/date';
 import { t } from '@/lib/i18n';
 import { PRAYERS } from '@/lib/islam';
-import { DEFAULT_METHOD, METHODS, prayerTimes, type PrayerPlace, type Times } from '@/lib/prayerTimes';
+import { DEFAULT_METHOD, prayerTimes, type PrayerPlace, type Times } from '@/lib/prayerTimes';
 import { toast } from '@/stores/toastStore';
 
 const ACCENT = 'var(--color-islam)';
@@ -95,21 +94,6 @@ export function PrayerSettings() {
       setBusy(false);
     }
   };
-  const locate = () => {
-    if (!navigator.geolocation) return toast.error(t('Location isn’t available here: search your city instead.'));
-    setBusy(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setBusy(false);
-        save({ name: t('My location'), lat: Math.round(pos.coords.latitude * 1000) / 1000, lng: Math.round(pos.coords.longitude * 1000) / 1000 });
-      },
-      () => {
-        setBusy(false);
-        toast.error(t('Location isn’t available here: search your city instead.'));
-      },
-      { timeout: 15_000, maximumAge: 600_000 },
-    );
-  };
   return (
     <div ref={box} id="prayer-settings" className="scroll-mt-4">
     <Card title={t('Prayer times')} icon={MapPin} accent={ACCENT}>
@@ -143,31 +127,6 @@ export function PrayerSettings() {
           ))}
         </ul>
       )}
-      <Button variant="ghost" block className="mt-2" disabled={busy} onClick={locate}>
-        <LocateFixed size={16} /> {t('Use my location')}
-      </Button>
-      <label className="mt-3 block">
-        <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('Calculation method')}</span>
-        <select
-          className="h-12 w-full rounded-2xl border border-line bg-surface-2 px-3 text-ink outline-none"
-          value={profile?.prayer_method ?? DEFAULT_METHOD}
-          onChange={(e) => update.mutate({ prayer_method: e.target.value })}
-        >
-          {Object.entries(METHODS).map(([k, m]) => (
-            <option key={k} value={k}>
-              {m.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="mt-3 flex items-center justify-between gap-3">
-        <span>
-          <span className="block text-sm font-medium">{t('Hanafi Asr')}</span>
-          <span className="block text-xs text-ink-3">{t('Later Asr (shadow twice the length)')}</span>
-        </span>
-        <Toggle checked={Boolean(profile?.asr_hanafi)} onChange={(v) => update.mutate({ asr_hanafi: v })} label={t('Hanafi Asr')} accent={ACCENT} />
-      </label>
-      <p className="mt-3 text-[11px] text-ink-3">{t('Worked out on your phone; may differ by a minute or two from your mosque.')}</p>
       <Link to="/settings/reminders" className="press mt-3 flex items-center gap-3 rounded-2xl bg-white/[0.035] px-3 py-3">
         <Bell size={16} style={{ color: ACCENT }} />
         <span className="min-w-0 flex-1">

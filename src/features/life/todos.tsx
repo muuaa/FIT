@@ -3,6 +3,7 @@ import { sendActivity } from '@/lib/activity';
 import { useMemo, useState, type FormEvent } from 'react';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Button, IconButton } from '@/components/ui/Button';
+import { DateButton } from '@/components/ui/DatePicker';
 import { Card } from '@/components/ui/Card';
 import { DayPicker } from '@/components/ui/DayPicker';
 import { Field } from '@/components/ui/Field';
@@ -198,12 +199,12 @@ function TodoSheet({ todo, onClose }: { todo: Todo | null; onClose: () => void }
                 {o.l}
               </button>
             ))}
-            <input
-              type="date"
-              aria-label={t('Pick a date')}
+            <DateButton
+              label={t('Pick a date')}
               value={date ?? ''}
-              onChange={(e) => setDate(e.target.value || null)}
-              className="h-9 rounded-full bg-surface-2 px-3 text-sm text-ink-2"
+              accent={ACCENT}
+              onChange={setDate}
+              className={date && date !== today && date !== addDays(today, 1) ? 'bg-todo text-bg' : 'bg-surface-2 text-ink-2'}
             />
           </div>
         </div>

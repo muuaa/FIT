@@ -2,6 +2,7 @@ import { BedDouble, Moon, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Bars } from '@/components/ui/Bars';
+import { TimeField } from '@/components/ui/TimePicker';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Field } from '@/components/ui/Field';
@@ -68,8 +69,8 @@ export function SleepSheet({ open, onClose, date }: { open: boolean; onClose: ()
     >
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-2">
-          <Field label={t('Went to bed')} type="time" value={bed} onChange={(e) => setBed(e.target.value)} />
-          <Field label={t('Woke up')} type="time" value={wake} onChange={(e) => setWake(e.target.value)} />
+          <TimeField label={t('Went to bed')} value={bed} accent={ACCENT} onChange={setBed} />
+          <TimeField label={t('Woke up')} value={wake} accent={ACCENT} onChange={setWake} />
         </div>
         <Rating label={t('How did you sleep?')} value={quality} onChange={setQuality} symbols={MOONS} accent={ACCENT} />
         <Field label={t('Nap')} inputMode="numeric" value={nap} onChange={(e) => setNap(e.target.value.replace(/\D/g, ''))} suffix={t('min')} placeholder="0" />

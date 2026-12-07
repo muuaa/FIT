@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Button, IconButton } from '@/components/ui/Button';
+import { DateField } from '@/components/ui/DatePicker';
 import { Card } from '@/components/ui/Card';
 import { Field } from '@/components/ui/Field';
 import { ProgressBar } from '@/components/ui/Progress';
@@ -102,7 +103,7 @@ export function ExpenseSheet({ open, onClose, date }: { open: boolean; onClose: 
           </div>
         </div>
         <Field label={t('Where / what')} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('Optional, e.g. Carrefour or lunch')} />
-        <Field label={t('Date')} type="date" value={day} onChange={(e) => e.target.value && setDay(e.target.value)} />
+        <DateField label={t('Date')} value={day} onChange={setDay} />
       </div>
     </Sheet>
   );

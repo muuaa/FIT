@@ -208,3 +208,10 @@
 @utility animate-pop {
   animation: pop-in 260ms var(--ease-spring) both;
 }
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

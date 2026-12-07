@@ -3,6 +3,7 @@ import { sendActivity } from '@/lib/activity';
 import { useState } from 'react';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Button, IconButton } from '@/components/ui/Button';
+import { DateField } from '@/components/ui/DatePicker';
 import { Card } from '@/components/ui/Card';
 import { Field } from '@/components/ui/Field';
 import { Segmented } from '@/components/ui/Segmented';
@@ -107,7 +108,7 @@ function BillSheet({ bill, open, onClose }: { bill: Bill | null; open: boolean; 
         </div>
         <div className="grid grid-cols-2 gap-2">
           <Field label={t('Amount')} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
-          <Field label={t('Next due')} type="date" value={due} onChange={(e) => e.target.value && setDue(e.target.value)} />
+          <DateField label={t('Next due')} value={due} onChange={setDue} />
         </div>
         <Segmented<BillCycle>
           size="sm"

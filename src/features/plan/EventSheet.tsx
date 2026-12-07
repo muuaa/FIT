@@ -3,6 +3,8 @@ import { sendActivity } from '@/lib/activity';
 import { shortDate } from '@/lib/date';
 import { useState } from 'react';
 import { Button, IconButton } from '@/components/ui/Button';
+import { DateField } from '@/components/ui/DatePicker';
+import { TimeField } from '@/components/ui/TimePicker';
 import { Field } from '@/components/ui/Field';
 import { Segmented } from '@/components/ui/Segmented';
 import { Sheet } from '@/components/ui/Sheet';
@@ -113,13 +115,13 @@ export function EventSheet({ event, date, time: startTime, open, onClose }: { ev
           ))}
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <Field label={t('Date')} type="date" value={day} onChange={(e) => e.target.value && setDay(e.target.value)} />
+          <DateField label={t('Date')} value={day} accent="var(--color-todo)" onChange={setDay} />
           {allDay ? (
             <div className="flex items-end">
               <div className="flex h-12 w-full items-center justify-center rounded-2xl bg-white/[0.04] text-sm text-ink-3">{t('All day')}</div>
             </div>
           ) : (
-            <Field label={t('Time')} type="time" value={time} onChange={(e) => e.target.value && setTime(e.target.value)} />
+            <TimeField label={t('Time')} value={time} accent="var(--color-todo)" onChange={setTime} />
           )}
         </div>
         <label className="flex items-center justify-between rounded-2xl bg-white/[0.04] px-4 py-3">

@@ -6,6 +6,7 @@ import { usePartnerStore } from '@/lib/partner';
 import { useEffect, useState, type ReactNode } from 'react';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Button, IconButton } from '@/components/ui/Button';
+import { formatTime, TimeButton, TimeField } from '@/components/ui/TimePicker';
 import { Card } from '@/components/ui/Card';
 import { Field } from '@/components/ui/Field';
 import { Spinner } from '@/components/ui/States';
@@ -81,13 +82,14 @@ function useSave() {
   };
 }
 
+const addHour = (v: string) => `${String((Number(v.slice(0, 2)) + 1) % 24).padStart(2, '0')}${v.slice(2)}`;
+
 export function Times({ times, onChange, accent }: { times: string[]; onChange: (t: string[]) => void; accent: string }) {
-  const [adding, setAdding] = useState('');
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {[...times].sort().map((tm) => (
         <span key={tm} className="tabular flex h-8 items-center gap-1 rounded-full ps-3 pe-1 text-sm font-semibold" style={{ background: `color-mix(in oklab, ${accent} 18%, transparent)` }}>
-          {tm}
+          {formatTime(tm)}
           <button
             type="button"
             aria-label={t('Remove {time}', { time: tm })}
@@ -99,20 +101,15 @@ export function Times({ times, onChange, accent }: { times: string[]; onChange: 
           </button>
         </span>
       ))}
-      <label className="flex h-8 items-center gap-1 rounded-full bg-surface-3 px-2 text-sm text-ink-2">
-        <Plus size={14} />
-        <input
-          type="time"
-          aria-label={t('Add a time')}
-          value={adding}
-          onChange={(e) => {
-            const v = e.target.value;
-            setAdding('');
-            if (v && !times.includes(v)) onChange([...times, v].sort());
-          }}
-          className="w-[5.5rem] bg-transparent text-ink outline-none"
-        />
-      </label>
+      <TimeButton
+        label={t('Add a time')}
+        value={times.length ? addHour(times[times.length - 1]) : '09:00'}
+        accent={accent}
+        className="h-8 rounded-full bg-surface-3 px-3 font-medium text-ink-2"
+        onChange={(v) => !times.includes(v) && onChange([...times, v].sort())}
+      >
+        <Plus size={14} /> {t('Add a time')}
+      </TimeButton>
     </div>
   );
 }
@@ -127,7 +124,7 @@ function PresetRow({ preset, row }: { preset: (typeof PRESETS)[number]; row: Rem
         <span className="text-2xl">{preset.emoji}</span>
         <div className="min-w-0 flex-1">
           <div className="font-medium">{t(preset.label)}</div>
-          {!on && <div className="tabular truncate text-xs text-ink-3">{(row?.times ?? preset.times).join(' · ')}</div>}
+          {!on && <div className="tabular truncate text-xs text-ink-3">{(row?.times ?? preset.times).map(formatTime).join(' · ')}</div>}
         </div>
         <Toggle
           checked={on}
@@ -206,7 +203,7 @@ function CustomReminders({ rows }: { rows: Reminder[] }) {
       ))}
       <div className="flex gap-2">
         <Field label={t('New reminder')} className="min-w-0 flex-1" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('e.g. Stretch for 10 minutes')} maxLength={80} />
-        <Field label={t('Time')} type="time" className="w-28" value={time} onChange={(e) => setTime(e.target.value || '09:00')} />
+        <TimeField label={t('Time')} className="w-32" value={time} accent="var(--color-life)" onChange={setTime} />
       </div>
       <Button block variant="secondary" disabled={!title.trim()} onClick={add}>
         <Plus size={16} /> {t('Add reminder')}
@@ -343,15 +340,7 @@ function Line({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function TimeInput({ value, label, onChange }: { value: string; label: string; onChange: (v: string) => void }) {
-  return (
-    <input
-      type="time"
-      aria-label={label}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className="tabular h-9 w-[7.5rem] rounded-xl bg-surface-3 px-2 text-sm text-ink outline-none"
-    />
-  );
+  return <TimeButton label={label} value={value} accent={ISLAM_ACCENT} onChange={onChange} />;
 }
 
 function IslamRow({ def, row }: { def: (typeof ISLAM)[number]; row: Reminder | undefined }) {

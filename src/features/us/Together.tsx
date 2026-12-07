@@ -3,6 +3,7 @@ import { sendActivity } from '@/lib/activity';
 import { CalendarHeart, Minus, Plus, Send, Target, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button, IconButton } from '@/components/ui/Button';
+import { DateField } from '@/components/ui/DatePicker';
 import { Card } from '@/components/ui/Card';
 import { Field } from '@/components/ui/Field';
 import { ProgressBar } from '@/components/ui/Progress';
@@ -235,7 +236,7 @@ export function Countdowns() {
               </button>
             ))}
           </div>
-          <Field label={t('Date')} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          <DateField label={t('Date')} value={date} accent="var(--color-us)" onChange={setDate} onClear={() => setDate('')} />
           <label className="flex items-center justify-between rounded-2xl bg-white/[0.04] px-4 py-3">
             <span className="text-sm font-medium">{t('Every year (birthday, anniversary)')}</span>
             <Toggle checked={yearly} onChange={setYearly} label={t('Every year')} accent="var(--color-us)" />
