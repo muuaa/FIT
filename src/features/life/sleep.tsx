@@ -13,13 +13,14 @@ import { useTable, useTableActions } from '@/hooks/useTable';
 import { useToday } from '@/hooks/useToday';
 import { addDays, relativeDay, weekdayNarrow, parseISODate } from '@/lib/date';
 import { t } from '@/lib/i18n';
-import { hm, sleepMinutes } from '@/lib/life';
+import { fromHealth, HEALTH_NOTE } from '@/lib/health';
+import { hm, sleepMinutes, sleptMin } from '@/lib/life';
+import { MOONS, NightCard, nightTitle } from './night';
 import type { SleepLog } from '@/types/db';
 import { toast } from '@/stores/toastStore';
 import { OtherSleep } from '@/features/us/OtherPerson';
 
 const ACCENT = 'var(--color-sleep)';
-const MOONS = ['😩', '😪', '😐', '🙂', '😴'];
 
 export function SleepSheet({ open, onClose, date }: { open: boolean; onClose: () => void; date: string }) {
   const today = useToday();
@@ -42,12 +43,15 @@ export function SleepSheet({ open, onClose, date }: { open: boolean; onClose: ()
       setWake(src?.wake ?? '07:00');
       setQuality(existing?.quality ?? null);
       setNap(existing?.nap_min ? String(existing.nap_min) : '');
-      setNote(existing?.note ?? '');
+      setNote(existing?.note && existing.note !== HEALTH_NOTE ? existing.note : '');
     }
   }
   const mins = sleepMinutes(bed, wake);
   const save = () => {
-    actions.put({ date, bed, wake, quality: quality ?? 0, nap_min: Math.max(0, Math.round(Number(nap) || 0)), note: note.trim() });
+    // Keep the watch's details (stages, heart rate) unless you changed the times yourself.
+    const keep = existing && fromHealth(existing) && existing.bed === bed && existing.wake === wake ? existing : null;
+    const base = keep ? { ...keep, source: 'health' as const } : {};
+    actions.put({ ...base, date, bed, wake, quality: quality ?? 0, nap_min: Math.max(0, Math.round(Number(nap) || 0)), note: note.trim() === HEALTH_NOTE ? '' : note.trim() });
     toast.success(t('Sleep saved · {h}', { h: hm(mins) }));
     onClose();
   };
@@ -55,7 +59,7 @@ export function SleepSheet({ open, onClose, date }: { open: boolean; onClose: ()
     <Sheet
       open={open}
       onClose={onClose}
-      title={date === today ? t('Last night') : t('Night before {day}', { day: relativeDay(date) })}
+      title={nightTitle(date, today)}
       footer={
         <Button variant="primary" accent={ACCENT} size="lg" block onClick={save} disabled={!bed || !wake}>
           <Moon size={18} /> {t('Save · {h}', { h: hm(mins) })}
@@ -87,15 +91,15 @@ export function SleepToday() {
       {last ? (
         <button type="button" onClick={() => setOpen(true)} className="flex w-full items-center gap-3 text-start">
           <div className="min-w-0 flex-1">
-            <div className="tabular text-2xl font-bold">{hm(sleepMinutes(last.bed, last.wake))}</div>
+            <div className="tabular text-2xl font-bold">{hm(sleptMin(last))}</div>
             <div className="tabular text-xs text-ink-3">
               {last.bed} → {last.wake}
               {last.nap_min ? ` · ${t('nap {n} min', { n: last.nap_min })}` : ''}
             </div>
           </div>
           {last.quality > 0 && <span className="text-3xl">{MOONS[last.quality - 1]}</span>}
-          <span className={`tabular text-xs font-semibold ${sleepMinutes(last.bed, last.wake) >= target ? 'text-fuel' : 'text-ink-3'}`}>
-            {Math.round((sleepMinutes(last.bed, last.wake) / target) * 100)}%
+          <span className={`tabular text-xs font-semibold ${sleptMin(last) >= target ? 'text-fuel' : 'text-ink-3'}`}>
+            {Math.round((sleptMin(last) / target) * 100)}%
           </span>
         </button>
       ) : (
@@ -114,9 +118,10 @@ export function SleepPage() {
   const { data: profile } = useProfile();
   const actions = useTableActions('sleep_logs');
   const [edit, setEdit] = useState<string | null>(null);
+  const [night, setNight] = useState(today);
   const byDate = useMemo(() => new Map(logs.map((l) => [l.date, l])), [logs]);
   const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
-  const weekMins = week.map((d) => (byDate.get(d) ? sleepMinutes(byDate.get(d)!.bed, byDate.get(d)!.wake) : null));
+  const weekMins = week.map((d) => (byDate.get(d) ? sleptMin(byDate.get(d)!) : null));
   const logged = weekMins.filter((m): m is number => m !== null);
   const avg = logged.length ? logged.reduce((a, b) => a + b, 0) / logged.length : null;
   const target = (profile?.sleep_target_h ?? 8) * 60;
@@ -127,10 +132,8 @@ export function SleepPage() {
     <>
       <PageHeader title={t('Sleep')} back="/health" />
       <div className="space-y-3">
-        <Card title={t('Last night')} icon={Moon} accent={ACCENT}>
-          <SleepToday />
-        </Card>
-        <OtherSleep date={today} />
+        <NightCard date={night > today ? today : night} today={today} logs={logs} target={target} onDate={setNight} onEdit={() => setEdit(night > today ? today : night)} />
+        <OtherSleep date={night > today ? today : night} />
         <Card title={t('This week')} icon={BedDouble} accent={ACCENT}>
           <div className="mb-3 grid grid-cols-3 gap-2">
             <Stat label={t('Average')} value={avg !== null ? hm(avg) : '—'} />
@@ -157,16 +160,23 @@ export function SleepPage() {
             <ul className="divide-y divide-line/60">
               {sorted.slice(0, 30).map((l: SleepLog) => (
                 <li key={l.date} className="flex items-center gap-2 py-2">
-                  <button type="button" onClick={() => setEdit(l.date)} className="flex min-w-0 flex-1 items-center gap-3 text-start">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNight(l.date);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="flex min-w-0 flex-1 items-center gap-3 text-start">
                     <span className="w-6 text-lg">{l.quality ? MOONS[l.quality - 1] : '·'}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-medium">{relativeDay(l.date)}</span>
                       <span className="tabular block truncate text-xs text-ink-3">
                         {l.bed} → {l.wake}
-                        {l.note ? ` · ${l.note}` : ''}
+                        {fromHealth(l) ? ` · ${l.app || t('watch')}` : ''}
+                        {l.note && l.note !== HEALTH_NOTE ? ` · ${l.note}` : ''}
                       </span>
                     </span>
-                    <span className="tabular text-sm font-semibold">{hm(sleepMinutes(l.bed, l.wake))}</span>
+                    <span className="tabular text-sm font-semibold">{hm(sleptMin(l))}</span>
                   </button>
                   <IconButton label={t('Delete')} onClick={() => actions.remove(l.date, t('Night deleted'))} className="size-9">
                     <Trash2 size={14} />

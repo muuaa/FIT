@@ -1,11 +1,11 @@
-/** Settings: connect Health Connect (Samsung Health and others) and switch on cycle tracking. */
+/** Settings: connect Health Connect (Samsung Health, Huawei Health via Health Sync, others) and switch on cycle tracking. */
 import { Activity, ExternalLink, Loader2, RefreshCw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Toggle } from '@/components/ui/Toggle';
 import { useProfile, useUpdateProfile } from '@/hooks/useProfile';
-import { claimHealth, connectHealth, healthOwner, healthStatus, isMyHealth, lastHealthSync, openHealthSettings, syncHealth, type HealthStatus } from '@/lib/health';
+import { claimHealth, connectHealth, healthApps, healthOwner, healthStatus, isMyHealth, lastHealthSync, openHealthSettings, syncHealth, type HealthStatus } from '@/lib/health';
 import { t } from '@/lib/i18n';
 import { toast } from '@/stores/toastStore';
 
@@ -16,6 +16,7 @@ export function HealthCard() {
   const [busy, setBusy] = useState(false);
   const [last, setLast] = useState(lastHealthSync());
   const [mine, setMine] = useState(isMyHealth());
+  const [apps, setApps] = useState(healthApps());
   useEffect(() => {
     const again = () => setStatus(healthStatus());
     window.addEventListener('btresume', again);
@@ -26,6 +27,7 @@ export function HealthCard() {
     try {
       const r = await syncHealth(30);
       setLast(lastHealthSync());
+      setApps(healthApps());
       const n = r.steps + r.sleep + r.weight + r.period;
       toast.success(n ? t('Updated {n} day(s) from Health Connect', { n }) : t('Everything is up to date'));
     } catch (e) {
@@ -48,7 +50,7 @@ export function HealthCard() {
   };
   return (
     <Card title={t('Health Connect')} icon={Activity} accent="var(--color-health)">
-      <p className="text-sm text-ink-2">{t('Bring in steps, sleep, weight and period days from Samsung Health and other health apps, automatically.')}</p>
+      <p className="text-sm text-ink-2">{t('Bring in steps, sleep (with stages and heart rate), weight and period days from Samsung Health, Huawei Health and other health apps, automatically.')}</p>
       {status === 'web' ? (
         <p className="mt-3 rounded-2xl bg-white/[0.035] px-3 py-2.5 text-sm text-ink-3">{t('This works in the Android app.')}</p>
       ) : status === 'unsupported' ? (
@@ -71,6 +73,12 @@ export function HealthCard() {
             {status === 'partial' ? t('Connected (some data types are off)') : t('Connected')}
             {last > 0 && <span className="ms-1 text-xs text-ink-3">· {t('last synced {time}', { time: new Date(last).toLocaleString(undefined, { hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short' }) })}</span>}
           </p>
+          {apps.length > 0 && <p className="text-xs text-ink-3">{t('Data coming from: {apps}', { apps: apps.join(', ') })}</p>}
+          {status === 'partial' && (
+            <Button variant="secondary" block onClick={() => void connect()}>
+              {t('Allow the rest (e.g. heart rate during sleep)')}
+            </Button>
+          )}
           <div className="grid grid-cols-2 gap-2">
             <Button variant="primary" accent="var(--color-health)" disabled={busy} onClick={() => void sync()}>
               {busy ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />} {t('Sync now')}
@@ -89,10 +97,10 @@ export function HealthCard() {
         <details className="mt-3 rounded-2xl bg-white/[0.035] px-3 py-2.5 text-sm text-ink-2">
           <summary className="cursor-pointer font-semibold text-ink">{t('How to set it up')}</summary>
           <p className="mt-2">
-            <strong>{t('Samsung Health')}:</strong> {t('open Samsung Health → Settings → Health Connect, and allow it to share steps, sleep and weight.')}
+            <strong>{t('Samsung Health')}:</strong> {t('open Samsung Health → Settings → Health Connect, and allow it to share steps, sleep, heart rate, weight and cycle tracking.')}
           </p>
           <p className="mt-2">
-            <strong>{t('Huawei Health')}:</strong> {t('Huawei doesn’t share with Health Connect. The app “Health Sync” (Play Store) can copy Huawei Health data into Health Connect; then it comes here too.')}
+            <strong>{t('Huawei Health')}:</strong> {t('Huawei Health doesn’t share with Health Connect by itself. Install “Health Sync” from the Play Store, choose Huawei Health as the source and Health Connect as the destination, and turn on steps, sleep, heart rate, weight and menstruation. It then comes here too.')}
           </p>
           <p className="mt-2 text-xs text-ink-3">{t('Days you log yourself are never overwritten.')}</p>
         </details>

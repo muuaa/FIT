@@ -105,9 +105,15 @@ export function sleepMinutes(bed: string, wake: string): number {
   return mins;
 }
 
+/** Minutes slept that night: what the watch measured, else bed to wake. */
+export function sleptMin(l: { bed: string; wake: string; asleep_min?: number }): number {
+  return l.asleep_min && l.asleep_min > 0 ? l.asleep_min : sleepMinutes(l.bed, l.wake);
+}
+
 export function hm(mins: number): string {
   const h = Math.floor(mins / 60);
   const m = Math.round(mins % 60);
+  if (!h) return `${m}m`;
   return m ? `${h}h ${m}m` : `${h}h`;
 }
 

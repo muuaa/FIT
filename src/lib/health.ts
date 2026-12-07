@@ -1,11 +1,12 @@
 /**
- * Health Connect (Android app only): steps, sleep, weight and period days shared there by Samsung
- * Health and other health apps flow into the app's own entries, so they show everywhere (and to
+ * Health Connect (Android app only): steps, sleep (with stages and heart rate), weight and period
+ * days shared there by Samsung Health, Huawei Health (through Health Sync) and other apps flow into the app's own entries, so they show everywhere (and to
  * your partner) as if you'd typed them in. Your own entries always win over imported ones.
  */
 import { useEffect } from 'react';
 import { all, currentNamespace, isViewingPartner, readKey, remove, upsert, writeKey } from './localDb';
 import { queryClient } from './queryClient';
+import type { SleepLog } from '@/types/db';
 
 export type HealthStatus = 'web' | 'unsupported' | 'none' | 'partial' | 'granted';
 
@@ -18,7 +19,18 @@ interface HealthBridge {
 interface HealthDay {
   date: string;
   steps?: number;
-  sleep?: { bed: string; wake: string; minutes: number; napMin: number };
+  sleep?: {
+    bed: string;
+    wake: string;
+    minutes: number;
+    napMin: number;
+    asleep?: number;
+    awake?: number;
+    wakeups?: number;
+    stages?: [number, number, number][];
+    hr?: { avg: number; min: number; max: number };
+    app?: string;
+  };
   weightKg?: number;
   period?: boolean;
 }
@@ -94,8 +106,11 @@ function readHealth(days: number): Promise<HealthDay[]> {
     w.__btHealthData = (json) => {
       window.clearTimeout(timer);
       try {
-        const r = JSON.parse(json) as { ok: boolean; days?: HealthDay[]; error?: string };
-        if (r.ok) resolve(r.days ?? []);
+        const r = JSON.parse(json) as { ok: boolean; days?: HealthDay[]; apps?: string[]; error?: string };
+        if (r.ok) {
+          if (r.apps) writeKey('health_apps', JSON.stringify(r.apps.filter((a) => a && a !== '?')));
+          resolve(r.days ?? []);
+        }
         else reject(new Error(r.error || 'Health Connect failed'));
       } catch (e) {
         reject(e);
@@ -104,6 +119,18 @@ function readHealth(days: number): Promise<HealthDay[]> {
     b.healthRead!(days);
   });
 }
+
+/** The apps whose data came in on the last sync (e.g. Samsung Health). */
+export function healthApps(): string[] {
+  try {
+    return JSON.parse(readKey('health_apps') ?? '[]') as string[];
+  } catch {
+    return [];
+  }
+}
+
+/** A night that came from Health Connect (older ones were marked in the note). */
+export const fromHealth = (l: SleepLog) => l.source === 'health' || l.note === HEALTH_NOTE;
 
 export function lastHealthSync(): number {
   try {
@@ -119,6 +146,15 @@ export interface SyncResult {
   weight: number;
   period: number;
 }
+
+const strip = (l: SleepLog) => {
+  const o: Record<string, unknown> = { ...l };
+  delete o.by;
+  for (const k of Object.keys(o)) if (o[k] === undefined) delete o[k];
+  return Object.keys(o)
+    .sort()
+    .map((k) => [k, o[k]]);
+};
 
 /** Bring the last `days` days in from Health Connect. */
 export async function syncHealth(days = 14): Promise<SyncResult> {
@@ -137,10 +173,25 @@ export async function syncHealth(days = 14): Promise<SyncResult> {
     }
     if (d.sleep) {
       const cur = all('sleep_logs').find((r) => r.date === d.date);
-      // Don't overwrite a night you logged yourself.
-      if (!cur || cur.note === HEALTH_NOTE) {
-        const next = { date: d.date, bed: d.sleep.bed, wake: d.sleep.wake, quality: cur?.quality ?? 3, nap_min: d.sleep.napMin || 0, note: HEALTH_NOTE };
-        if (!cur || cur.bed !== next.bed || cur.wake !== next.wake || cur.nap_min !== next.nap_min) {
+      // Don't overwrite a night you logged yourself (your rating and note are kept).
+      if (!cur || fromHealth(cur)) {
+        const s = d.sleep;
+        const next: SleepLog = {
+          date: d.date,
+          bed: s.bed,
+          wake: s.wake,
+          quality: cur?.quality ?? 0,
+          nap_min: Math.round(s.napMin || 0),
+          note: cur && cur.note !== HEALTH_NOTE ? cur.note : '',
+          source: 'health',
+          asleep_min: s.asleep || undefined,
+          awake_min: s.awake ?? undefined,
+          wakeups: s.wakeups ?? undefined,
+          stages: s.stages?.length ? s.stages : undefined,
+          hr: s.hr,
+          app: s.app,
+        };
+        if (!cur || JSON.stringify(strip(cur)) !== JSON.stringify(strip(next))) {
           upsert('sleep_logs', next, (r) => r.date === d.date);
           res.sleep++;
         }
@@ -177,7 +228,7 @@ function cleanWrongSyncOnce(): void {
   if (isMyHealth()) return writeKey('fix_wrong_health_sync', '1');
   const wrong = all('sleep_logs').some((r) => r.note === HEALTH_NOTE) || all('period_days').some((r) => r.source === 'health');
   if (!wrong) return; // not downloaded here yet (or already clean): look again next time
-  remove('sleep_logs', (r) => r.note === HEALTH_NOTE);
+  remove('sleep_logs', (r) => fromHealth(r));
   remove('period_days', (r) => r.source === 'health');
   writeKey('fix_wrong_health_sync', '1');
   for (const t of ['sleep_logs', 'period_days']) void queryClient.invalidateQueries({ queryKey: ['t', t] });
@@ -192,7 +243,7 @@ export function useAutoHealthSync(): void {
       if (healthStatus() !== 'granted' && healthStatus() !== 'partial') return;
       if (!isMyHealth()) return; // someone else's phone: never pull its data into this account
       if (Date.now() - lastHealthSync() < 20 * 60_000) return;
-      void syncHealth(3).catch(() => undefined);
+      void syncHealth(7).catch(() => undefined);
     };
     const id = window.setTimeout(run, 4000);
     window.addEventListener('btresume', run);

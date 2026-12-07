@@ -9,7 +9,7 @@ import { cn } from '@/lib/cn';
 import { addDays, parseISODate } from '@/lib/date';
 import { round1 } from '@/lib/format';
 import { locale, t } from '@/lib/i18n';
-import { habitDueOn, hm, money, sleepMinutes } from '@/lib/life';
+import { habitDueOn, hm, money, sleptMin } from '@/lib/life';
 
 const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 const range = (end: string, n: number) => Array.from({ length: n }, (_, i) => addDays(end, -i));
@@ -47,7 +47,7 @@ function weekStats(d: Data, days: string[]) {
       }
   return {
     habits: due ? Math.round((done / due) * 100) : null,
-    sleep: avg(d.sleep.filter((s) => set.has(s.date)).map((s) => sleepMinutes(s.bed, s.wake))),
+    sleep: avg(d.sleep.filter((s) => set.has(s.date)).map((s) => sleptMin(s))),
     mood: avg(d.checkins.filter((c) => set.has(c.date) && c.mood).map((c) => c.mood)),
     water: avg(d.water.filter((w) => set.has(w.date)).map((w) => w.ml)),
     workouts: d.sessions.filter((s) => set.has(s.date) && s.ended_at).length,
@@ -152,7 +152,7 @@ function Patterns({ d }: { d: Data }) {
       if (Math.abs(diff) >= 0.3)
         out.push(diff > 0 ? t('Your mood is {d} points higher on days you train.', { d: diff }) : t('Your mood is {d} points lower on training days. Maybe go lighter?', { d: -diff }));
     }
-    const sl = d.sleep.map((s) => ({ date: s.date, min: sleepMinutes(s.bed, s.wake) }));
+    const sl = d.sleep.map((s) => ({ date: s.date, min: sleptMin(s) }));
     const sAfter = avg(sl.filter((s) => trained.has(addDays(s.date, -1))).map((s) => s.min));
     const sRest = avg(sl.filter((s) => !trained.has(addDays(s.date, -1))).map((s) => s.min));
     if (sAfter !== null && sRest !== null && sl.length >= 6) {

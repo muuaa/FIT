@@ -154,6 +154,18 @@ export interface SleepLog {
   quality: number; // 1–5
   nap_min: number;
   note: string;
+  /** Came from Health Connect (a later sync may update it until you change the times). */
+  source?: 'health';
+  /** From a watch: minutes actually asleep, awake in the night, and times woken. */
+  asleep_min?: number;
+  awake_min?: number;
+  wakeups?: number;
+  /** Sleep stages: [type, minutes after bedtime, length]. Health Connect types: 1/3/7 awake, 2 asleep, 4 light, 5 deep, 6 REM. */
+  stages?: [number, number, number][];
+  /** Heart rate while asleep (bpm). */
+  hr?: { avg: number; min: number; max: number };
+  /** The app it came from, e.g. Samsung Health. */
+  app?: string;
 }
 
 export interface CheckIn {

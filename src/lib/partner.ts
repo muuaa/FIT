@@ -7,7 +7,8 @@ import { queryClient } from './queryClient';
 import { all, enterView, exitView, getProfile, TABLE_NAMES, type TableName } from './localDb';
 import { supabase } from './supabase';
 import { JOINT_TABLES, pauseSync } from './sync';
-import type { Profile } from '@/types/db';
+import type { Profile, SleepLog } from '@/types/db';
+import { sleptMin } from './life';
 
 export interface Partner {
   id: string;
@@ -141,13 +142,7 @@ export async function fetchDaySnapshot(userId: string, date: string): Promise<Da
   );
   const logged = new Set(of('habit_logs').map((l) => l.habit_id));
   const sleep = of('sleep_logs')[0];
-  let sleepMin: number | null = null;
-  if (sleep) {
-    const [bh, bm] = String(sleep.bed).split(':').map(Number);
-    const [wh, wm] = String(sleep.wake).split(':').map(Number);
-    sleepMin = wh * 60 + wm - (bh * 60 + bm);
-    if (sleepMin <= 0) sleepMin += 1440;
-  }
+  const sleepMin: number | null = sleep ? sleptMin(sleep as unknown as SleepLog) : null;
   return {
     waterMl: Number(of('water_days')[0]?.ml ?? 0),
     waterTarget: Number(profile.water_target_ml ?? 4000),
@@ -212,13 +207,7 @@ export async function fetchWeekSnapshot(userId: string, days: string[]): Promise
     done += today.filter((h) => ticked.has(h.id)).length;
   }
   const moods = of('checkins').map((c) => Number(c.mood)).filter((m) => m > 0);
-  const sleeps = of('sleep_logs').map((s) => {
-    const [bh, bm] = String(s.bed).split(':').map(Number);
-    const [wh, wm] = String(s.wake).split(':').map(Number);
-    let m = wh * 60 + wm - (bh * 60 + bm);
-    if (m <= 0) m += 1440;
-    return m;
-  });
+  const sleeps = of('sleep_logs').map((s) => sleptMin(s as unknown as SleepLog));
   const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
   const journalDays = new Set(
     (journal.data ?? [])

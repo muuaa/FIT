@@ -3,6 +3,7 @@
  * The other person is your partner, or you while the app is showing your partner's day. Their rows
  * are read straight from the server (each of you can read the other's synced data).
  */
+import { sleptMin } from '@/lib/life';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronDown, ChevronUp, HeartHandshake } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
@@ -99,13 +100,7 @@ const Failed = () => <p className="text-sm text-ink-3">{t('Couldn’t load. Chec
 const round1 = (n: number) => Math.round(n * 10) / 10;
 const hm = (min: number) => `${Math.floor(min / 60)}h ${String(Math.round(min % 60)).padStart(2, '0')}m`;
 
-function sleepMinutes(s: SleepLog): number {
-  const [bh, bm] = s.bed.split(':').map(Number);
-  const [wh, wm] = s.wake.split(':').map(Number);
-  let m = wh * 60 + wm - (bh * 60 + bm);
-  if (m <= 0) m += 1440;
-  return m + (s.nap_min || 0);
-}
+const sleepMinutes = (s: SleepLog) => sleptMin(s);
 
 function profileOf(rows: Row[] | undefined): Partial<Profile> {
   return pick<Partial<Profile>>(rows, 'profile')[0] ?? {};
