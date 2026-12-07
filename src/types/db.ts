@@ -205,6 +205,8 @@ export interface Expense {
   amount: number;
   category: string;
   note: string;
+  /** Who paid (user id). Older expenses: whoever added them. */
+  by?: string;
   created_at: string;
 }
 

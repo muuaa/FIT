@@ -17,6 +17,7 @@ import { shortDate } from '@/lib/date';
 import { num } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { money } from '@/lib/life';
+import { useSession } from '@/features/auth/session';
 import { uid } from '@/lib/localDb';
 import { advanceDue, daysUntil, monthlyCost } from '@/lib/plan';
 import { toast } from '@/stores/toastStore';
@@ -140,11 +141,12 @@ export function usePayBill() {
   const home = useHomeSettings();
   const bills = useTableActions('bills');
   const expenses = useTableActions('expenses');
+  const me = useSession((s) => s.user?.id);
   return (b: Bill) => {
     tick();
     bills.put({ ...b, next_due: advanceDue(b.next_due, b.cycle) });
     if (b.log_expense && b.amount > 0)
-      expenses.insert({ id: uid(), date: today, amount: b.amount, category: 'Bills', note: b.name, created_at: new Date().toISOString() });
+      expenses.insert({ id: uid(), date: today, amount: b.amount, category: 'Bills', note: b.name, by: me, created_at: new Date().toISOString() });
     sendActivity('bill', { what: b.name, amount: money(b.amount, home.currency) });
     toast.success(t('{name} paid. Next due {date}', { name: b.name, date: shortDate(advanceDue(b.next_due, b.cycle)) }));
   };

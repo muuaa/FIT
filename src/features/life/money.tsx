@@ -18,6 +18,7 @@ import { num } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { categoryEmoji, daysInMonth, EXPENSE_CATEGORIES, money, monthOf, sumAmount } from '@/lib/life';
 import { uid } from '@/lib/localDb';
+import { usePeople, type Person } from '@/lib/people';
 import { toast } from '@/stores/toastStore';
 
 const ACCENT = 'var(--color-money)';
@@ -30,6 +31,8 @@ export function ExpenseSheet({ open, onClose, date }: { open: boolean; onClose: 
   const [category, setCategory] = useState('Food');
   const [note, setNote] = useState('');
   const [day, setDay] = useState(date);
+  const { me, partner } = usePeople();
+  const [payer, setPayer] = useState<string | undefined>(undefined);
   const [seeded, setSeeded] = useState(false);
   if (open !== seeded) {
     setSeeded(open);
@@ -37,6 +40,7 @@ export function ExpenseSheet({ open, onClose, date }: { open: boolean; onClose: 
       setAmount('');
       setNote('');
       setDay(date);
+      setPayer(undefined);
       // Start on the category used most recently.
       const last = [...all].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
       setCategory(last?.category ?? 'Food');
@@ -47,7 +51,7 @@ export function ExpenseSheet({ open, onClose, date }: { open: boolean; onClose: 
   const currency = home.currency;
   const save = () => {
     if (!valid) return;
-    actions.insert({ id: uid(), date: day, amount: Math.round(n! * 100) / 100, category, note: note.trim(), created_at: new Date().toISOString() });
+    actions.insert({ id: uid(), date: day, amount: Math.round(n! * 100) / 100, category, note: note.trim(), by: payer ?? me?.id, created_at: new Date().toISOString() });
     sendActivity('expense', { amount: money(n!, currency), what: note.trim() || category });
     toast.success(t('Added {amount}', { amount: money(n!, currency) }));
     onClose();
@@ -99,7 +103,30 @@ export function ExpenseSheet({ open, onClose, date }: { open: boolean; onClose: 
             ))}
           </div>
         </div>
-        <Field label={t('Note')} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('Optional, e.g. lunch with Sam')} />
+        {me && partner && (
+          <div>
+            <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('Who paid')}</span>
+            <div className="grid grid-cols-2 gap-1.5">
+              {[me, partner].map((p) => {
+                const on = (payer ?? me.id) === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setPayer(p.id)}
+                    className={cn('press flex h-11 items-center justify-center gap-2 rounded-2xl text-sm font-semibold', on ? 'text-ink' : 'bg-surface-2 text-ink-3')}
+                    style={on ? { background: `${p.color}33`, boxShadow: `inset 0 0 0 2px ${p.color}` } : undefined}
+                  >
+                    <span className="size-2.5 rounded-full" style={{ background: p.color }} />
+                    {p.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+        <Field label={t('Where / what')} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('Optional, e.g. Carrefour or lunch')} />
         <Field label={t('Date')} type="date" value={day} onChange={(e) => e.target.value && setDay(e.target.value)} />
       </div>
     </Sheet>
@@ -144,6 +171,7 @@ export function MoneyPage() {
   const { data: all = [] } = useTable('expenses');
   const home = useHomeSettings();
   const actions = useTableActions('expenses');
+  const { me, partner, who } = usePeople();
   const [open, setOpen] = useState(false);
   const currency = home.currency;
   const budget = home.monthly_budget;
@@ -158,6 +186,10 @@ export function MoneyPage() {
   const days = month === monthOf(today) ? Number(today.slice(8)) : daysInMonth(month);
   const groups = new Map<string, typeof list>();
   for (const e of list) groups.set(e.date, [...(groups.get(e.date) ?? []), e]);
+  const byPerson = [me, partner]
+    .filter((p): p is Person => Boolean(p))
+    .map((p) => ({ ...p, total: sumAmount(list.filter((e) => e.by === p.id)) }))
+    .filter((p) => p.total > 0);
   const left = budget - total;
   const daysLeft = daysInMonth(month) - days;
 
@@ -208,6 +240,17 @@ export function MoneyPage() {
               </Link>
             </p>
           )}
+          {byPerson.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+              {byPerson.map((p) => (
+                <span key={p.id} className="flex items-center gap-1.5 text-xs">
+                  <span className="size-2 rounded-full" style={{ background: p.color }} />
+                  <span className="text-ink-2">{p.name}</span>
+                  <span className="tabular font-semibold">{money(p.total, currency)}</span>
+                </span>
+              ))}
+            </div>
+          )}
           {byCat.length > 0 && (
             <ul className="mt-4 space-y-2">
               {byCat.map((c) => (
@@ -237,19 +280,31 @@ export function MoneyPage() {
                     <span className="tabular">{money(sumAmount(items), currency)}</span>
                   </div>
                   <ul className="divide-y divide-line/60">
-                    {items.map((e) => (
-                      <li key={e.id} className="flex items-center gap-3 py-2">
-                        <span className="text-xl">{categoryEmoji(e.category)}</span>
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate text-sm font-medium">{e.note || t(e.category)}</div>
-                          {e.note && <div className="text-xs text-ink-3">{t(e.category)}</div>}
-                        </div>
-                        <span className="tabular text-sm font-semibold">{money(e.amount, currency)}</span>
-                        <IconButton label={t('Delete')} className="-me-2 size-9" onClick={() => actions.remove(e.id, t('Expense deleted'))}>
-                          <Trash2 size={14} />
-                        </IconButton>
-                      </li>
-                    ))}
+                    {items.map((e) => {
+                      const p = who(e.by);
+                      return (
+                        <li key={e.id} className="flex items-center gap-3 py-2">
+                          <span className="text-xl">{categoryEmoji(e.category)}</span>
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-sm font-medium">{e.note || t(e.category)}</div>
+                            <div className="flex items-center gap-1.5 text-xs text-ink-3">
+                              {p && (
+                                <span className="flex items-center gap-1 font-semibold" style={{ color: p.color }}>
+                                  <span className="size-2 shrink-0 rounded-full" style={{ background: p.color }} />
+                                  {p.name}
+                                </span>
+                              )}
+                              {p && e.note && <span>·</span>}
+                              {e.note && <span className="truncate">{t(e.category)}</span>}
+                            </div>
+                          </div>
+                          <span className="tabular text-sm font-semibold">{money(e.amount, currency)}</span>
+                          <IconButton label={t('Delete')} className="-me-2 size-9" onClick={() => actions.remove(e.id, t('Expense deleted'))}>
+                            <Trash2 size={14} />
+                          </IconButton>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               ))}
