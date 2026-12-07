@@ -3,6 +3,7 @@
 // to send themselves a test notification.
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import webpush from 'npm:web-push@3.6.7';
+import { dueOn, timesOn, type CustomOpts } from './schedule.ts';
 import { prayerMinutes, type PrayerPlace } from './prayer.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
@@ -367,6 +368,25 @@ async function runIslam(r: Reminder): Promise<number> {
   return sent;
 }
 
+/** Your own reminders: any repeat (once, every N days/weeks/months/years), fixed times or every N minutes. */
+async function runCustom(r: Reminder): Promise<number> {
+  const o = (r.opts ?? {}) as CustomOpts;
+  let sent = 0;
+  for (const back of [0, 1, 2]) {
+    const now = localNow(r.tz, back);
+    if (!dueOn(o, r.days, now.date, now.wd)) continue;
+    if (!timesOn(o, r.times).includes(now.time)) continue;
+    const { error } = await db.from('reminder_sends').insert({ reminder_id: r.id, slot: `${now.date} ${now.time}` });
+    if (error) {
+      if (error.code !== '23505') console.error('claim slot failed', error.message);
+      continue;
+    }
+    const emoji = typeof o.emoji === 'string' && o.emoji ? o.emoji : '🔔';
+    sent += await sendTo(r.user_id, { title: `${emoji} ${r.title || 'Reminder'}`, body: typeof o.note === 'string' ? o.note.slice(0, 200) : '', tag: `custom-${r.id}-${now.time}`, url: '/FIT/settings/reminders' });
+  }
+  return sent;
+}
+
 async function runDue() {
   islamCache.clear();
   const { data, error: loadError } = await db.from('reminders').select('id,user_id,kind,title,times,days,smart,tz,opts').eq('enabled', true);
@@ -378,6 +398,14 @@ async function runDue() {
         sent += await runIslam(r);
       } catch (e) {
         console.error('islam reminder failed', (e as Error).message);
+      }
+      continue;
+    }
+    if (r.kind === 'custom') {
+      try {
+        sent += await runCustom(r);
+      } catch (e) {
+        console.error('custom reminder failed', (e as Error).message);
       }
       continue;
     }

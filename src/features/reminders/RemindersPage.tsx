@@ -1,15 +1,15 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, BellOff, BellRing, HeartHandshake, MapPin, Moon, Plus, Send, Trash2, X } from 'lucide-react';
+import { Bell, BellOff, BellRing, HeartHandshake, MapPin, Moon, Plus, Send, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { CustomReminders } from './CustomReminders';
 import { useProfile, useUpdateProfile } from '@/hooks/useProfile';
 import { usePartnerStore } from '@/lib/partner';
 import { useEffect, useState, type ReactNode } from 'react';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
-import { formatTime, TimeButton, TimeField } from '@/components/ui/TimePicker';
+import { formatTime, TimeButton } from '@/components/ui/TimePicker';
 import { Card } from '@/components/ui/Card';
-import { Field } from '@/components/ui/Field';
 import { Spinner } from '@/components/ui/States';
 import { Toggle } from '@/components/ui/Toggle';
 import { WeekdayPicker } from '@/components/ui/WeekdayPicker';
@@ -161,55 +161,19 @@ function PresetRow({ preset, row }: { preset: (typeof PRESETS)[number]; row: Rem
   );
 }
 
-function CustomReminders({ rows }: { rows: Reminder[] }) {
+function CustomList({ rows }: { rows: Reminder[] }) {
   const save = useSave();
   const qc = useQueryClient();
-  const [title, setTitle] = useState('');
-  const [time, setTime] = useState('09:00');
-  const add = () => {
-    if (!title.trim()) return;
-    if (rows.some((r) => r.title.toLowerCase() === title.trim().toLowerCase())) {
-      toast.error(t('You already have a reminder with that name.'));
-      return;
-    }
-    void save({ kind: 'custom', title: title.trim().slice(0, 80), times: [time], days: [], enabled: true, smart: false });
-    setTitle('');
-  };
   return (
-    <div className="space-y-2">
-      {rows.map((r) => (
-        <div key={r.id} className="rounded-2xl bg-surface-2 p-3">
-          <div className="mb-2 flex items-center gap-2">
-            <span className="text-xl">🔔</span>
-            <span className="min-w-0 flex-1 truncate font-medium">{r.title}</span>
-            <Toggle checked={r.enabled} label={r.title} accent="var(--color-life)" onChange={(v) => void save({ kind: 'custom', enabled: v }, r.id)} />
-            <IconButton
-              label={t('Delete')}
-              className="size-9"
-              onClick={async () => {
-                await db().from('reminders').delete().eq('id', r.id);
-                void qc.invalidateQueries({ queryKey: KEY });
-              }}
-            >
-              <Trash2 size={15} />
-            </IconButton>
-          </div>
-          {r.enabled && (
-            <div className="space-y-3">
-              <Times times={r.times} accent="var(--color-life)" onChange={(times) => void save({ kind: 'custom', times }, r.id)} />
-              <WeekdayPicker value={r.days} accent="var(--color-life)" onChange={(days) => void save({ kind: 'custom', days }, r.id)} />
-            </div>
-          )}
-        </div>
-      ))}
-      <div className="flex gap-2">
-        <Field label={t('New reminder')} className="min-w-0 flex-1" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('e.g. Stretch for 10 minutes')} maxLength={80} />
-        <TimeField label={t('Time')} className="w-32" value={time} accent="var(--color-life)" onChange={setTime} />
-      </div>
-      <Button block variant="secondary" disabled={!title.trim()} onClick={add}>
-        <Plus size={16} /> {t('Add reminder')}
-      </Button>
-    </div>
+    <CustomReminders
+      rows={rows}
+      save={(patch, id) => save(patch as Partial<Reminder> & { kind: Kind }, id)}
+      remove={async (id) => {
+        const { error } = await db().from('reminders').delete().eq('id', id);
+        if (error) toast.error(error.message);
+        void qc.invalidateQueries({ queryKey: KEY });
+      }}
+    />
   );
 }
 
@@ -557,11 +521,11 @@ export function RemindersPage() {
             </ul>
           )}
         </Card>
+        <Card title={t('Your own reminders')} icon={Plus} accent="var(--color-life)">
+          <CustomList rows={rows.filter((r) => r.kind === 'custom')} />
+        </Card>
         <IslamReminders rows={rows} loading={isLoading} />
         <PartnerActivity />
-        <Card title={t('Your own reminders')} icon={Plus} accent="var(--color-life)">
-          <CustomReminders rows={rows.filter((r) => r.kind === 'custom')} />
-        </Card>
       </div>
     </>
   );

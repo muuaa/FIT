@@ -292,7 +292,7 @@ export function TimeButton({
         aria-label={label}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
-        className={cn('press tabular flex h-9 items-center gap-1.5 rounded-xl bg-surface-3 px-3 text-sm font-semibold text-ink', className)}
+        className={cn('press tabular flex items-center gap-1.5 text-sm font-semibold', className ?? 'h-9 rounded-xl bg-surface-3 px-3 text-ink')}
       >
         {children ?? (
           <>
