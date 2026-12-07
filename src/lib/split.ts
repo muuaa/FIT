@@ -28,12 +28,20 @@ const LEGACY_OWNER = '97958d18-1cf4-4e34-9391-0898cb411afa';
 // Names of workout days seen so far (so a session's day shows its name anywhere).
 const names = new Map<string, string>();
 
-/** The person's split (empty until they set one up). */
-export function splitOf(p: Profile | null | undefined): Split {
+/** The person's split (empty until they set one up). `owner`: whose profile it is (default: on screen). */
+export function splitOf(p: Partial<Profile> | null | undefined, owner?: string): Split {
   if (!p) return EMPTY_SPLIT;
-  const s = p.split ?? (!isViewingPartner() && currentNamespace() === LEGACY_OWNER ? legacySplit(p.split_mode) : EMPTY_SPLIT);
+  const who = owner ?? (isViewingPartner() ? null : currentNamespace());
+  const s = p.split ?? (who === LEGACY_OWNER ? legacySplit(p.split_mode ?? 'PPL-UL') : EMPTY_SPLIT);
   for (const d of s.days) names.set(d.id, d.name);
   return s;
+}
+
+/** Someone's workout day on a date from their profile (works for your partner's too). */
+export function dayOf(p: Partial<Profile> | null | undefined, owner: string, date: Date): string | null {
+  const s = splitOf(p, owner);
+  const id = s.week[date.getDay()] ?? null;
+  return id && s.days.some((d) => d.id === id) ? id : null;
 }
 
 /** Workout day scheduled on a date, or null (rest day / no split). */

@@ -8,7 +8,8 @@ import { ChevronDown, ChevronUp, HeartHandshake } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Card } from '@/components/ui/Card';
 import { ENERGY, MOOD, STRESS } from '@/features/life/checkin';
-import { relativeDay } from '@/lib/date';
+import { relativeDay, weekdayShort } from '@/lib/date';
+import { dayLabel, dayOf, splitOf } from '@/lib/split';
 import { t, tn } from '@/lib/i18n';
 import { useOtherPerson, type Partner } from '@/lib/partner';
 import type { SupplementLog, WaterDay } from '@/lib/localDb';
@@ -174,7 +175,10 @@ export function OtherTrain({ date }: { date: string }) {
   const { who, data, isLoading, isError } = useOther(
     'train',
     async (w) => {
-      const [today, last] = await Promise.all([fetchRows(w.id, ['workout_sessions', 'cardio_logs'], date), fetchLatest(w.id, 'workout_sessions', 5)]);
+      const [today, last, base] = await Promise.all([fetchRows(w.id, ['workout_sessions', 'cardio_logs'], date), fetchLatest(w.id, 'workout_sessions', 5), fetchRows(w.id, ['profile'])]);
+      const profile = (base.find((r) => r.tbl === 'profile')?.data ?? null) as Partial<Profile> | null;
+      const split = splitOf(profile, w.id); // also learns their day names
+      const scheduled = dayOf(profile, w.id, new Date(`${date}T12:00:00`));
       const sessions = pick<WorkoutSession>(today, 'workout_sessions');
       let sets = 0;
       if (sessions.length) {
@@ -195,6 +199,11 @@ export function OtherTrain({ date }: { date: string }) {
         cardio: today.filter((r) => r.tbl === 'cardio_logs').length,
         sets,
         last: pick<WorkoutSession>(last, 'workout_sessions').find((s) => s.ended_at),
+        scheduled,
+        week: [6, 0, 1, 2, 3, 4, 5]
+          .map((wd) => ({ wd, id: split.week[wd] }))
+          .filter((x) => x.id && split.days.some((d) => d.id === x.id))
+          .map((x) => `${weekdayShort(x.wd)} ${dayLabel(x.id!)}`),
       };
     },
     [date],
@@ -209,14 +218,16 @@ export function OtherTrain({ date }: { date: string }) {
         <Failed />
       ) : (
         <div className="divide-y divide-white/[0.05]">
+          <Line label={t('Planned')} value={data.scheduled ? dayLabel(data.scheduled) : t('Rest day')} />
           <Line
             label={relativeDay(date)}
-            value={s ? `${t(s.day_type)}${s.ended_at ? ' ✓' : ` · ${t('In progress')}`}` : t('No workout')}
+            value={s ? `${dayLabel(s.day_type)}${s.ended_at ? ' ✓' : ` · ${t('In progress')}`}` : t('No workout')}
             sub={s?.duration_seconds ? `${Math.round(s.duration_seconds / 60)} ${t('min')}` : undefined}
           />
           {s && <Line label={t('Sets')} value={data.sets} />}
           {data.cardio > 0 && <Line label={t('Cardio')} value={tn(data.cardio, '{n} session', '{n} sessions')} />}
-          {!s && data.last && <Line label={t('Last workout')} value={t(data.last.day_type)} sub={relativeDay(data.last.date)} />}
+          {!s && data.last && <Line label={t('Last workout')} value={dayLabel(data.last.day_type)} sub={relativeDay(data.last.date)} />}
+          <Line label={t('Their split')} value={data.week.length ? <span className="text-xs font-medium text-ink-2">{data.week.join(' · ')}</span> : t('Not set up yet')} />
         </div>
       )}
     </OtherCard>

@@ -1,5 +1,6 @@
 /** The other person in the app: find them, and switch the whole app to view their data. */
 import { PRAYER_HABIT_IDS } from './excused';
+import { dayLabel, dayOf, splitOf } from './split';
 import { create } from 'zustand';
 import { t } from './i18n';
 import { queryClient } from './queryClient';
@@ -102,6 +103,16 @@ export interface DaySnapshot {
   prayers: number;
   /** On their period: prayers excused. */
   excused: boolean;
+  /** Today's workout in their own split: '✓ Glutes', 'Glutes' (not yet), or '' for a rest day. */
+  workout: string;
+}
+
+function workoutOf(profile: Record<string, unknown>, userId: string, date: string, sessions: Record<string, unknown>[]): string {
+  splitOf(profile as Partial<Profile>, userId); // learn their day names
+  const done = sessions.find((s) => s.ended_at);
+  if (done) return `✓ ${dayLabel(String(done.day_type))}`;
+  const planned = dayOf(profile as Partial<Profile>, userId, new Date(`${date}T12:00:00`));
+  return planned ? dayLabel(planned) : '';
 }
 
 /** A person's day from their synced rows (works for the partner, whose rows we can read). */
@@ -145,6 +156,7 @@ export async function fetchDaySnapshot(userId: string, date: string): Promise<Da
     mood: Number(of('checkins')[0]?.mood ?? 0),
     sleepMin,
     trained: of('workout_sessions').some((r) => r.ended_at),
+    workout: workoutOf(profile, userId, date, of('workout_sessions')),
     steps: Number(of('steps_days')[0]?.steps ?? 0),
     prayers: Object.values((of('islam_days')[0]?.prayers ?? {}) as Record<string, boolean>).filter(Boolean).length,
     excused,

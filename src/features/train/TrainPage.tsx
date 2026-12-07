@@ -16,6 +16,8 @@ import { useActiveWorkout } from '@/stores/workoutStore';
 import type { DayType, Split } from '@/types/db';
 import { ActiveWorkout } from './ActiveWorkout';
 import { ExerciseEditor } from './ExerciseEditor';
+import { OtherTrain } from '@/features/us/OtherPerson';
+import { todayISO } from '@/lib/date';
 import { WorkoutHistory } from './WorkoutHistory';
 
 const SUGGESTED = ['Full body', 'Upper', 'Lower', 'Glutes', 'Legs', 'Push', 'Pull', 'Arms', 'Core', 'Cardio'];
@@ -236,6 +238,7 @@ export function TrainPage() {
       ) : (
         <div className="space-y-3">
           <StartCard />
+          <OtherTrain date={todayISO()} />
           <SplitEditor />
           <TemplatesCard />
           <Card title={t('Recent workouts')} icon={CalendarClock} accent="var(--color-lift)">

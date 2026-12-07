@@ -45,7 +45,7 @@ const isFor = (r: LearningItem, person: string) => r.learner === person || r.lea
 function useMyLearning() {
   const { data: rows = [] } = useTable('learning');
   const me = personId();
-  return rows.filter((r) => isFor(r, me)).map((r) => ({ ...r, ...progressOf(r, me) }));
+  return rows.filter((r) => isFor(r, me)).map((r) => ({ ...r, ...progressOf(r, me), item: r }));
 }
 
 /** Life hub tile summary. */
@@ -57,6 +57,9 @@ export function useLearningSummary(): string {
 
 export function LearningPage() {
   const rows = useMyLearning();
+  const { data: everything = [] } = useTable('learning');
+  // Your partner (null while Quick hide is on): their progress on shared items, and their own list.
+  const { partner } = usePeople();
   const [tab, setTabState] = useState<LearningType>(() => {
     try {
       const v = localStorage.getItem('fit.learning.tab') as LearningType | null;
@@ -134,6 +137,7 @@ export function LearningPage() {
                         {r.progress > 0 && <span className="tabular text-xs text-ink-3">{r.progress}%</span>}
                       </span>
                       {r.platform && <span className="mt-0.5 block truncate text-xs text-ink-3">{r.platform}</span>}
+                      {partner && r.learner === 'both' && <PartnerProgress p={partner} {...progressOf(r.item, partner.id)} />}
                       {r.progress > 0 && st !== 'done' && <ProgressBar value={r.progress} max={100} accent={ACCENT} className="mt-2 h-1.5" />}
                     </button>
                   </li>
@@ -143,8 +147,48 @@ export function LearningPage() {
           );
         })}
       </div>
+      {partner && <TheirLearning p={partner} rows={everything.filter((x) => x.type === tab && x.learner === partner.id)} />}
       <LearningSheet open={sheet !== null} item={sheet?.item ?? null} type={tab} onClose={() => setSheet(null)} />
     </>
+  );
+}
+
+function PartnerProgress({ p, status, progress }: { p: Person; status: LearningStatus; progress: number }) {
+  return (
+    <span className="mt-1.5 flex items-center gap-1.5 text-xs">
+      <span className="size-2 shrink-0 rounded-full" style={{ background: p.color }} />
+      <span className="font-semibold" style={{ color: p.color }}>
+        {p.name}
+      </span>
+      <span className="text-ink-3">
+        {t(STATUSES.find((x) => x.value === status)!.label)}
+        {progress > 0 && status !== 'done' ? ` · ${progress}%` : ''}
+      </span>
+    </span>
+  );
+}
+
+/** What your partner is learning on their own (read-only here: it's theirs). */
+function TheirLearning({ p, rows }: { p: Person; rows: LearningItem[] }) {
+  if (!rows.length) return null;
+  return (
+    <Card title={t('{name}’s own', { name: p.name })} icon={GraduationCap} accent={p.color} className="mt-3">
+      <ul className="space-y-1.5">
+        {rows.map((r) => {
+          const x = progressOf(r, p.id);
+          return (
+            <li key={r.id} className="rounded-2xl bg-white/[0.04] px-3 py-2.5">
+              <span className="flex items-center gap-2">
+                <span className="min-w-0 flex-1 truncate text-[15px] font-medium">{r.title}</span>
+                <span className="text-xs text-ink-3">{t(STATUSES.find((s) => s.value === x.status)!.label)}</span>
+                {x.progress > 0 && <span className="tabular text-xs text-ink-3">{x.progress}%</span>}
+              </span>
+              {x.progress > 0 && x.status !== 'done' && <ProgressBar value={x.progress} max={100} accent={p.color} className="mt-2 h-1.5" />}
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
   );
 }
 
@@ -167,7 +211,8 @@ function LearningSheet({ open, item, type: defaultType, onClose }: { open: boole
       setTitle(item?.title ?? '');
       setType(item?.type ?? defaultType);
       setLearner(item ? (item.learner === 'both' ? 'both' : me) : 'both');
-      const mine = item ? progressOf(item, me) : null;
+      const orig = (item as (LearningItem & { item?: LearningItem }) | null)?.item ?? item;
+      const mine = orig ? progressOf(orig, me) : null;
       setStatus(mine?.status ?? 'planned');
       setProgress(mine?.progress ?? 0);
       setPlatform(item?.platform ?? '');
@@ -182,14 +227,16 @@ function LearningSheet({ open, item, type: defaultType, onClose }: { open: boole
   const save = () => {
     if (!title.trim()) return;
     const st: LearningStatus = progress >= 100 ? 'done' : status === 'planned' && progress > 0 ? 'doing' : status;
-    const before = item ? progressOf(item, me) : null;
+    // The page hands over the item with YOUR progress merged in: work from the stored item.
+    const orig = (item as (LearningItem & { item?: LearningItem }) | null)?.item ?? item;
+    const before = orig ? progressOf(orig, me) : null;
     const mine: Mine = {
       status: st,
       progress: st === 'done' ? 100 : progress,
       started: before?.started ?? (st === 'doing' ? new Date().toISOString().slice(0, 10) : null),
     };
     // Keep the item's own fields as they were (they're the starting point for whoever hasn't started).
-    const base = item ?? { status: 'planned' as LearningStatus, progress: 0, started: null };
+    const base = orig ?? { status: 'planned' as LearningStatus, progress: 0, started: null };
     actions.put({
       id: item?.id ?? uid(),
       title: title.trim().slice(0, 100),
@@ -198,7 +245,7 @@ function LearningSheet({ open, item, type: defaultType, onClose }: { open: boole
       status: base.status,
       progress: base.progress,
       started: base.started,
-      people: { ...item?.people, [me]: mine },
+      people: { ...orig?.people, [me]: mine },
       platform: platform.trim().slice(0, 60),
       link: link.trim().slice(0, 500),
       note: note.trim(),
