@@ -7,6 +7,7 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { usePartnerStore, viewMe, type Partner } from './partner';
+import { queryClient } from './queryClient';
 
 // Whose Quick hide is loaded (the signed-in account on this phone).
 let owner: string | null = null;
@@ -79,7 +80,15 @@ function applyHidden() {
 usePartnerStore.subscribe((s) => {
   if (usePrivacy.getState().hidden && s.partner) applyHidden();
 });
-usePrivacy.subscribe(applyHidden);
+let wasHidden = false;
+usePrivacy.subscribe((s) => {
+  applyHidden();
+  if (s.hidden !== wasHidden) {
+    wasHidden = s.hidden;
+    // Screens built from shared money re-read it (with or without your partner's spending).
+    void queryClient.invalidateQueries({ queryKey: ['t', 'expenses'] });
+  }
+});
 
 /**
  * Load the Quick hide of the account now signed in on this phone (null = signed out). Call before

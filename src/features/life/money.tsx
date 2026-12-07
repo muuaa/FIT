@@ -31,8 +31,7 @@ export function ExpenseSheet({ open, onClose, date }: { open: boolean; onClose: 
   const [category, setCategory] = useState('Food');
   const [note, setNote] = useState('');
   const [day, setDay] = useState(date);
-  const { me, partner } = usePeople();
-  const [payer, setPayer] = useState<string | undefined>(undefined);
+  const { me } = usePeople();
   const [seeded, setSeeded] = useState(false);
   if (open !== seeded) {
     setSeeded(open);
@@ -40,7 +39,6 @@ export function ExpenseSheet({ open, onClose, date }: { open: boolean; onClose: 
       setAmount('');
       setNote('');
       setDay(date);
-      setPayer(undefined);
       // Start on the category used most recently.
       const last = [...all].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
       setCategory(last?.category ?? 'Food');
@@ -51,7 +49,7 @@ export function ExpenseSheet({ open, onClose, date }: { open: boolean; onClose: 
   const currency = home.currency;
   const save = () => {
     if (!valid) return;
-    actions.insert({ id: uid(), date: day, amount: Math.round(n! * 100) / 100, category, note: note.trim(), by: payer ?? me?.id, created_at: new Date().toISOString() });
+    actions.insert({ id: uid(), date: day, amount: Math.round(n! * 100) / 100, category, note: note.trim(), by: me?.id, created_at: new Date().toISOString() });
     sendActivity('expense', { amount: money(n!, currency), what: note.trim() || category });
     toast.success(t('Added {amount}', { amount: money(n!, currency) }));
     onClose();
@@ -103,29 +101,6 @@ export function ExpenseSheet({ open, onClose, date }: { open: boolean; onClose: 
             ))}
           </div>
         </div>
-        {me && partner && (
-          <div>
-            <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('Who paid')}</span>
-            <div className="grid grid-cols-2 gap-1.5">
-              {[me, partner].map((p) => {
-                const on = (payer ?? me.id) === p.id;
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => setPayer(p.id)}
-                    className={cn('press flex h-11 items-center justify-center gap-2 rounded-2xl text-sm font-semibold', on ? 'text-ink' : 'bg-surface-2 text-ink-3')}
-                    style={on ? { background: `${p.color}33`, boxShadow: `inset 0 0 0 2px ${p.color}` } : undefined}
-                  >
-                    <span className="size-2.5 rounded-full" style={{ background: p.color }} />
-                    {p.name}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
         <Field label={t('Where / what')} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('Optional, e.g. Carrefour or lunch')} />
         <Field label={t('Date')} type="date" value={day} onChange={(e) => e.target.value && setDay(e.target.value)} />
       </div>

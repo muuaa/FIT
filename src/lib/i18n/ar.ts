@@ -221,7 +221,6 @@ export const AR: Record<string, string> = {
   "Shared with your partner · 0 = no budget": "مشتركة مع شريكك · 0 = بدون ميزانية",
   "Partner": "الشريك",
   "Me": "أنا",
-  "Who paid": "من دفع",
   "Where / what": "أين / ماذا",
   "Optional, e.g. Carrefour or lunch": "اختياري، مثلًا كارفور أو غداء",
   "Back to my data": "العودة إلى بياناتي",

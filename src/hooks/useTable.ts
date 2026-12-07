@@ -5,6 +5,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 import { all, insert, PERSON_TABLES, personId, remove, rowKey, update, upsert, type TableName, type Tables } from '@/lib/localDb';
+import { usePrivacy } from '@/lib/privacy';
 import { toast } from '@/stores/toastStore';
 
 /** Rows of a table. For shared per-person tables (habit ticks, journal) only the person on screen's. */
@@ -14,13 +15,15 @@ export function useTable<T extends TableName>(t: T) {
 
 /** Every row, both of yours, for shared per-person tables (to show your partner's ticks and entries). */
 export function useTableEveryone<T extends TableName>(t: T) {
-  return useQuery({ queryKey: ['t', t, 'everyone'], queryFn: async () => [...all(t)] as Tables[T][] });
+  return useQuery({ queryKey: ['t', t, 'everyone'], queryFn: async () => (t === 'expenses' ? mine(t) : [...all(t)]) as Tables[T][] });
 }
 
 /** The person-on-screen's rows of a table (all rows for ordinary tables). */
 export function mine<T extends TableName>(t: T): Tables[T][] {
-  if (!PERSON_TABLES.has(t)) return [...all(t)];
   const me = personId();
+  // Quick hide: only your own spending, nothing your partner spent.
+  if (t === 'expenses' && usePrivacy.getState().hidden) return all(t).filter((r) => (r as { by?: string }).by === me);
+  if (!PERSON_TABLES.has(t)) return [...all(t)];
   return all(t).filter((r) => (r as { by?: string }).by === me);
 }
 
