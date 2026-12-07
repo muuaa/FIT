@@ -119,6 +119,8 @@ export function MoneyToday() {
   const spentToday = sumAmount(all.filter((e) => e.date === today));
   const spentMonth = sumAmount(all.filter((e) => monthOf(e.date) === month));
   const budget = home.monthly_budget;
+  const { me, partner } = usePeople();
+  const monthRows = all.filter((e) => monthOf(e.date) === month);
   return (
     <div>
       <div className="mb-2 flex items-end justify-between gap-2">
@@ -132,6 +134,17 @@ export function MoneyToday() {
         </div>
       </div>
       {budget > 0 && <ProgressBar value={spentMonth} max={budget} accent={spentMonth > budget ? 'var(--color-danger)' : ACCENT} className="mb-3" />}
+      {me && partner && spentMonth > 0 && (
+        <div className="mb-3 flex flex-wrap justify-end gap-x-3 gap-y-0.5 text-xs">
+          {[me, partner].map((p) => (
+            <span key={p.id} className="flex items-center gap-1">
+              <span className="size-2 rounded-full" style={{ background: p.color }} />
+              <span className="text-ink-3">{p.name}</span>
+              <span className="tabular font-semibold">{money(sumAmount(monthRows.filter((e) => e.by === p.id)), currency)}</span>
+            </span>
+          ))}
+        </div>
+      )}
       <Button block variant="secondary" onClick={() => setOpen(true)}>
         <Plus size={16} /> {t('Add expense')}
       </Button>
@@ -161,10 +174,14 @@ export function MoneyPage() {
   const days = month === monthOf(today) ? Number(today.slice(8)) : daysInMonth(month);
   const groups = new Map<string, typeof list>();
   for (const e of list) groups.set(e.date, [...(groups.get(e.date) ?? []), e]);
-  const byPerson = [me, partner]
-    .filter((p): p is Person => Boolean(p))
-    .map((p) => ({ ...p, total: sumAmount(list.filter((e) => e.by === p.id)) }))
-    .filter((p) => p.total > 0);
+  // You, your partner and the two of you together (not while Quick hide is on: then it's only you).
+  const totals: (Person & { total: number })[] =
+    me && partner
+      ? [
+          ...[me, partner].map((p) => ({ ...p, total: sumAmount(list.filter((e) => e.by === p.id)) })),
+          { id: 'us', name: t('Us'), color: 'var(--color-money)', total },
+        ]
+      : [];
   const left = budget - total;
   const daysLeft = daysInMonth(month) - days;
 
@@ -215,14 +232,17 @@ export function MoneyPage() {
               </Link>
             </p>
           )}
-          {byPerson.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
-              {byPerson.map((p) => (
-                <span key={p.id} className="flex items-center gap-1.5 text-xs">
-                  <span className="size-2 rounded-full" style={{ background: p.color }} />
-                  <span className="text-ink-2">{p.name}</span>
-                  <span className="tabular font-semibold">{money(p.total, currency)}</span>
-                </span>
+          {totals.length > 0 && (
+            <div className="mt-3 grid grid-cols-3 gap-1.5">
+              {totals.map((p) => (
+                <div key={p.id} className="min-w-0 rounded-2xl bg-white/[0.04] px-2.5 py-2" style={{ boxShadow: `inset 0 2px 0 ${p.color}` }}>
+                  <div className="flex items-center gap-1.5 text-xs text-ink-3">
+                    <span className="size-2 shrink-0 rounded-full" style={{ background: p.color }} />
+                    <span className="truncate">{p.name}</span>
+                  </div>
+                  <div className="tabular mt-0.5 truncate text-[15px] font-bold">{money(p.total, currency)}</div>
+                  {p.id !== 'us' && total > 0 && <div className="tabular text-[11px] text-ink-3">{Math.round((p.total / total) * 100)}%</div>}
+                </div>
               ))}
             </div>
           )}
@@ -256,7 +276,8 @@ export function MoneyPage() {
                   </div>
                   <ul className="divide-y divide-line/60">
                     {items.map((e) => {
-                      const p = who(e.by);
+                      // While Quick hide is on everything here is yours: no names needed.
+                      const p = partner ? who(e.by) : null;
                       return (
                         <li key={e.id} className="flex items-center gap-3 py-2">
                           <span className="text-xl">{categoryEmoji(e.category)}</span>

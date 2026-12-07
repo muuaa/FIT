@@ -23,7 +23,7 @@ export function usePeople(): {
   const myName = useProfile().data?.display_name?.trim() || t('Me');
   // If the names say your partner is Mustafa, they're blue; otherwise you are.
   const partnerIsMustafa =
-    /^mustafa/i.test(partnerRow?.name ?? '') && !/^mustafa/i.test(myName);
+    (/^mustafa/i.test(partnerRow?.name ?? '') || /^bana/i.test(myName)) && !/^mustafa/i.test(myName);
   const me: Person | null = user
     ? { id: user.id, name: myName, color: partnerIsMustafa ? LAVENDER : BLUE }
     : null;
