@@ -17,7 +17,8 @@ import { useTable, useTableActions } from '@/hooks/useTable';
 import { useToday } from '@/hooks/useToday';
 import { tick } from '@/lib/alerts';
 import { cn } from '@/lib/cn';
-import { cycleStats, dayDiff, forecast, phaseOn, type Phase } from '@/lib/cycle';
+import { cycleStats, dayDiff, forecast, ongoingPeriod, phaseOn, type Phase } from '@/lib/cycle';
+import { usePeriodEnded } from '@/lib/cycleAuto';
 import { addDays, addMonths, monthLabel, parseISODate, shortDate, weekdayShort } from '@/lib/date';
 import { t } from '@/lib/i18n';
 import { usePartnerStore } from '@/lib/partner';
@@ -176,10 +177,13 @@ export function useCycleModel(d: CycleData | null, today: string) {
     const logged = new Set(dates);
     const stats = cycleStats(dates, today, d.defaults);
     const fc = forecast(stats, today, 6);
+    // A period going on now carries on until it's marked ended: expect the rest of it.
+    const ongoing = ongoingPeriod(dates, d.logs.filter((l) => l.ended).map((l) => l.date), today, d.defaults.period ?? stats.periodLen);
+    if (ongoing) for (let i = ongoing.day; i < ongoing.len; i++) fc.period.add(addDays(ongoing.start, i));
     const phase = phaseOn(today, logged, stats, fc);
     const logs = new Map(d.logs.map((l) => [l.date, l]));
     const flows = new Map(d.periods.map((p) => [p.date, p.flow]));
-    return { stats, fc, phase, logged, logs, flows };
+    return { stats, fc, phase, logged, logs, flows, ongoing: ongoing && logged.has(today) ? ongoing : null };
   }, [d, today]);
 }
 
@@ -369,8 +373,21 @@ function dayItems(m: Model, date: string): string[] {
 function TodayLog({ model, today, onOpen }: { model: Model; today: string; onOpen: () => void }) {
   const items = dayItems(model, today);
   const note = model.logs.get(today)?.note;
+  const ended = usePeriodEnded();
+  const on = model.ongoing;
   return (
     <Card title={t('Today')} icon={Droplet} accent={PERIOD}>
+      {on && (
+        <div className="mb-3 rounded-xl p-3" style={{ background: `${PERIOD}1f` }}>
+          <p className="text-sm font-semibold" style={{ color: PERIOD }}>
+            🩸 {t('Period · day {n} of ~{len}', { n: on.day, len: on.len })}
+          </p>
+          <p className="mt-1 text-xs text-ink-2">{t('It continues by itself each day until you tap “Period ended”.')}</p>
+          <Button variant="secondary" size="sm" className="mt-2" onClick={() => ended(today)}>
+            {t('Period ended')}
+          </Button>
+        </div>
+      )}
       {items.length ? <Chips items={items} /> : <p className="text-sm text-ink-3">{t('How are you feeling today? Log your flow, symptoms and mood.')}</p>}
       {note && <p className="mt-2 text-sm text-ink-2">“{note}”</p>}
       <Button variant="primary" accent={PERIOD} block className="mt-3" onClick={onOpen}>
@@ -609,8 +626,10 @@ function DaySheet({ date, model, canEdit, onClose, today }: { date: string | nul
     const prev = model.flows.get(date);
     if (flow > 0 && flow !== prev) periods.put({ date, flow, source: 'manual' });
     else if (flow <= 0 && prev) periods.remove(date);
-    const row: CycleDay = { date, spotting: flow === -1 || undefined, symptoms, moods, discharge, temp: temp.trim() ? Math.round(tempN * 100) / 100 : undefined, note: note.trim() || undefined };
-    const empty = !row.spotting && !symptoms.length && !moods.length && !discharge && row.temp === undefined && !row.note;
+    // Turning off the last day of a period ends it (so it stops continuing by itself).
+    const ended = flow > 0 ? undefined : model.logs.get(date)?.ended || (Boolean(prev) && !model.logged.has(addDays(date, 1))) || undefined;
+    const row: CycleDay = { date, spotting: flow === -1 || undefined, symptoms, moods, discharge, temp: temp.trim() ? Math.round(tempN * 100) / 100 : undefined, note: note.trim() || undefined, ended };
+    const empty = !row.spotting && !symptoms.length && !moods.length && !discharge && row.temp === undefined && !row.note && !ended;
     if (empty) {
       if (model.logs.has(date)) logs.remove(date);
     } else logs.put(row);

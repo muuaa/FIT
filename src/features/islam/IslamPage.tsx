@@ -10,6 +10,7 @@ import { Segmented } from '@/components/ui/Segmented';
 import { Sheet } from '@/components/ui/Sheet';
 import { useSession } from '@/features/auth/session';
 import { useProfile } from '@/hooks/useProfile';
+import { usePeriodEnded } from '@/lib/cycleAuto';
 import { useTable, useTableActions, useTableEveryone } from '@/hooks/useTable';
 import { usePartnerOnPeriod } from '@/features/health/cycle';
 import { useToday } from '@/hooks/useToday';
@@ -64,6 +65,7 @@ function usePeriodToday(today: string) {
   const { data: profile } = useProfile();
   const { data: rows = [] } = useTable('period_days');
   const actions = useTableActions('period_days');
+  const ended = usePeriodEnded();
   const viewing = usePartnerStore((s) => s.viewing);
   const on = rows.some((r) => r.date === today);
   return {
@@ -74,10 +76,7 @@ function usePeriodToday(today: string) {
       tick();
       actions.put({ date: today, flow: 2, source: 'manual' });
     },
-    end: () => {
-      tick();
-      actions.remove(today);
-    },
+    end: () => ended(today),
   };
 }
 

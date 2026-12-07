@@ -117,3 +117,17 @@ export function phaseOn(date: string, logged: Set<string>, stats: CycleStats, fc
   const n = dayDiff(start, date) + 1;
   return n < stats.cycleLen - 14 ? 'follicular' : 'luteal';
 }
+
+/**
+ * The period still going on today, if any: it carries on by itself (like Samsung Health) until it's
+ * marked ended, up to the usual length. `endedOn` are the days a period was marked ended.
+ */
+export function ongoingPeriod(dates: string[], endedOn: string[], today: string, len: number): (Period & { len: number; day: number }) | null {
+  const last = periodsOf(dates, today).pop();
+  if (!last) return null;
+  const day = dayDiff(last.start, today) + 1;
+  if (day > len) return null;
+  if (dayDiff(last.end, today) > 3) return null; // left for days: don't guess
+  if (endedOn.some((d) => d > last.start)) return null;
+  return { ...last, len, day };
+}

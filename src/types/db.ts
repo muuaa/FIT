@@ -513,11 +513,14 @@ export interface CycleDay {
   /** Basal body temperature, °C. */
   temp?: number;
   note?: string;
+  /** The period ended before this day (stops it continuing automatically). */
+  ended?: boolean;
 }
 
 export interface PeriodDay {
   date: string;
   /** 1 light, 2 medium, 3 heavy. */
   flow: number;
-  source: 'manual' | 'health';
+  /** manual, Health Connect, or continued automatically while the period is ongoing. */
+  source: 'manual' | 'health' | 'auto';
 }
