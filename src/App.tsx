@@ -17,6 +17,7 @@ const ProgressPage = lazy(() => import('@/features/progress/ProgressPage').then(
 const LifePage = lazy(() => import('@/features/life/LifePage').then((m) => ({ default: m.LifePage })));
 const HabitsPage = lazy(() => import('@/features/life/habits').then((m) => ({ default: m.HabitsPage })));
 const TodosPage = lazy(() => import('@/features/life/todos').then((m) => ({ default: m.TodosPage })));
+const CyclePage = lazy(() => import('@/features/health/CyclePage').then((m) => ({ default: m.CyclePage })));
 const SleepPage = lazy(() => import('@/features/life/sleep').then((m) => ({ default: m.SleepPage })));
 const CheckInPage = lazy(() => import('@/features/life/checkin').then((m) => ({ default: m.CheckInPage })));
 const MoneyPage = lazy(() => import('@/features/life/money').then((m) => ({ default: m.MoneyPage })));
@@ -70,6 +71,7 @@ export default function App() {
             <Route path="/life/habits" element={<HabitsPage />} />
             <Route path="/life/todos" element={<TodosPage />} />
             <Route path="/life/sleep" element={<SleepPage />} />
+            <Route path="/health/cycle" element={<CyclePage />} />
             <Route path="/life/mood" element={<CheckInPage />} />
             <Route path="/life/money" element={<MoneyPage />} />
             <Route path="/life/journal" element={<JournalPage />} />

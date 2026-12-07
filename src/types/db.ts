@@ -57,6 +57,9 @@ export interface Profile {
   activity_prefs: Record<string, boolean>;
   /** Show the period / cycle tracker for this person. */
   track_cycle?: boolean;
+  /** Usual cycle and period length (used until enough cycles are logged). */
+  cycle_len?: number;
+  period_len?: number;
   /** Older two-option split (kept for history). The split in use is `split`. */
   split_mode: SplitMode;
   /** Your own split. Missing = none set up yet. */
@@ -499,6 +502,19 @@ export interface LearningItem {
 }
 
 /** A period day (personal, one row per day). From Health Connect or logged by hand. */
+/** Everything else about a day of the cycle (period days themselves are PeriodDay). */
+export interface CycleDay {
+  date: string;
+  /** Light bleeding outside a period (doesn't count as a period day). */
+  spotting?: boolean;
+  symptoms: string[];
+  moods: string[];
+  discharge?: string;
+  /** Basal body temperature, °C. */
+  temp?: number;
+  note?: string;
+}
+
 export interface PeriodDay {
   date: string;
   /** 1 light, 2 medium, 3 heavy. */
