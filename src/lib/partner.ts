@@ -99,7 +99,6 @@ export interface DaySnapshot {
   mood: number;
   sleepMin: number | null;
   trained: boolean;
-  steps: number;
   /** Prayers prayed (0–5). */
   prayers: number;
   /** On their period: prayers excused. */
@@ -123,7 +122,7 @@ export async function fetchDaySnapshot(userId: string, date: string): Promise<Da
   const home = () => supabase!.from('household_records').select('tbl,data').eq('deleted', false);
   const [small, day, habits, ticks] = await Promise.all([
     base().eq('tbl', 'profile'),
-    base().in('tbl', ['water_days', 'checkins', 'sleep_logs', 'workout_sessions', 'steps_days', 'period_days']).eq('data->>date', date),
+    base().in('tbl', ['water_days', 'checkins', 'sleep_logs', 'workout_sessions', 'period_days']).eq('data->>date', date),
     home().eq('tbl', 'habits'), // shared
     home().in('tbl', ['habit_logs', 'islam_days']).eq('data->>date', date).eq('data->>by', userId),
   ]);
@@ -152,7 +151,6 @@ export async function fetchDaySnapshot(userId: string, date: string): Promise<Da
     sleepMin,
     trained: of('workout_sessions').some((r) => r.ended_at),
     workout: workoutOf(profile, userId, date, of('workout_sessions')),
-    steps: Number(of('steps_days')[0]?.steps ?? 0),
     prayers: Object.values((of('islam_days')[0]?.prayers ?? {}) as Record<string, boolean>).filter(Boolean).length,
     excused,
   };

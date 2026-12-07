@@ -28,7 +28,7 @@ export function HealthCard() {
       const r = await syncHealth(30);
       setLast(lastHealthSync());
       setApps(healthApps());
-      const n = r.steps + r.sleep + r.weight + r.period;
+      const n = r.sleep + r.weight + r.period;
       toast.success(n ? t('Updated {n} day(s) from Health Connect', { n }) : t('Everything is up to date'));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t('Couldn’t read Health Connect'));
@@ -50,7 +50,7 @@ export function HealthCard() {
   };
   return (
     <Card title={t('Health Connect')} icon={Activity} accent="var(--color-health)">
-      <p className="text-sm text-ink-2">{t('Bring in steps, sleep (with stages and heart rate), weight and period days from Samsung Health, Huawei Health and other health apps, automatically.')}</p>
+      <p className="text-sm text-ink-2">{t('Bring in sleep (with stages and heart rate), weight and period days from Samsung Health, Huawei Health and other health apps, automatically.')}</p>
       {status === 'web' ? (
         <p className="mt-3 rounded-2xl bg-white/[0.035] px-3 py-2.5 text-sm text-ink-3">{t('This works in the Android app.')}</p>
       ) : status === 'unsupported' ? (
@@ -59,7 +59,7 @@ export function HealthCard() {
         <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.035] p-3">
           <p className="text-sm text-ink-2">
             {healthOwner()
-              ? t('Health Connect on this phone is linked to the other account, so its sleep and steps don’t come into yours.')
+              ? t('Health Connect on this phone is linked to the other account, so its sleep and health data don’t come into yours.')
               : t('Health Connect is on for this phone, but it isn’t linked to an account yet, so nothing is synced.')}
           </p>
           <p className="mt-1 text-xs text-ink-3">{t('Only tap this on your own phone: this phone’s health data (its watch, its sleep) will then go into this account.')}</p>
@@ -97,10 +97,10 @@ export function HealthCard() {
         <details className="mt-3 rounded-2xl bg-white/[0.035] px-3 py-2.5 text-sm text-ink-2">
           <summary className="cursor-pointer font-semibold text-ink">{t('How to set it up')}</summary>
           <p className="mt-2">
-            <strong>{t('Samsung Health')}:</strong> {t('open Samsung Health → Settings → Health Connect, and allow it to share steps, sleep, heart rate, weight and cycle tracking.')}
+            <strong>{t('Samsung Health')}:</strong> {t('open Samsung Health → Settings → Health Connect, and allow it to share sleep, heart rate, weight and cycle tracking.')}
           </p>
           <p className="mt-2">
-            <strong>{t('Huawei Health')}:</strong> {t('Huawei Health doesn’t share with Health Connect by itself. Install “Health Sync” from the Play Store, choose Huawei Health as the source and Health Connect as the destination, and turn on steps, sleep, heart rate, weight and menstruation. It then comes here too.')}
+            <strong>{t('Huawei Health')}:</strong> {t('Huawei Health doesn’t share with Health Connect by itself. Install “Health Sync” from the Play Store, choose Huawei Health as the source and Health Connect as the destination, and turn on sleep, heart rate, weight and menstruation. It then comes here too.')}
           </p>
           <p className="mt-2 text-xs text-ink-3">{t('Days you log yourself are never overwritten.')}</p>
         </details>

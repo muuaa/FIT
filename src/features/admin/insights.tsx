@@ -28,7 +28,6 @@ function useAll() {
     journal: useTable('journal').data ?? [],
     weights: useTable('bodyweight_logs').data ?? [],
     goals: useTable('goals').data ?? [],
-    steps: useTable('steps_days').data ?? [],
   };
 }
 
@@ -233,7 +232,6 @@ function Achievements({ d }: { d: Data }) {
     { emoji: '🎯', name: t('Shared goal reached'), got: d.goals.some((g) => g.done_at) },
     { emoji: '📅', name: t('30 days logged'), got: loggedDays >= 30 },
     { emoji: '⚖️', name: t('14 weigh-ins'), got: d.weights.length >= 14 },
-    { emoji: '🚶', name: t('10k-step day'), got: d.steps.some((s) => s.steps >= 10000) },
   ];
   const got = list.filter((a) => a.got).length;
   return (

@@ -26,8 +26,7 @@
         <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
         <uses-permission android:name="android.permission.INTERNET"/>
         <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
-        <!-- Health Connect (read only): steps, sleep, weight and period days. -->
-        <uses-permission android:name="android.permission.health.READ_STEPS"/>
+        <!-- Health Connect (read only): sleep, heart rate, weight and period days. -->
         <uses-permission android:name="android.permission.health.READ_SLEEP"/>
         <uses-permission android:name="android.permission.health.READ_WEIGHT"/>
         <uses-permission android:name="android.permission.health.READ_MENSTRUATION"/>

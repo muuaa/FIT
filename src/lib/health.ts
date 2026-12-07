@@ -1,5 +1,5 @@
 /**
- * Health Connect (Android app only): steps, sleep (with stages and heart rate), weight and period
+ * Health Connect (Android app only): sleep (with stages and heart rate), weight and period
  * days shared there by Samsung Health, Huawei Health (through Health Sync) and other apps flow into the app's own entries, so they show everywhere (and to
  * your partner) as if you'd typed them in. Your own entries always win over imported ones.
  */
@@ -18,7 +18,6 @@ interface HealthBridge {
 }
 interface HealthDay {
   date: string;
-  steps?: number;
   sleep?: {
     bed: string;
     wake: string;
@@ -141,7 +140,6 @@ export function lastHealthSync(): number {
 }
 
 export interface SyncResult {
-  steps: number;
   sleep: number;
   weight: number;
   period: number;
@@ -158,19 +156,12 @@ const strip = (l: SleepLog) => {
 
 /** Bring the last `days` days in from Health Connect. */
 export async function syncHealth(days = 14): Promise<SyncResult> {
-  const res: SyncResult = { steps: 0, sleep: 0, weight: 0, period: 0 };
+  const res: SyncResult = { sleep: 0, weight: 0, period: 0 };
   if (isViewingPartner()) return res;
   if (!isMyHealth()) throw new Error('This phone’s Health Connect is linked to the other account.');
   claimHealth();
   const list = await readHealth(days);
   for (const d of list) {
-    if (d.steps && d.steps > 0) {
-      const cur = all('steps_days').find((r) => r.date === d.date);
-      if (!cur || d.steps > cur.steps) {
-        upsert('steps_days', { date: d.date, steps: d.steps }, (r) => r.date === d.date);
-        res.steps++;
-      }
-    }
     if (d.sleep) {
       const cur = all('sleep_logs').find((r) => r.date === d.date);
       // Don't overwrite a night you logged yourself (your rating and note are kept).
@@ -211,7 +202,7 @@ export async function syncHealth(days = 14): Promise<SyncResult> {
   } catch {
     /* fine */
   }
-  for (const t of ['steps_days', 'sleep_logs', 'bodyweight_logs', 'period_days']) void queryClient.invalidateQueries({ queryKey: ['t', t] });
+  for (const t of ['sleep_logs', 'bodyweight_logs', 'period_days']) void queryClient.invalidateQueries({ queryKey: ['t', t] });
   void queryClient.invalidateQueries({ queryKey: ['snap'] });
   return res;
 }

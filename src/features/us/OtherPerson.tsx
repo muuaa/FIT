@@ -24,7 +24,6 @@ import type {
   Routine,
   RoutineLog,
   SleepLog,
-  StepsDay,
   Supplement,
   WorkoutSession,
 } from '@/types/db';
@@ -231,17 +230,12 @@ export function OtherTrain({ date }: { date: string }) {
 
 // ---------------------------------------------------------------- body
 
-export function OtherBody({ date, steps = false }: { date: string; steps?: boolean }) {
+export function OtherBody({ date }: { date: string }) {
   const { who, data, isLoading, isError } = useOther(
     'body',
     async (w) => {
-      const [weights, day, base, meas] = await Promise.all([
-        fetchLatest(w.id, 'bodyweight_logs', 30),
-        fetchRows(w.id, ['steps_days'], date),
-        fetchRows(w.id, ['profile']),
-        fetchLatest(w.id, 'measurements', 1),
-      ]);
-      return [...weights, ...day, ...base, ...meas];
+      const [weights, meas] = await Promise.all([fetchLatest(w.id, 'bodyweight_logs', 30), fetchLatest(w.id, 'measurements', 1)]);
+      return [...weights, ...meas];
     },
     [date],
   );
@@ -250,8 +244,6 @@ export function OtherBody({ date, steps = false }: { date: string; steps?: boole
   const latest = weights[0];
   const weekAgo = latest && weights.find((w) => w.date <= shift(latest.date, -7));
   const change = latest && weekAgo ? round1(latest.weight_kg - weekAgo.weight_kg) : null;
-  const stepsToday = pick<StepsDay>(data, 'steps_days')[0]?.steps ?? 0;
-  const p = profileOf(data);
   const waist = pick<{ waist_cm: number | null; date: string }>(data, 'measurements')[0];
   return (
     <OtherCard who={who}>
@@ -261,9 +253,6 @@ export function OtherBody({ date, steps = false }: { date: string; steps?: boole
         <Failed />
       ) : (
         <div className="divide-y divide-white/[0.05]">
-          {steps && (
-            <Line label={t('Steps')} value={stepsToday.toLocaleString()} sub={p.steps_target ? `/ ${p.steps_target.toLocaleString()}` : undefined} />
-          )}
           <Line
             label={t('Bodyweight')}
             value={latest ? `${latest.weight_kg} kg` : '—'}

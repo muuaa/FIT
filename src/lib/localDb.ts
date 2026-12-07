@@ -28,7 +28,6 @@ import type {
   JournalEntry,
   Measurement,
   SleepLog,
-  StepsDay,
   Todo,
   TodoDone,
   BodyweightLog,
@@ -80,7 +79,6 @@ export interface Tables {
   cardio_logs: CardioLog;
   sleep_logs: SleepLog;
   checkins: CheckIn;
-  steps_days: StepsDay;
   measurements: Measurement;
   habits: Habit;
   habit_logs: HabitLog;
@@ -124,7 +122,6 @@ export const TABLE_NAMES: TableName[] = [
   'cardio_logs',
   'sleep_logs',
   'checkins',
-  'steps_days',
   'measurements',
   'habits',
   'habit_logs',
@@ -289,7 +286,7 @@ export function all<T extends TableName>(t: T): Tables[T][] {
 // ---------------------------------------------------------------- change tracking (for sync)
 
 /** Tables with at most one row per day, keyed by that date. */
-const DATE_KEYED = new Set<TableName>(['water_days', 'bodyweight_logs', 'sleep_logs', 'checkins', 'steps_days', 'period_days', 'cycle_days']);
+const DATE_KEYED = new Set<TableName>(['water_days', 'bodyweight_logs', 'sleep_logs', 'checkins', 'period_days', 'cycle_days']);
 
 /** Stable id of a row within its table (some tables are keyed by date rather than an id). */
 export function rowKey<T extends TableName>(t: T, row: Tables[T]): string {
@@ -532,7 +529,6 @@ export const DEFAULT_PROFILE: Profile = {
   water_step_ml: 250,
   split_mode: 'PPL-UL',
   default_rest_seconds: 90,
-  steps_target: 10000,
   sleep_target_h: 8,
   monthly_budget: 0,
   currency: 'USD',

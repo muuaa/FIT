@@ -43,7 +43,6 @@ export interface Profile {
   bottle_ml: number;
   /** Amount the water +/− buttons add or remove. */
   water_step_ml: number;
-  steps_target: number;
   sleep_target_h: number;
   /** Monthly spending budget in `currency` (0 = no budget). */
   monthly_budget: number;
@@ -174,11 +173,6 @@ export interface CheckIn {
   energy: number; // 1–5
   stress: number; // 1–5
   note: string;
-}
-
-export interface StepsDay {
-  date: string;
-  steps: number;
 }
 
 export interface Measurement {

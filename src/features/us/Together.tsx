@@ -118,7 +118,6 @@ const fmt = {
   habits: (s?: DaySnapshot) => (s ? (s.habitsDue ? `${s.habitsDone}/${s.habitsDue}` : '—') : '…'),
   mood: (s?: DaySnapshot) => (s ? (s.mood ? MOOD[s.mood - 1] : '—') : '…'),
   sleep: (s?: DaySnapshot) => (s ? (s.sleepMin !== null ? hm(s.sleepMin) : '—') : '…'),
-  steps: (s?: DaySnapshot) => (s ? (s.steps ? s.steps.toLocaleString() : '—') : '…'),
   workout: (s?: DaySnapshot) => (s ? s.workout || t('Rest') : '…'),
   prayers: (s?: DaySnapshot) => (s ? (s.excused ? '🌸' : `${s.prayers}/5`) : '…'),
 };

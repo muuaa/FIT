@@ -3,8 +3,6 @@ package io.github.muuaa.bettertogether;
 import android.app.Activity;
 import android.content.Context;
 import android.content.pm.PackageManager;
-import android.health.connect.AggregateRecordsRequest;
-import android.health.connect.AggregateRecordsResponse;
 import android.health.connect.HealthConnectException;
 import android.health.connect.HealthConnectManager;
 import android.health.connect.ReadRecordsRequestUsingFilters;
@@ -14,7 +12,6 @@ import android.health.connect.datatypes.HeartRateRecord;
 import android.health.connect.datatypes.MenstruationPeriodRecord;
 import android.health.connect.datatypes.Record;
 import android.health.connect.datatypes.SleepSessionRecord;
-import android.health.connect.datatypes.StepsRecord;
 import android.health.connect.datatypes.WeightRecord;
 import android.os.Build;
 import android.os.OutcomeReceiver;
@@ -41,13 +38,12 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Health Connect (Android 14+): reads steps, sleep (with stages and heart rate), weight and period
+ * Health Connect (Android 14+): reads sleep (with stages and heart rate), weight and period
  * days that Samsung Health, Huawei Health (through an app like Health Sync) and other health apps
  * share there. Read-only.
  */
 final class Health {
     static final String[] PERMISSIONS = {
-            "android.permission.health.READ_STEPS",
             "android.permission.health.READ_SLEEP",
             "android.permission.health.READ_WEIGHT",
             "android.permission.health.READ_MENSTRUATION",
@@ -83,7 +79,7 @@ final class Health {
         void done(String json);
     }
 
-    /** The last `days` days, as JSON: {days:[{date, steps, sleep:{bed,wake,minutes,napMin}, weightKg, period}]}. */
+    /** The last `days` days, as JSON: {days:[{date, sleep:{bed,wake,minutes,napMin}, weightKg, period}]}. */
     static void read(Context c, int days, Done done) {
         IO.execute(() -> {
             JSONObject out = new JSONObject();
@@ -101,21 +97,6 @@ final class Health {
                     o.put("date", d.toString());
                     byDay[i] = o;
                     list.put(o);
-                }
-
-                // Steps: Health Connect's own total for each day (no double counting phone + watch).
-                if (has(c, "READ_STEPS")) {
-                    for (int i = 0; i < days; i++) {
-                        LocalDate d = today.minusDays(i);
-                        Instant a = d.atStartOfDay(zone).toInstant();
-                        Instant b = d.plusDays(1).atStartOfDay(zone).toInstant();
-                        AggregateRecordsRequest<Long> req = new AggregateRecordsRequest.Builder<Long>(range(a, b))
-                                .addAggregationType(StepsRecord.STEPS_COUNT_TOTAL)
-                                .build();
-                        AggregateRecordsResponse<Long> res = await((cb) -> hc.aggregate(req, CB, cb));
-                        Long steps = res != null ? res.get(StepsRecord.STEPS_COUNT_TOTAL) : null;
-                        if (steps != null && steps > 0) byDay[i].put("steps", steps);
-                    }
                 }
 
                 Instant from = today.minusDays(days).atStartOfDay(zone).toInstant();

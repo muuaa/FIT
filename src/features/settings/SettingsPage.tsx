@@ -24,7 +24,7 @@ import { HealthCard } from './HealthCard';
 import { PrivacyCard } from './PrivacyCard';
 
 type Form = Record<
-  'display_name' | 'kcal_target' | 'protein_target_g' | 'carbs_target_g' | 'fat_target_g' | 'water_target_ml' | 'bottle_ml' | 'water_step_ml' | 'steps_target' | 'sleep_target_h' | 'monthly_budget' | 'default_rest_seconds',
+  'display_name' | 'kcal_target' | 'protein_target_g' | 'carbs_target_g' | 'fat_target_g' | 'water_target_ml' | 'bottle_ml' | 'water_step_ml' | 'sleep_target_h' | 'monthly_budget' | 'default_rest_seconds',
   string
 >;
 
@@ -38,7 +38,6 @@ const toForm = (p: Profile, budget: number): Form => ({
   water_target_ml: String(p.water_target_ml),
   bottle_ml: String(p.bottle_ml),
   water_step_ml: String(p.water_step_ml),
-  steps_target: String(p.steps_target),
   sleep_target_h: String(p.sleep_target_h),
   monthly_budget: String(budget),
   default_rest_seconds: String(p.default_rest_seconds),
@@ -52,7 +51,6 @@ const LIMITS: Record<Exclude<keyof Form, 'display_name'>, [number, number]> = {
   water_target_ml: [250, 15000],
   bottle_ml: [100, 3000],
   water_step_ml: [50, 3000],
-  steps_target: [500, 100000],
   sleep_target_h: [4, 12],
   monthly_budget: [0, 10000000],
   default_rest_seconds: [10, 900],
@@ -116,7 +114,6 @@ export function SettingsPage() {
         water_target_ml: Number(form.water_target_ml),
         bottle_ml: Number(form.bottle_ml),
         water_step_ml: Number(form.water_step_ml),
-        steps_target: Number(form.steps_target),
         sleep_target_h: Number(form.sleep_target_h),
         default_rest_seconds: Number(form.default_rest_seconds),
       },
@@ -226,7 +223,6 @@ export function SettingsPage() {
 
         <Card title={t('Life targets')} icon={Sparkles} accent="var(--color-life)">
           <div className="grid grid-cols-2 gap-2">
-            <Field label={t('Daily steps')} inputMode="numeric" value={form.steps_target} onChange={set('steps_target')} hint={invalid('steps_target')} />
             <Field label={t('Sleep goal')} inputMode="numeric" value={form.sleep_target_h} onChange={set('sleep_target_h')} suffix={t('h')} hint={invalid('sleep_target_h')} />
           </div>
           <div className="mt-3 grid grid-cols-[minmax(0,1fr)_6.5rem] gap-2">
