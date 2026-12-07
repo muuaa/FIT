@@ -118,9 +118,8 @@ const fmt = {
   habits: (s?: DaySnapshot) => (s ? (s.habitsDue ? `${s.habitsDone}/${s.habitsDue}` : '—') : '…'),
   mood: (s?: DaySnapshot) => (s ? (s.mood ? MOOD[s.mood - 1] : '—') : '…'),
   sleep: (s?: DaySnapshot) => (s ? (s.sleepMin !== null ? hm(s.sleepMin) : '—') : '…'),
-  trained: (s?: DaySnapshot) => (s ? (s.trained ? '✓' : '—') : '…'),
   steps: (s?: DaySnapshot) => (s ? (s.steps ? s.steps.toLocaleString() : '—') : '…'),
-  prayers: (s?: DaySnapshot) => (s ? `${s.prayers}/5` : '…'),
+  prayers: (s?: DaySnapshot) => (s ? (s.excused ? '🌸' : `${s.prayers}/5`) : '…'),
 };
 
 export function SideBySide() {
@@ -148,7 +147,6 @@ export function SideBySide() {
         <Stat label={t('Habits')} a={fmt.habits(a)} b={fmt.habits(b)} />
         <Stat label={t('Mood')} a={fmt.mood(a)} b={fmt.mood(b)} />
         <Stat label={t('Sleep')} a={fmt.sleep(a)} b={fmt.sleep(b)} />
-        <Stat label={t('Workout')} a={fmt.trained(a)} b={fmt.trained(b)} />
         <Stat label={t('Prayers')} a={fmt.prayers(a)} b={fmt.prayers(b)} />
       </div>
     </Card>

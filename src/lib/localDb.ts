@@ -519,10 +519,11 @@ export function upsert<T extends TableName>(t: T, row: Tables[T], match: (r: Tab
 export const DEFAULT_PROFILE: Profile = {
   id: 'local',
   display_name: '',
-  kcal_target: 2700,
-  protein_target_g: 160,
-  carbs_target_g: 340,
-  fat_target_g: 75,
+  // Food targets start empty: each person sets their own.
+  kcal_target: 0,
+  protein_target_g: 0,
+  carbs_target_g: 0,
+  fat_target_g: 0,
   water_target_ml: 4000,
   bottle_ml: 800,
   water_step_ml: 250,

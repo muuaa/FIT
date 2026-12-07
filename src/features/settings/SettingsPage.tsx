@@ -30,10 +30,11 @@ type Form = Record<
 
 const toForm = (p: Profile, budget: number): Form => ({
   display_name: p.display_name,
-  kcal_target: String(p.kcal_target),
-  protein_target_g: String(p.protein_target_g),
-  carbs_target_g: String(p.carbs_target_g),
-  fat_target_g: String(p.fat_target_g),
+  // 0 = not set yet: shown as an empty box.
+  kcal_target: p.kcal_target ? String(p.kcal_target) : '',
+  protein_target_g: p.protein_target_g ? String(p.protein_target_g) : '',
+  carbs_target_g: p.carbs_target_g ? String(p.carbs_target_g) : '',
+  fat_target_g: p.fat_target_g ? String(p.fat_target_g) : '',
   water_target_ml: String(p.water_target_ml),
   bottle_ml: String(p.bottle_ml),
   water_step_ml: String(p.water_step_ml),
@@ -56,6 +57,9 @@ const LIMITS: Record<Exclude<keyof Form, 'display_name'>, [number, number]> = {
   monthly_budget: [0, 10000000],
   default_rest_seconds: [10, 900],
 };
+
+// Food targets are yours to choose: empty = no target.
+const OPTIONAL = new Set<keyof Form>(['kcal_target', 'protein_target_g', 'carbs_target_g', 'fat_target_g']);
 
 export function SettingsPage() {
   const { data: profile } = useProfile();
@@ -89,13 +93,14 @@ export function SettingsPage() {
   const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
   const errors = (Object.keys(LIMITS) as (keyof typeof LIMITS)[]).filter((k) => {
     const n = Number(form[k]);
+    if (OPTIONAL.has(k) && form[k].trim() === '') return false;
     return form[k].trim() === '' || !Number.isInteger(n) || n < LIMITS[k][0] || n > LIMITS[k][1];
   });
   const bottles = Math.ceil(Number(form.water_target_ml) / Math.max(1, Number(form.bottle_ml)));
   // More than 10 bottles won't fit on one row on a phone.
   const tooManyBottles = Number.isFinite(bottles) && bottles > 10;
   const macroKcal = Number(form.protein_target_g) * 4 + Number(form.carbs_target_g) * 4 + Number(form.fat_target_g) * 9;
-  const macroGap = Number.isFinite(macroKcal) ? Math.abs(macroKcal - Number(form.kcal_target)) : 0;
+  const macroGap = Number.isFinite(macroKcal) && Number(form.kcal_target) > 0 && macroKcal > 0 ? Math.abs(macroKcal - Number(form.kcal_target)) : 0;
   const dirty = JSON.stringify(form) !== JSON.stringify(toForm(profile, home.monthly_budget));
 
   function save() {
@@ -163,17 +168,17 @@ export function SettingsPage() {
 
         <Card title={t('Nutrition targets')} icon={Flame} accent="var(--color-fuel)">
           <div className="space-y-3">
-            <Field label={t('Daily calories')} inputMode="numeric" value={form.kcal_target} onChange={set('kcal_target')} suffix="kcal" hint={invalid('kcal_target')} />
+            <Field label={t('Daily calories')} inputMode="numeric" placeholder={t('Not set')} value={form.kcal_target} onChange={set('kcal_target')} suffix="kcal" hint={invalid('kcal_target')} />
             <div className="grid grid-cols-3 gap-2">
-              <Field label={t('Protein')} inputMode="numeric" value={form.protein_target_g} onChange={set('protein_target_g')} suffix="g" />
-              <Field label={t('Carbs')} inputMode="numeric" value={form.carbs_target_g} onChange={set('carbs_target_g')} suffix="g" />
-              <Field label={t('Fat')} inputMode="numeric" value={form.fat_target_g} onChange={set('fat_target_g')} suffix="g" />
+              <Field label={t('Protein')} inputMode="numeric" placeholder="—" value={form.protein_target_g} onChange={set('protein_target_g')} suffix="g" />
+              <Field label={t('Carbs')} inputMode="numeric" placeholder="—" value={form.carbs_target_g} onChange={set('carbs_target_g')} suffix="g" />
+              <Field label={t('Fat')} inputMode="numeric" placeholder="—" value={form.fat_target_g} onChange={set('fat_target_g')} suffix="g" />
             </div>
             {(['protein_target_g', 'carbs_target_g', 'fat_target_g'] as const).some((k) => errors.includes(k)) ? (
               <p className="text-xs text-danger">{t('Macro targets must be whole numbers of grams.')}</p>
             ) : (
               <p className={`tabular text-xs ${macroGap > 150 ? 'text-lift' : 'text-ink-3'}`}>
-                {t('Macros add up to {n} kcal', { n: Math.round(macroKcal).toLocaleString() })}
+                {macroKcal > 0 ? t('Macros add up to {n} kcal', { n: Math.round(macroKcal).toLocaleString() }) : t('Leave empty for no target.')}
                 {macroGap > 150 && ` ${t('({n} kcal away from your calorie target)', { n: Math.round(macroGap).toLocaleString() })}`}
               </p>
             )}

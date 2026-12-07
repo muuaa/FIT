@@ -1,4 +1,5 @@
 /** The other person in the app: find them, and switch the whole app to view their data. */
+import { PRAYER_HABIT_IDS } from './excused';
 import { create } from 'zustand';
 import { t } from './i18n';
 import { queryClient } from './queryClient';
@@ -99,6 +100,8 @@ export interface DaySnapshot {
   steps: number;
   /** Prayers prayed (0–5). */
   prayers: number;
+  /** On their period: prayers excused. */
+  excused: boolean;
 }
 
 /** A person's day from their synced rows (works for the partner, whose rows we can read). */
@@ -108,7 +111,7 @@ export async function fetchDaySnapshot(userId: string, date: string): Promise<Da
   const home = () => supabase!.from('household_records').select('tbl,data').eq('deleted', false);
   const [small, day, habits, ticks] = await Promise.all([
     base().eq('tbl', 'profile'),
-    base().in('tbl', ['water_days', 'checkins', 'sleep_logs', 'workout_sessions', 'steps_days']).eq('data->>date', date),
+    base().in('tbl', ['water_days', 'checkins', 'sleep_logs', 'workout_sessions', 'steps_days', 'period_days']).eq('data->>date', date),
     home().eq('tbl', 'habits'), // shared
     home().in('tbl', ['habit_logs', 'islam_days']).eq('data->>date', date).eq('data->>by', userId),
   ]);
@@ -117,8 +120,13 @@ export async function fetchDaySnapshot(userId: string, date: string): Promise<Da
   const of = (t: string) => rows.filter((r) => r.tbl === t).map((r) => r.data as Record<string, unknown>);
   const profile = (of('profile')[0] ?? {}) as Record<string, unknown>;
   const wd = new Date(`${date}T12:00:00`).getDay();
+  const excused = of('period_days').length > 0;
   const due = of('habits').filter(
-    (h) => !h.archived && String(h.created_at ?? '').slice(0, 10) <= date && (!(h.days as number[])?.length || (h.days as number[]).includes(wd)),
+    (h) =>
+      !h.archived &&
+      String(h.created_at ?? '').slice(0, 10) <= date &&
+      (!(h.days as number[])?.length || (h.days as number[]).includes(wd)) &&
+      !(excused && PRAYER_HABIT_IDS.has(String(h.id))),
   );
   const logged = new Set(of('habit_logs').map((l) => l.habit_id));
   const sleep = of('sleep_logs')[0];
@@ -139,6 +147,7 @@ export async function fetchDaySnapshot(userId: string, date: string): Promise<Da
     trained: of('workout_sessions').some((r) => r.ended_at),
     steps: Number(of('steps_days')[0]?.steps ?? 0),
     prayers: Object.values((of('islam_days')[0]?.prayers ?? {}) as Record<string, boolean>).filter(Boolean).length,
+    excused,
   };
 }
 
@@ -163,7 +172,7 @@ export async function fetchWeekSnapshot(userId: string, days: string[]): Promise
   const home = () => supabase!.from('household_records').select('tbl,data').eq('deleted', false);
   const [small, week, habits, ticks, journal] = await Promise.all([
     base().eq('tbl', 'profile'),
-    base().in('tbl', ['water_days', 'checkins', 'sleep_logs', 'workout_sessions']).in('data->>date', days),
+    base().in('tbl', ['water_days', 'checkins', 'sleep_logs', 'workout_sessions', 'period_days']).in('data->>date', days),
     home().eq('tbl', 'habits'),
     home().eq('tbl', 'habit_logs').in('data->>date', days).eq('data->>by', userId),
     home().eq('tbl', 'journal').in('data->>date', days).eq('data->>by', userId),
@@ -176,10 +185,15 @@ export async function fetchWeekSnapshot(userId: string, days: string[]): Promise
   let due = 0;
   let done = 0;
   const logs = of('habit_logs');
+  const periodDays = new Set(of('period_days').map((p) => String(p.date)));
   for (const date of days) {
     const wd = new Date(`${date}T12:00:00`).getDay();
     const today = of('habits').filter(
-      (h) => !h.archived && String(h.created_at ?? '').slice(0, 10) <= date && (!(h.days as number[])?.length || (h.days as number[]).includes(wd)),
+      (h) =>
+        !h.archived &&
+        String(h.created_at ?? '').slice(0, 10) <= date &&
+        (!(h.days as number[])?.length || (h.days as number[]).includes(wd)) &&
+        !(periodDays.has(date) && PRAYER_HABIT_IDS.has(String(h.id))),
     );
     const ticked = new Set(logs.filter((l) => l.date === date).map((l) => l.habit_id));
     due += today.length;

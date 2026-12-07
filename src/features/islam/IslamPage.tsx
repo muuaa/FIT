@@ -9,7 +9,9 @@ import { ProgressBar } from '@/components/ui/Progress';
 import { Segmented } from '@/components/ui/Segmented';
 import { Sheet } from '@/components/ui/Sheet';
 import { useSession } from '@/features/auth/session';
-import { useTableActions, useTableEveryone } from '@/hooks/useTable';
+import { useProfile } from '@/hooks/useProfile';
+import { useTable, useTableActions, useTableEveryone } from '@/hooks/useTable';
+import { usePartnerOnPeriod } from '@/features/health/cycle';
 import { useToday } from '@/hooks/useToday';
 import { tick } from '@/lib/alerts';
 import { cn } from '@/lib/cn';
@@ -57,6 +59,28 @@ function useIslamDay(date: string) {
   return { mine, theirs, update, rows, left, right, canWrite };
 }
 
+/** Period days excuse you from praying (only for someone who tracks their cycle). */
+function usePeriodToday(today: string) {
+  const { data: profile } = useProfile();
+  const { data: rows = [] } = useTable('period_days');
+  const actions = useTableActions('period_days');
+  const viewing = usePartnerStore((s) => s.viewing);
+  const on = rows.some((r) => r.date === today);
+  return {
+    on,
+    viewing,
+    tracks: Boolean(profile?.track_cycle) || rows.length > 0,
+    start: () => {
+      tick();
+      actions.put({ date: today, flow: 2, source: 'manual' });
+    },
+    end: () => {
+      tick();
+      actions.remove(today);
+    },
+  };
+}
+
 function Dots({ n, of, accent = ACCENT }: { n: number; of: number; accent?: string }) {
   return (
     <span className="flex gap-1">
@@ -73,12 +97,32 @@ export function IslamPage() {
   const today = useToday();
   const { mine, theirs, update, right, canWrite } = useIslamDay(today);
   const prayed = (d?: IslamDay) => PRAYERS.filter((p) => d?.prayers[p.key]).length;
+  const period = usePeriodToday(today);
+  const theirExcused = usePartnerOnPeriod(today) && !period.viewing;
   return (
     <>
       <PageHeader title={t('Islam')} subtitle={hijri()} />
       <div className="space-y-3">
         {/* prayers */}
-        <Card title={t('Prayers today')} icon={Sparkles} accent={ACCENT} action={<span className="tabular text-xs font-semibold text-ink-3">{prayed(mine)}/5</span>}>
+        <Card
+          title={t('Prayers today')}
+          icon={Sparkles}
+          accent={ACCENT}
+          action={<span className="tabular text-xs font-semibold text-ink-3">{period.on ? t('Excused') : `${prayed(mine)}/5`}</span>}
+        >
+          {period.on ? (
+            <div className="rounded-2xl bg-[color-mix(in_oklab,var(--color-cardio)_14%,transparent)] p-4 text-center">
+              <div className="text-3xl">🌸</div>
+              <div className="mt-1 text-[15px] font-semibold">{t('You’re on your period')}</div>
+              <p className="mt-1 text-sm text-ink-2">{t('Prayers are excused for now: you’re not required to pray, and nothing here counts as missed.')}</p>
+              {canWrite && (
+                <Button variant="secondary" size="sm" className="mt-3" onClick={period.end}>
+                  {t('My period ended')}
+                </Button>
+              )}
+            </div>
+          ) : (
+          <>
           <div className="grid grid-cols-5 gap-1.5">
             {PRAYERS.map((p) => {
               const on = Boolean(mine?.prayers[p.key]);
@@ -224,14 +268,25 @@ export function IslamPage() {
               ))}
             </div>
           </div>
+          {period.tracks && canWrite && (
+            <button type="button" onClick={period.start} className="press mt-2 flex w-full items-center justify-center gap-1.5 rounded-2xl bg-white/[0.03] py-2 text-xs font-semibold text-ink-3">
+              🌸 {t('I’m on my period')}
+            </button>
+          )}
+          </>
+          )}
           {right && (
             <div className="mt-3 space-y-1 rounded-2xl bg-white/[0.035] px-3 py-2">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-ink-2">{right.name}</span>
-                <span className="flex items-center gap-2">
-                  <Dots n={prayed(theirs)} of={5} accent="var(--color-us)" />
-                  <span className="tabular text-xs text-ink-3">{prayed(theirs)}/5</span>
-                </span>
+                {theirExcused ? (
+                  <span className="text-xs font-semibold text-ink-3">🌸 {t('Excused')}</span>
+                ) : (
+                  <span className="flex items-center gap-2">
+                    <Dots n={prayed(theirs)} of={5} accent="var(--color-us)" />
+                    <span className="tabular text-xs text-ink-3">{prayed(theirs)}/5</span>
+                  </span>
+                )}
               </div>
               <div className="tabular text-xs text-ink-3">
                 {t('Sunnah {n}/{of}', { n: SUNNAH.filter((p) => theirs?.sunnah?.[p.key]).length, of: SUNNAH.length })} · {t('Azkar {n}/5', { n: PRAYERS.filter((p) => theirs?.afterAzkar?.[p.key]).length })} · {t('Duha')} {theirs?.duha ? <span className="text-us">✓</span> : '—'} · {t('Qiyam')} {theirs?.qiyam ? <span className="text-us">✓</span> : '—'} · {t('Witr')}{' '}

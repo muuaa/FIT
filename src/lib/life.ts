@@ -4,8 +4,15 @@ import { addDays, parseISODate } from './date';
 
 // ---------------------------------------------------------------- habits
 
+// Days a habit is excused (a prayer habit on a period day): set by lib/excused.
+let excused: (h: Habit, date: string) => boolean = () => false;
+export function setExcusedCheck(fn: (h: Habit, date: string) => boolean): void {
+  excused = fn;
+}
+
 export function habitDueOn(h: Habit, date: string): boolean {
   if (h.archived) return false;
+  if (excused(h, date)) return false;
   if (date < h.created_at.slice(0, 10)) return false;
   return h.days.length === 0 || h.days.includes(parseISODate(date).getDay());
 }

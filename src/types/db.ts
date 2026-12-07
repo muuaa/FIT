@@ -493,6 +493,8 @@ export interface LearningItem {
   link: string;
   note: string;
   started: string | null;
+  /** Each person's own status and progress (missing = the item's own fields). */
+  people?: Record<string, { status: LearningStatus; progress: number; started: string | null }>;
   created_at: string;
 }
 

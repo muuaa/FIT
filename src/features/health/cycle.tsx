@@ -90,6 +90,12 @@ function usePartnerCycle() {
   });
 }
 
+/** Your partner has a period day logged on `date` (so their prayers are excused). */
+export function usePartnerOnPeriod(date: string): boolean {
+  const { data } = usePartnerCycle();
+  return Boolean(data?.some((d) => d.date === date));
+}
+
 /** Health tab card: your cycle (if you track it) and your partner's. */
 export function CycleCard() {
   const today = useToday();

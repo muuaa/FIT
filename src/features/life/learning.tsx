@@ -9,12 +9,11 @@ import { Field } from '@/components/ui/Field';
 import { ProgressBar } from '@/components/ui/Progress';
 import { Segmented } from '@/components/ui/Segmented';
 import { Sheet } from '@/components/ui/Sheet';
-import { useSession } from '@/features/auth/session';
 import { useTable, useTableActions } from '@/hooks/useTable';
 import { cn } from '@/lib/cn';
 import { t } from '@/lib/i18n';
-import { uid } from '@/lib/localDb';
-import { usePartnerStore } from '@/lib/partner';
+import { personId, uid } from '@/lib/localDb';
+import { usePeople, type Person } from '@/lib/people';
 import type { LearningItem, LearningStatus, LearningType } from '@/types/db';
 
 const ACCENT = 'var(--color-todo)';
@@ -34,22 +33,30 @@ const STATUSES: { value: LearningStatus; label: string }[] = [
   { value: 'done', label: 'Done' },
 ];
 
-function useNameOf() {
-  const me = useSession((s) => s.user);
-  const { partner, self } = usePartnerStore();
-  return (id: string) => (id === 'both' ? t('Both of us') : id === me?.id ? (self?.name ?? t('Me')) : id === partner?.id ? partner.name : '');
+type Mine = { status: LearningStatus; progress: number; started: string | null };
+
+/** One person's own status and progress on an item. */
+function progressOf(r: LearningItem, person: string): Mine {
+  return r.people?.[person] ?? { status: r.status, progress: r.progress, started: r.started };
+}
+const isFor = (r: LearningItem, person: string) => r.learner === person || r.learner === 'both';
+
+/** Your learning: items for you or for both of you, each with YOUR status and progress. */
+function useMyLearning() {
+  const { data: rows = [] } = useTable('learning');
+  const me = personId();
+  return rows.filter((r) => isFor(r, me)).map((r) => ({ ...r, ...progressOf(r, me) }));
 }
 
 /** Life hub tile summary. */
 export function useLearningSummary(): string {
-  const { data: rows = [] } = useTable('learning');
+  const rows = useMyLearning();
   const doing = rows.filter((r) => r.status === 'doing').length;
   return doing ? t('{n} in progress', { n: doing }) : t('{n} to learn', { n: rows.filter((r) => r.status !== 'done').length });
 }
 
 export function LearningPage() {
-  const { data: rows = [] } = useTable('learning');
-  const nameOf = useNameOf();
+  const rows = useMyLearning();
   const [tab, setTabState] = useState<LearningType>(() => {
     try {
       const v = localStorage.getItem('fit.learning.tab') as LearningType | null;
@@ -126,7 +133,7 @@ export function LearningPage() {
                         <span className="min-w-0 flex-1 truncate text-[15px] font-medium">{r.title}</span>
                         {r.progress > 0 && <span className="tabular text-xs text-ink-3">{r.progress}%</span>}
                       </span>
-                      <span className="mt-0.5 block truncate text-xs text-ink-3">{[nameOf(r.learner), r.platform].filter(Boolean).join(' · ')}</span>
+                      {r.platform && <span className="mt-0.5 block truncate text-xs text-ink-3">{r.platform}</span>}
                       {r.progress > 0 && st !== 'done' && <ProgressBar value={r.progress} max={100} accent={ACCENT} className="mt-2 h-1.5" />}
                     </button>
                   </li>
@@ -142,8 +149,7 @@ export function LearningPage() {
 }
 
 function LearningSheet({ open, item, type: defaultType, onClose }: { open: boolean; item: LearningItem | null; type: LearningType; onClose: () => void }) {
-  const me = useSession((s) => s.user);
-  const partner = usePartnerStore((s) => s.partner);
+  const me = personId();
   const actions = useTableActions('learning');
   const [title, setTitle] = useState('');
   const [type, setType] = useState<LearningType>('language');
@@ -160,33 +166,42 @@ function LearningSheet({ open, item, type: defaultType, onClose }: { open: boole
     if (open) {
       setTitle(item?.title ?? '');
       setType(item?.type ?? defaultType);
-      setLearner(item?.learner ?? 'both');
-      setStatus(item?.status ?? 'planned');
-      setProgress(item?.progress ?? 0);
+      setLearner(item ? (item.learner === 'both' ? 'both' : me) : 'both');
+      const mine = item ? progressOf(item, me) : null;
+      setStatus(mine?.status ?? 'planned');
+      setProgress(mine?.progress ?? 0);
       setPlatform(item?.platform ?? '');
       setLink(item?.link ?? '');
       setNote(item?.note ?? '');
     }
   }
   const whoOptions = [
+    { value: me, label: t('Just me') },
     { value: 'both', label: t('Both of us') },
-    ...(me ? [{ value: me.id, label: t('Me') }] : []),
-    ...(partner ? [{ value: partner.id, label: partner.name }] : []),
   ];
   const save = () => {
     if (!title.trim()) return;
     const st: LearningStatus = progress >= 100 ? 'done' : status === 'planned' && progress > 0 ? 'doing' : status;
+    const before = item ? progressOf(item, me) : null;
+    const mine: Mine = {
+      status: st,
+      progress: st === 'done' ? 100 : progress,
+      started: before?.started ?? (st === 'doing' ? new Date().toISOString().slice(0, 10) : null),
+    };
+    // Keep the item's own fields as they were (they're the starting point for whoever hasn't started).
+    const base = item ?? { status: 'planned' as LearningStatus, progress: 0, started: null };
     actions.put({
       id: item?.id ?? uid(),
       title: title.trim().slice(0, 100),
       type,
       learner,
-      status: st,
-      progress: st === 'done' ? 100 : progress,
+      status: base.status,
+      progress: base.progress,
+      started: base.started,
+      people: { ...item?.people, [me]: mine },
       platform: platform.trim().slice(0, 60),
       link: link.trim().slice(0, 500),
       note: note.trim(),
-      started: item?.started ?? (st === 'doing' ? new Date().toISOString().slice(0, 10) : null),
       created_at: item?.created_at ?? new Date().toISOString(),
     });
     onClose();
@@ -263,10 +278,19 @@ function LearningSheet({ open, item, type: defaultType, onClose }: { open: boole
 
 /** The Us tab's card: what you're learning, by kind, with what's in progress. */
 export function LearningCard() {
-  const { data: rows = [] } = useTable('learning');
-  const nameOf = useNameOf();
-  const doing = rows.filter((r) => r.status === 'doing').slice(0, 3);
-  const counts = LEARNING_TYPES.map((x) => ({ ...x, n: rows.filter((r) => r.type === x.value && r.status !== 'done').length })).filter((x) => x.n > 0);
+  const { data: all = [] } = useTable('learning');
+  const { me, partner } = usePeople();
+  // Quick hide: partner is null, so only your own learning shows.
+  const people = [me, partner].filter((p): p is Person => Boolean(p));
+  const rows = all.filter((r) => people.some((p) => isFor(r, p.id)));
+  const doing = rows
+    .flatMap((r) => people.filter((p) => isFor(r, p.id)).map((p) => ({ r, p, ...progressOf(r, p.id) })))
+    .filter((x) => x.status === 'doing')
+    .slice(0, 4);
+  const counts = LEARNING_TYPES.map((x) => ({
+    ...x,
+    n: rows.filter((r) => r.type === x.value && people.some((p) => isFor(r, p.id) && progressOf(r, p.id).status !== 'done')).length,
+  })).filter((x) => x.n > 0);
   return (
     <Card
       title={t('Learning')}
@@ -293,14 +317,18 @@ export function LearningCard() {
           </div>
           {doing.length > 0 && (
             <ul className="mt-3 space-y-2">
-              {doing.map((r) => (
-                <li key={r.id}>
+              {doing.map(({ r, p, progress }) => (
+                <li key={`${r.id}|${p.id}`}>
                   <div className="flex items-center gap-2 text-sm">
                     <span className="min-w-0 flex-1 truncate font-medium">{r.title}</span>
-                    <span className="text-xs text-ink-3">{nameOf(r.learner)}</span>
-                    {r.progress > 0 && <span className="tabular text-xs text-ink-3">{r.progress}%</span>}
+                    {partner && (
+                      <span className="text-xs font-semibold" style={{ color: p.color }}>
+                        {p.name}
+                      </span>
+                    )}
+                    {progress > 0 && <span className="tabular text-xs text-ink-3">{progress}%</span>}
                   </div>
-                  <ProgressBar value={r.progress} max={100} accent={ACCENT} className="mt-1 h-1.5" />
+                  <ProgressBar value={progress} max={100} accent={partner ? p.color : ACCENT} className="mt-1 h-1.5" />
                 </li>
               ))}
             </ul>

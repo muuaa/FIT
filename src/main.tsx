@@ -6,6 +6,7 @@ import { BrowserRouter, MemoryRouter } from 'react-router-dom';
 import App from './App';
 import { AuthGate } from './features/auth/AuthGate';
 import './lib/install';
+import './lib/excused';
 import { restoreLanguage } from './lib/i18n';
 import { requestPersistence, ViewOnlyError } from './lib/localDb';
 import { toast } from './stores/toastStore';
