@@ -97,7 +97,7 @@ export function openHealthSettings(): void {
   bridge()?.healthSettings?.();
 }
 
-function readHealth(days: number): Promise<HealthDay[]> {
+export function readHealth(days: number): Promise<HealthDay[]> {
   const b = bridge();
   if (!b?.healthRead) return Promise.reject(new Error('Health Connect is only in the Android app'));
   return new Promise((resolve, reject) => {

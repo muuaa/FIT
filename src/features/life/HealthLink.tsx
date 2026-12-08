@@ -3,7 +3,8 @@ import { Activity, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
-import { claimHealth, connectHealth, healthOwner, healthStatus, isMyHealth, syncHealth } from '@/lib/health';
+import { claimHealth, connectHealth, healthApps, healthOwner, healthStatus, isMyHealth, openHealthSettings, readHealth, syncHealth } from '@/lib/health';
+import { nativeAppVersion } from '@/lib/push';
 import { t } from '@/lib/i18n';
 import { usePartnerStore } from '@/lib/partner';
 import { toast } from '@/stores/toastStore';
@@ -14,9 +15,32 @@ export function HealthLink({ hasRecent }: { hasRecent: boolean }) {
   const [mine, setMine] = useState(() => isMyHealth());
   const [busy, setBusy] = useState(false);
   const [checked, setChecked] = useState<number | null>(null);
-  if (viewing || status === 'web' || status === 'unsupported') return null;
+  const [report, setReport] = useState<string | null>(null);
+  if (viewing || hasRecent) return null;
   const on = status === 'granted' || status === 'partial';
-  if (on && mine && hasRecent) return null;
+
+  // Reads Health Connect directly and says what's there, so it's clear where the sleep stops.
+  const check = async () => {
+    setBusy(true);
+    try {
+      const days = await readHealth(30);
+      const nights = days.filter((d) => d.sleep).length;
+      const last = days.filter((d) => d.sleep).map((d) => d.date).sort().pop();
+      const apps = healthApps();
+      setReport(
+        nights
+          ? t('Health Connect has {n} night(s) of sleep in the last 30 days (latest {d}).', { n: nights, d: last ?? '' }) + (apps?.length ? ' ' + t('From: {apps}', { apps: apps.join(', ') }) : '')
+          : status === 'partial'
+            ? t('Health Connect gave no sleep. Sleep permission may be off for this app: tap Health Connect settings and allow Sleep.')
+            : t('Health Connect has no sleep at all for the last 30 days. Your watch or health app isn’t sharing sleep with Health Connect yet.'),
+      );
+      if (nights && mine) await sync();
+    } catch (e) {
+      setReport(e instanceof Error ? e.message : t('Couldn’t read Health Connect'));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const sync = async () => {
     setBusy(true);
@@ -45,7 +69,15 @@ export function HealthLink({ hasRecent }: { hasRecent: boolean }) {
 
   let text: string;
   let action: { label: string; on: () => Promise<void> } | null;
-  if (!on) {
+  if (status === 'web') {
+    text = nativeAppVersion() > 0
+      ? t('This version of the Android app can’t read Health Connect. Install the latest app to bring in your sleep.')
+      : t('No sleep in the last few days. Sleep comes in automatically only in the Android app (from Health Connect). Here you can log a night by hand.');
+    action = null;
+  } else if (status === 'unsupported') {
+    text = t('No sleep in the last few days. This phone has no Health Connect (it needs Android 14 or newer), so sleep can only be logged by hand.');
+    action = null;
+  } else if (!on) {
     text = t('Connect Health Connect to bring in your sleep from your watch or health app automatically.');
     action = { label: t('Connect Health Connect'), on: connect };
   } else if (!mine) {
@@ -53,10 +85,13 @@ export function HealthLink({ hasRecent }: { hasRecent: boolean }) {
       ? t('Health Connect on this phone is linked to the other account, so your sleep isn’t coming in.')
       : t('Health Connect is on, but this phone isn’t linked to your account yet, so your sleep isn’t coming in.');
     action = { label: t('This is my phone: use it for me'), on: useMine };
-  } else if (checked === 0 || !hasRecent) {
-    text = t('No recent sleep found in Health Connect. Make sure your health app shares sleep with Health Connect (see How to set it up in Settings).');
-    action = checked === 0 ? null : { label: t('Sync now'), on: sync };
-  } else return null;
+  } else {
+    text = status === 'partial'
+      ? t('No sleep in the last few days. Some Health Connect permissions are off for this app: check that Sleep is allowed.')
+      : t('No sleep in the last few days. Health Connect is linked, but no sleep is coming from it.');
+    action = { label: checked === null ? t('Check what Health Connect has') : t('Check again'), on: async () => { setChecked(0); await check(); } };
+  }
+  const native = status !== 'web' && status !== 'unsupported';
 
   return (
     <div className="rounded-3xl border border-white/10 bg-white/[0.035] p-4">
@@ -70,10 +105,16 @@ export function HealthLink({ hasRecent }: { hasRecent: boolean }) {
                 {busy && <Loader2 size={14} className="animate-spin" />} {action.label}
               </Button>
             )}
+            {native && on && (
+              <button type="button" onClick={openHealthSettings} className="press inline-flex h-9 items-center rounded-xl px-3 text-sm font-semibold text-ink-2">
+                {t('Health Connect settings')}
+              </button>
+            )}
             <Link to="/settings" className="press inline-flex h-9 items-center rounded-xl px-3 text-sm font-semibold text-ink-2">
               {t('Settings')}
             </Link>
           </div>
+          {report && <p className="mt-3 rounded-2xl bg-white/[0.05] px-3 py-2.5 text-sm text-ink">{report}</p>}
         </div>
       </div>
     </div>
