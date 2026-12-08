@@ -309,7 +309,7 @@ export function IslamPage() {
                 )}
               </div>
               <div className="tabular text-xs text-ink-3">
-                {t('Sunnah {n}/{of}', { n: SUNNAH.filter((p) => theirs?.sunnah?.[p.key]).length, of: SUNNAH.length })} · {t('Azkar {n}/5', { n: PRAYERS.filter((p) => theirs?.afterAzkar?.[p.key]).length })} · {t('Duha')} {theirs?.duha ? <span className="text-us">✓</span> : '—'} · {t('Qiyam')} {theirs?.qiyam ? <span className="text-us">✓</span> : '—'} · {t('Witr')}{' '}
+                {!theirExcused && <>{t('Sunnah {n}/{of}', { n: SUNNAH.filter((p) => theirs?.sunnah?.[p.key]).length, of: SUNNAH.length })} · {t('Azkar {n}/5', { n: PRAYERS.filter((p) => theirs?.afterAzkar?.[p.key]).length })} · </>}{t('Duha')} {theirs?.duha ? <span className="text-us">✓</span> : '—'} · {t('Qiyam')} {theirs?.qiyam ? <span className="text-us">✓</span> : '—'} · {t('Witr')}{' '}
                 {theirs?.witr ? <span className="text-us">✓</span> : '—'}
               </div>
             </div>
@@ -321,7 +321,8 @@ export function IslamPage() {
         {/* azkar: open to read and count; the circle ticks it off quickly */}
         <Card title={t('Azkar')} icon={Sparkles} accent={ACCENT}>
           <div className="grid grid-cols-2 gap-2">
-            {(['morning', 'evening', 'prayer', 'sleep'] as const).map((s) => {
+            {/* after-prayer azkar follow the prayers, so they're excused on period days too */}
+            {(['morning', 'evening', 'prayer', 'sleep'] as const).filter((s) => !(s === 'prayer' && period.on)).map((s) => {
               const a = AZKAR[s];
               const forPrayer = s === 'prayer' ? currentPrayer : undefined;
               const on = s === 'prayer' ? Boolean(mine?.afterAzkar?.[currentPrayer]) : Boolean(mine?.azkar[s]);
