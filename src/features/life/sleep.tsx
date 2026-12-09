@@ -13,11 +13,11 @@ import { Empty, Stat } from '@/components/ui/States';
 import { useProfile } from '@/hooks/useProfile';
 import { useTable, useTableActions } from '@/hooks/useTable';
 import { useToday } from '@/hooks/useToday';
-import { addDays, relativeDay, weekdayNarrow, parseISODate } from '@/lib/date';
+import { addDays, weekdayNarrow, parseISODate } from '@/lib/date';
 import { t } from '@/lib/i18n';
 import { fromHealth, HEALTH_NOTE } from '@/lib/health';
 import { hm, sleepMinutes, sleptMin } from '@/lib/life';
-import { MOONS, NightCard, nightTitle } from './night';
+import { MOONS, NightCard, nightRange, nightTitle } from './night';
 import type { SleepLog } from '@/types/db';
 import { toast } from '@/stores/toastStore';
 import { OtherSleep } from '@/features/us/OtherPerson';
@@ -144,11 +144,11 @@ export function SleepPage() {
             <Stat label={t('Quality')} value={qualities.length ? MOONS[Math.round(qualities.reduce((a, b) => a + b, 0) / qualities.length) - 1] : '—'} />
           </div>
           <Bars
-            label={t('Hours slept, last 7 nights')}
+            label={t('Hours slept, last 7 nights (by the evening each began)')}
             color={ACCENT}
             goal={target / 60}
             data={week.map((d, i) => ({
-              label: weekdayNarrow(parseISODate(d).getDay()),
+              label: weekdayNarrow(parseISODate(addDays(d, -1)).getDay()), // the evening the night began
               value: weekMins[i] !== null ? Math.round((weekMins[i]! / 60) * 10) / 10 : null,
               highlight: d === today,
             }))}
@@ -172,7 +172,9 @@ export function SleepPage() {
                     className="flex min-w-0 flex-1 items-center gap-3 text-start">
                     <span className="w-6 text-lg">{l.quality ? MOONS[l.quality - 1] : '·'}</span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-medium">{relativeDay(l.date)}</span>
+                      <span className="block text-sm font-medium">
+                        {nightTitle(l.date, today)} <span className="text-xs font-normal text-ink-3">· {nightRange(l.date)}</span>
+                      </span>
                       <span className="tabular block truncate text-xs text-ink-3">
                         {formatTime(l.bed)} → {formatTime(l.wake)}
                         {fromHealth(l) ? ` · ${l.app || t('watch')}` : ''}
@@ -202,5 +204,5 @@ export function useSleepSummary(): string {
   const today = useToday();
   const { data: logs = [] } = useTable('sleep_logs');
   const l = logs.find((x) => x.date === today);
-  return l ? hm(sleepMinutes(l.bed, l.wake)) : t('Log');
+  return l ? hm(sleptMin(l)) : t('Log');
 }

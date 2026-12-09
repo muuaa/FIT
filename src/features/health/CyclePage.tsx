@@ -24,7 +24,7 @@ import { t } from '@/lib/i18n';
 import { usePartnerStore } from '@/lib/partner';
 import { supabase } from '@/lib/supabase';
 import type { CycleDay, PeriodDay, Profile } from '@/types/db';
-import { whose as whoseLabel } from '@/lib/people';
+import { viewedName, whose as whoseLabel } from '@/lib/people';
 
 export const PERIOD = '#ff8fa6';
 const FERTILE = '#66e3d1';
@@ -157,7 +157,8 @@ export function useCycleData(): CycleData | null {
   const { partner, viewing } = usePartnerStore();
   const mineOn = Boolean(profile?.track_cycle) || periods.length > 0;
   const theirs = usePartnerCycleData(!mineOn && !viewing);
-  if (mineOn || viewing)
+  // Only someone who tracks a cycle has one: viewing a partner who doesn't shows nothing.
+  if (mineOn)
     return {
       mode: viewing ? 'partner' : 'own',
       name: viewing ? (partner?.name ?? null) : null,
@@ -166,6 +167,7 @@ export function useCycleData(): CycleData | null {
       defaults: { cycle: profile?.cycle_len, period: profile?.period_len },
       canEdit: !viewing,
     };
+  if (viewing) return null;
   if (theirs.data?.tracks && partner) return { mode: 'partner', name: partner.name, periods: theirs.data.periods, logs: theirs.data.logs, defaults: theirs.data.defaults, canEdit: false };
   return null;
 }
@@ -204,10 +206,16 @@ export function CyclePage() {
       <>
         <PageHeader title={t('Cycle')} back="/health" />
         <Card title={t('Cycle')} icon={Droplet} accent={PERIOD}>
+          {viewedName() ? (
+            <p className="text-sm text-ink-2">{t('{name} doesn’t track a cycle.', { name: viewedName()! })}</p>
+          ) : (
+          <>
           <p className="text-sm text-ink-2">{t('Track your period, symptoms, mood and the whole month in between, with predictions for what’s next.')}</p>
           <Button variant="primary" accent={PERIOD} block className="mt-3" onClick={() => update.mutate({ track_cycle: true })}>
             {t('Track my cycle')}
           </Button>
+          </>
+          )}
         </Card>
       </>
     );

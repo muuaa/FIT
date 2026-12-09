@@ -7,9 +7,9 @@ import { ChevronLeft, ChevronRight, HeartPulse, Moon, Pencil, Sparkles } from 'l
 import type { ReactNode } from 'react';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { addDays, relativeDay } from '@/lib/date';
+import { addDays, parseISODate, relativeDay } from '@/lib/date';
 import { fromHealth, HEALTH_NOTE } from '@/lib/health';
-import { t } from '@/lib/i18n';
+import { locale, t } from '@/lib/i18n';
 import { hm, sleepMinutes, sleptMin } from '@/lib/life';
 import type { SleepLog } from '@/types/db';
 import { formatTime } from '@/components/ui/TimePicker';
@@ -22,6 +22,11 @@ export function nightTitle(date: string, today: string): string {
   if (date === today) return t('Last night');
   if (date === addDays(today, -1)) return t('The night before last');
   return t('Night of {day}', { day: relativeDay(addDays(date, -1)) });
+}
+/** The two days a night spans, e.g. "Mon 8 → Tue 9" (the date is the morning you woke up). */
+export function nightRange(date: string): string {
+  const f = (iso: string) => parseISODate(iso).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric' });
+  return `${f(addDays(date, -1))} → ${f(date)}`;
 }
 export const MOONS = ['😩', '😪', '😐', '🙂', '😴'];
 
@@ -157,7 +162,7 @@ export function NightCard({
   readOnly?: boolean;
 }) {
   const l = logs.find((x) => x.date === date);
-  const title = nightTitle(date, today);
+  const title = `${nightTitle(date, today)} · ${nightRange(date)}`;
   const nav = (
     <span className="flex gap-1">
       <IconButton label={t('Earlier night')} className="size-8" onClick={() => onDate(addDays(date, -1))}>

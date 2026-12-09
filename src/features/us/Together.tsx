@@ -147,7 +147,7 @@ export function SideBySide() {
         <Stat label={t('Water')} a={fmt.water(a)} b={fmt.water(b)} />
         <Stat label={t('Habits')} a={fmt.habits(a)} b={fmt.habits(b)} />
         <Stat label={t('Mood')} a={fmt.mood(a)} b={fmt.mood(b)} />
-        <Stat label={t('Sleep')} a={fmt.sleep(a)} b={fmt.sleep(b)} />
+        <Stat label={t('Last night')} a={fmt.sleep(a)} b={fmt.sleep(b)} />
         <Stat label={t('Workout')} a={fmt.workout(a)} b={fmt.workout(b)} />
         <Stat label={t('Prayers')} a={fmt.prayers(a)} b={fmt.prayers(b)} />
       </div>

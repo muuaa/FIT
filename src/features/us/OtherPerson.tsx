@@ -100,7 +100,6 @@ const Failed = () => <p className="text-sm text-ink-3">{t('Couldn’t load. Chec
 const round1 = (n: number) => Math.round(n * 10) / 10;
 const hm = (min: number) => `${Math.floor(min / 60)}h ${String(Math.round(min % 60)).padStart(2, '0')}m`;
 
-const sleepMinutes = (s: SleepLog) => sleptMin(s);
 
 function profileOf(rows: Row[] | undefined): Partial<Profile> {
   return pick<Partial<Profile>>(rows, 'profile')[0] ?? {};
@@ -283,7 +282,7 @@ export function OtherSleep({ date }: { date: string }) {
   if (!who) return null;
   const logs = pick<SleepLog>(data, 'sleep_logs');
   const last = logs.find((l) => l.date === date);
-  const avg = logs.length ? logs.reduce((s, l) => s + sleepMinutes(l), 0) / logs.length : null;
+  const avg = logs.length ? logs.reduce((s, l) => s + sleptMin(l), 0) / logs.length : null;
   return (
     <OtherCard who={who}>
       {isLoading ? (
@@ -294,7 +293,7 @@ export function OtherSleep({ date }: { date: string }) {
         <div className="divide-y divide-white/[0.05]">
           <Line
             label={t('Last night')}
-            value={last ? hm(sleepMinutes(last)) : '—'}
+            value={last ? hm(sleptMin(last)) : '—'}
             sub={last ? `${formatTime(last.bed)}–${formatTime(last.wake)} · ${'★'.repeat(last.quality)}` : undefined}
           />
           {avg !== null && <Line label={t('Average')} value={hm(avg)} sub={tn(logs.length, '{n} night', '{n} nights')} />}
