@@ -3,6 +3,7 @@
  * days shared there by Samsung Health, Huawei Health (through Health Sync) and other apps flow into the app's own entries, so they show everywhere (and to
  * your partner) as if you'd typed them in. Your own entries always win over imported ones.
  */
+import { stageSleep } from './life';
 import { useEffect } from 'react';
 import { all, currentNamespace, isViewingPartner, readKey, remove, upsert, writeKey } from './localDb';
 import { queryClient } from './queryClient';
@@ -175,8 +176,9 @@ export async function syncHealth(days = 14): Promise<SyncResult> {
           nap_min: Math.round(s.napMin || 0),
           note: cur && cur.note !== HEALTH_NOTE ? cur.note : '',
           source: 'health',
-          asleep_min: s.asleep || undefined,
-          awake_min: s.awake ?? undefined,
+          // Stages come rounded down one by one: rebuild them so the totals match the watch app.
+          asleep_min: stageSleep({ bed: s.bed, wake: s.wake, stages: s.stages })?.asleep ?? (s.asleep || undefined),
+          awake_min: stageSleep({ bed: s.bed, wake: s.wake, stages: s.stages })?.awake ?? s.awake ?? undefined,
           wakeups: s.wakeups ?? undefined,
           stages: s.stages?.length ? s.stages : undefined,
           hr: s.hr,

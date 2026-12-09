@@ -105,8 +105,35 @@ export function sleepMinutes(bed: string, wake: string): number {
   return mins;
 }
 
-/** Minutes slept that night: what the watch measured, else bed to wake. */
-export function sleptMin(l: { bed: string; wake: string; asleep_min?: number }): number {
+type Stage = [number, number, number];
+const ASLEEP_TYPES = new Set([2, 4, 5, 6]);
+
+/**
+ * Watch stages are saved in whole minutes, each one rounded down, so a night of 50 short stages
+ * loses 15–20 minutes. Each stage really lasts until the next one starts (when they're back to
+ * back), so the lengths are rebuilt from the start times: this matches the watch app (e.g. Samsung).
+ */
+export function fixStages(stages: Stage[] | undefined): Stage[] {
+  const st = [...(stages ?? [])].sort((a, b) => a[1] - b[1]);
+  return st.map(([type, from, len], i) => {
+    const next = st[i + 1];
+    const gap = next ? next[1] - (from + len) : null;
+    return [type, from, gap !== null && gap >= 0 && gap <= 1 ? next[1] - from : len] as Stage;
+  });
+}
+
+/** Asleep and awake minutes from the stages (null without real stages). */
+export function stageSleep(l: { bed: string; wake: string; stages?: Stage[] }): { asleep: number; awake: number } | null {
+  const st = fixStages(l.stages);
+  if (!st.some(([ty]) => ASLEEP_TYPES.has(ty))) return null;
+  const asleep = st.filter(([ty]) => ASLEEP_TYPES.has(ty)).reduce((a, [, , m]) => a + m, 0);
+  return { asleep, awake: Math.max(0, sleepMinutes(l.bed, l.wake) - asleep) };
+}
+
+/** Minutes slept that night: from the watch's stages, else what it measured, else bed to wake. */
+export function sleptMin(l: { bed: string; wake: string; asleep_min?: number; stages?: Stage[] }): number {
+  const fromStages = stageSleep(l);
+  if (fromStages) return fromStages.asleep;
   return l.asleep_min && l.asleep_min > 0 ? l.asleep_min : sleepMinutes(l.bed, l.wake);
 }
 

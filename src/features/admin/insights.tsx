@@ -5,6 +5,7 @@ import { daysBack, FuelDetail, HabitsDetail, MoneyDetail, MoodDetail, PrayersDet
 import { PageHeader } from '@/components/layout/AppShell';
 import { Card } from '@/components/ui/Card';
 import { useHomeSettings } from '@/hooks/useHome';
+import { useProfile } from '@/hooks/useProfile';
 import { useTable } from '@/hooks/useTable';
 import { useToday } from '@/hooks/useToday';
 import { cn } from '@/lib/cn';
@@ -110,15 +111,111 @@ function WeeklyReview({ d, n }: { d: Data; n: number }) {
   );
 }
 
-const MOOD_COLORS = ['#ff7a85', '#ffb47e', '#ffd86e', '#b9e56f', '#62e0ad'];
+const SCALE = ['#ff7a85', '#ffb47e', '#ffd86e', '#b9e56f', '#62e0ad'];
+const EXCUSED = '#f3a6c8';
+type PixelMetric = 'mood' | 'habits' | 'prayers' | 'sleep' | 'water';
+
+/** One value per day for a metric: a 1–5 level for the colour (0 = excused) and the words for that day. */
+function usePixels(d: Data, metric: PixelMetric, waterTarget: number) {
+  return useMemo(() => {
+    const out = new Map<string, { level: number; text: string }>();
+    if (metric === 'mood') for (const c of d.checkins) if (c.mood) out.set(c.date, { level: c.mood, text: `${t('Mood')} ${c.mood}/5` });
+    if (metric === 'sleep')
+      for (const s of d.sleep) {
+        const m = sleptMin(s);
+        out.set(s.date, { level: m < 300 ? 1 : m < 360 ? 2 : m < 420 ? 3 : m < 480 ? 4 : 5, text: `${t('Slept')} ${hm(m)}` });
+      }
+    if (metric === 'water')
+      for (const w of d.water)
+        if (w.ml > 0) {
+          const p = w.ml / waterTarget;
+          out.set(w.date, { level: p < 0.25 ? 1 : p < 0.5 ? 2 : p < 0.75 ? 3 : p < 1 ? 4 : 5, text: `${round1(w.ml / 1000)} L` });
+        }
+    if (metric === 'prayers') {
+      const excused = new Set(d.periods.map((p) => p.date));
+      for (const r of d.islam) {
+        if (excused.has(r.date)) continue;
+        const n = Object.values(r.prayers ?? {}).filter(Boolean).length;
+        out.set(r.date, { level: Math.max(1, n), text: t('{n} of 5 prayers', { n }) });
+      }
+      for (const p of d.periods) out.set(p.date, { level: 0, text: t('Excused (period)') });
+    }
+    if (metric === 'habits') {
+      const logged = new Set(d.habitLogs.map((l) => `${l.habit_id}|${l.date}`));
+      const days = new Set(d.habitLogs.map((l) => l.date));
+      const first = [...days].sort()[0];
+      if (first)
+        for (let day = first; day <= todayISO(); day = addDays(day, 1)) {
+          const due = d.habits.filter((h) => habitDueOn(h, day));
+          if (!due.length) continue;
+          const done = due.filter((h) => logged.has(`${h.id}|${day}`)).length;
+          const p = done / due.length;
+          out.set(day, { level: p === 0 ? 1 : p < 0.34 ? 2 : p < 0.67 ? 3 : p < 1 ? 4 : 5, text: t('{done} of {total} habits', { done, total: due.length }) });
+        }
+    }
+    return out;
+  }, [d, metric, waterTarget]);
+}
 
 function YearInPixels({ d }: { d: Data }) {
   const today = useToday();
   const year = Number(today.slice(0, 4));
-  const byDate = new Map(d.checkins.filter((c) => c.mood).map((c) => [c.date, c.mood]));
-  const logged = [...byDate.keys()].filter((k) => k.startsWith(String(year))).length;
+  const { data: profile } = useProfile();
+  const waterTarget = profile?.water_target_ml || 3000;
+  const has = (m: PixelMetric) =>
+    m === 'mood' ? d.checkins.some((c) => c.mood) : m === 'sleep' ? d.sleep.length > 0 : m === 'water' ? d.water.some((w) => w.ml > 0) : m === 'prayers' ? d.islam.length > 0 : d.habitLogs.length > 0;
+  // Until you pick one, show the first metric that has anything logged (data can arrive after the first render).
+  const [chosen, setMetric] = useState<PixelMetric | null>(() => {
+    try {
+      return localStorage.getItem('fit.pixels') as PixelMetric | null;
+    } catch {
+      return null;
+    }
+  });
+  const metric = chosen ?? (['mood', 'habits', 'prayers', 'sleep', 'water'] as PixelMetric[]).find(has) ?? 'mood';
+  const choose = (m: PixelMetric) => {
+    setMetric(m);
+    setPicked(null);
+    try {
+      localStorage.setItem('fit.pixels', m);
+    } catch {
+      /* fine */
+    }
+  };
+  const [picked, setPicked] = useState<string | null>(null);
+  const pixels = usePixels(d, metric, waterTarget);
+  const logged = [...pixels.keys()].filter((k) => k.startsWith(String(year))).length;
+  const pickedInfo = picked ? pixels.get(picked) : null;
+  const legend: Record<PixelMetric, [string, string]> = {
+    mood: [t('low'), t('great')],
+    habits: [t('none'), t('all done')],
+    prayers: [t('1'), t('all 5')],
+    sleep: [t('<5h'), t('8h+')],
+    water: [t('little'), t('goal')],
+  };
   return (
     <Card title={t('Year in pixels')} icon={CalendarRange} accent="var(--color-mood)" action={<span className="tabular text-[11px] text-ink-3">{t('{n} days', { n: logged })}</span>}>
+      <div className="no-scrollbar -mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1">
+        {(
+          [
+            ['mood', t('Mood')],
+            ['habits', t('Habits')],
+            ['prayers', t('Prayers')],
+            ['sleep', t('Sleep')],
+            ['water', t('Water')],
+          ] as [PixelMetric, string][]
+        ).map(([m, label]) => (
+          <button
+            key={m}
+            type="button"
+            aria-pressed={metric === m}
+            onClick={() => choose(m)}
+            className={cn('press shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold', metric === m ? 'bg-ink text-bg' : 'bg-white/[0.05] text-ink-2', !has(m) && metric !== m && 'opacity-50')}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       <div className="overflow-x-auto">
         <div className="grid min-w-[300px] gap-[3px]" style={{ gridTemplateColumns: 'auto repeat(31, minmax(0, 1fr))' }}>
           {Array.from({ length: 12 }, (_, m) => {
@@ -130,13 +227,19 @@ function YearInPixels({ d }: { d: Data }) {
               </div>,
               ...Array.from({ length: 31 }, (_, i) => {
                 const date = `${month}-${String(i + 1).padStart(2, '0')}`;
-                const mood = byDate.get(date);
+                const px = pixels.get(date);
+                const exists = i < days;
                 return (
-                  <div
+                  <button
+                    type="button"
                     key={date}
-                    title={i < days ? `${date}${mood ? ` · ${mood}/5` : ''}` : ''}
-                    className={cn('aspect-square rounded-[2px]', i >= days ? 'opacity-0' : '', date === today && 'ring-1 ring-ink')}
-                    style={{ background: i >= days ? 'transparent' : mood ? MOOD_COLORS[mood - 1] : date > today ? 'rgb(255 255 255 / 0.03)' : 'rgb(255 255 255 / 0.07)' }}
+                    disabled={!exists}
+                    aria-label={exists ? `${date}${px ? ` · ${px.text}` : ''}` : undefined}
+                    onClick={() => setPicked(picked === date ? null : date)}
+                    className={cn('aspect-square rounded-[2px]', !exists && 'opacity-0', date === today && 'ring-1 ring-ink', picked === date && 'ring-2 ring-accent')}
+                    style={{
+                      background: !exists ? 'transparent' : px ? (px.level === 0 ? EXCUSED : SCALE[px.level - 1]) : date > today ? 'rgb(255 255 255 / 0.03)' : 'rgb(255 255 255 / 0.07)',
+                    }}
                   />
                 );
               }),
@@ -144,16 +247,24 @@ function YearInPixels({ d }: { d: Data }) {
           })}
         </div>
       </div>
-      <div className="mt-2 flex items-center justify-between text-[10px] text-ink-3">
-        <span>{year}</span>
-        <span className="flex items-center gap-1">
-          {t('low')}
-          {MOOD_COLORS.map((c) => (
+      <div className="mt-2 flex items-center justify-between gap-2 text-[10px] text-ink-3">
+        <span className="tabular min-w-0 truncate text-xs text-ink-2">
+          {picked ? `${parseISODate(picked).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' })}: ${pickedInfo?.text ?? t('nothing logged')}` : year}
+        </span>
+        <span className="flex shrink-0 items-center gap-1">
+          {legend[metric][0]}
+          {SCALE.map((c) => (
             <span key={c} className="size-2.5 rounded-[2px]" style={{ background: c }} />
           ))}
-          {t('great')}
+          {legend[metric][1]}
+          {metric === 'prayers' && (
+            <>
+              <span className="ms-1 size-2.5 rounded-[2px]" style={{ background: EXCUSED }} /> {t('excused')}
+            </>
+          )}
         </span>
       </div>
+      {logged === 0 && <p className="mt-2 text-xs text-ink-3">{t('Nothing logged for this yet this year: pick another one above.')}</p>}
     </Card>
   );
 }

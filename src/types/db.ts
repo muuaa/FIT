@@ -168,6 +168,8 @@ export interface SleepLog {
   wakeups?: number;
   /** Sleep stages: [type, minutes after bedtime, length]. Health Connect types: 1/3/7 awake, 2 asleep, 4 light, 5 deep, 6 REM. */
   stages?: [number, number, number][];
+  /** Stage totals in minutes when there's no stage-by-stage list (e.g. a night copied from Samsung Health by hand). */
+  stage_min?: { deep: number; rem: number; light: number };
   /** Heart rate while asleep (bpm). */
   hr?: { avg: number; min: number; max: number };
   /** The app it came from, e.g. Samsung Health. */

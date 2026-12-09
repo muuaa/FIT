@@ -11,7 +11,7 @@ import { addDays, parseISODate } from '@/lib/date';
 import { round1 } from '@/lib/format';
 import { locale, t } from '@/lib/i18n';
 import { PRAYERS } from '@/lib/islam';
-import { habitDueOn, hm, money, sleptMin } from '@/lib/life';
+import { fixStages, habitDueOn, hm, money, sleptMin } from '@/lib/life';
 import { stampLog, stampOf } from '@/lib/localDb';
 import { dayLabel } from '@/lib/split';
 
@@ -111,11 +111,17 @@ export function SleepDetail({ days }: { days: string[] }) {
   const worst = sorted[sorted.length - 1];
   const atGoal = nights.filter((n) => sleptMin(n) >= target).length;
   const bedSpread = spread(beds);
-  const staged = nights.filter((n) => n.stages?.length);
+  const staged = nights.filter((n) => n.stages?.length || n.stage_min);
   const share = (type: number) => {
     const xs = staged.map((n) => {
-      const asleep = n.stages!.filter(([ty]) => [2, 4, 5, 6].includes(ty)).reduce((a, [, , m]) => a + m, 0);
-      const part = n.stages!.filter(([ty]) => ty === type).reduce((a, [, , m]) => a + m, 0);
+      if (!n.stages?.length && n.stage_min) {
+        const { deep, rem, light } = n.stage_min;
+        const asleep = deep + rem + light;
+        return asleep ? ((type === 5 ? deep : type === 6 ? rem : light) / asleep) * 100 : 0;
+      }
+      const st = fixStages(n.stages);
+      const asleep = st.filter(([ty]) => [2, 4, 5, 6].includes(ty)).reduce((a, [, , m]) => a + m, 0);
+      const part = st.filter(([ty]) => ty === type).reduce((a, [, , m]) => a + m, 0);
       return asleep ? (part / asleep) * 100 : 0;
     });
     return avg(xs);

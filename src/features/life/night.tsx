@@ -10,7 +10,7 @@ import { Card } from '@/components/ui/Card';
 import { addDays, parseISODate, relativeDay } from '@/lib/date';
 import { fromHealth, HEALTH_NOTE } from '@/lib/health';
 import { locale, t } from '@/lib/i18n';
-import { hm, sleepMinutes, sleptMin } from '@/lib/life';
+import { fixStages, hm, sleepMinutes, sleptMin, stageSleep } from '@/lib/life';
 import type { SleepLog } from '@/types/db';
 import { formatTime } from '@/components/ui/TimePicker';
 import { viewedName, whose } from '@/lib/people';
@@ -42,9 +42,15 @@ const kindOf = (type: number): Kind => (type === 1 || type === 3 || type === 7 ?
 
 export function stageTotals(l: SleepLog) {
   const tot: Record<Kind, number> = { awake: 0, rem: 0, light: 0, deep: 0 };
-  for (const [type, , len] of l.stages ?? []) tot[kindOf(type)] += len;
+  for (const [type, , len] of fixStages(l.stages)) tot[kindOf(type)] += len;
   // Only "asleep" without real stages: no breakdown to show.
   const real = (l.stages ?? []).some(([type]) => type === 4 || type === 5 || type === 6);
+  if (!real && l.stage_min) {
+    const { deep, rem, light } = l.stage_min;
+    return { tot: { deep, rem, light, awake: l.awake_min ?? Math.max(0, sleepMinutes(l.bed, l.wake) - deep - rem - light) }, real: true };
+  }
+  // Awake = all the time in bed not asleep (waking in the night, gaps the watch didn't stage, falling asleep).
+  if (real) tot.awake = Math.max(0, sleepMinutes(l.bed, l.wake) - (tot.rem + tot.light + tot.deep));
   return { tot, real };
 }
 
@@ -81,7 +87,7 @@ function Hypnogram({ l }: { l: SleepLog }) {
           {ticks.map((tk) => (
             <rect key={tk.at} x={x(tk.at)} y={0} width={0.6} height={H} fill="rgba(255,255,255,0.07)" />
           ))}
-          {(l.stages ?? []).map(([type, from, len], i) => {
+          {fixStages(l.stages).map(([type, from, len], i) => {
             const s = STAGES[kindOf(type)];
             return <rect key={i} x={x(from)} y={s.row * ROW + 3} width={Math.max(1, x(from + len) - x(from))} height={ROW - 6} rx={3} fill={s.color} />;
           })}
@@ -187,7 +193,7 @@ export function NightCard({
 
   const slept = sleptMin(l);
   const inBed = sleepMinutes(l.bed, l.wake);
-  const watch = Boolean(l.asleep_min);
+  const watch = Boolean(l.asleep_min) || Boolean(stageSleep(l));
   const { tot, real } = stageTotals(l);
   const asleepStaged = tot.rem + tot.light + tot.deep;
   const others = logs.filter((o) => o.date !== date && o.date < date && o.date >= addDays(date, -14));
@@ -244,7 +250,7 @@ export function NightCard({
 
       <div className="mt-3 grid grid-cols-2 gap-2">
         {watch && <Tile label={t('Efficiency')} value={`${Math.round((slept / inBed) * 100)}%`} sub={t('asleep while in bed')} />}
-        {l.wakeups !== undefined && <Tile label={t('Times woken')} value={l.wakeups} sub={l.awake_min ? t('awake {h}', { h: hm(l.awake_min) }) : undefined} />}
+        {l.wakeups !== undefined && <Tile label={t('Times woken')} value={l.wakeups} sub={watch ? t('awake {h}', { h: hm(Math.max(0, inBed - slept)) }) : undefined} />}
         {l.hr && (
           <Tile
             label={t('Heart rate')}
