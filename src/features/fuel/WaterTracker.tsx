@@ -1,3 +1,6 @@
+import { whenText } from '@/components/ui/When';
+import { all, stampLog } from '@/lib/localDb';
+import { cn } from '@/lib/cn';
 import { Check, Minus, Plus } from 'lucide-react';
 import { t } from '@/lib/i18n';
 import { useId } from 'react';
@@ -107,6 +110,26 @@ export function WaterTracker({ profile, date }: { profile: Profile; date: string
           <Plus size={14} /> {step} ml
         </button>
       </div>
+      <WaterLog date={date} ml={ml} />
+    </div>
+  );
+}
+
+/** Each glass with the time it went in (newest first); a removal shows as minus. */
+function WaterLog({ date, ml }: { date: string; ml: number }) {
+  const log = stampLog(
+    all('water_days').find((w) => w.date === date),
+    'ml',
+  );
+  if (!log.length || !ml) return null;
+  return (
+    <div className="mt-3 flex flex-wrap gap-1.5">
+      {[...log].reverse().slice(0, 12).map(([at, d], i) => (
+        <span key={`${at}${i}`} className={cn('tabular rounded-full px-2 py-0.5 text-[11px]', d > 0 ? 'bg-water/10 text-water' : 'bg-white/[0.05] text-ink-3')}>
+          {whenText(at, date)} {d > 0 ? '+' : '−'}
+          {Math.abs(d)} ml
+        </span>
+      ))}
     </div>
   );
 }

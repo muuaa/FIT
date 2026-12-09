@@ -17,7 +17,8 @@ import { cn } from '@/lib/cn';
 import { addDays, relativeDay } from '@/lib/date';
 import { t } from '@/lib/i18n';
 import { todosFor, type TodoItem } from '@/lib/life';
-import { uid } from '@/lib/localDb';
+import { all, stampOf, uid } from '@/lib/localDb';
+import { whenText } from '@/components/ui/When';
 import type { Repeat, Todo } from '@/types/db';
 
 const ACCENT = 'var(--color-todo)';
@@ -61,6 +62,7 @@ function useTodoActions() {
 function TodoRow({ item, date, onOpen }: { item: TodoItem; date: string; onOpen: () => void }) {
   const actions = useTodoActions();
   const { todo, done, overdue } = item;
+  const doneAt = !done ? null : todo.repeat === 'none' ? todo.done_at : stampOf(all('todo_done').find((d) => d.todo_id === todo.id && d.date === date));
   return (
     <li className="flex items-center gap-1 rounded-2xl bg-surface-2 pe-1">
       <button
@@ -82,8 +84,9 @@ function TodoRow({ item, date, onOpen }: { item: TodoItem; date: string; onOpen:
       </button>
       <button type="button" onClick={onOpen} className="min-w-0 flex-1 py-2.5 text-start">
         <span className={cn('block truncate text-sm font-medium', done && 'text-ink-3 line-through')}>{todo.title}</span>
-        {(overdue || todo.repeat !== 'none' || todo.note) && (
+        {(overdue || todo.repeat !== 'none' || todo.note || doneAt) && (
           <span className="flex items-center gap-1.5 truncate text-[11px] text-ink-3">
+            {doneAt && <span className="font-medium text-todo">{t('Done {time}', { time: whenText(doneAt, date) })}</span>}
             {overdue && todo.date && <span className="font-semibold text-danger">{t('From {day}', { day: relativeDay(todo.date) })}</span>}
             {todo.repeat !== 'none' && (
               <span className="flex items-center gap-0.5">

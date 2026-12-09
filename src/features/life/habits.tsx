@@ -1,3 +1,4 @@
+import { When, whenText } from '@/components/ui/When';
 import { Archive, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Flame, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
@@ -20,7 +21,7 @@ import { cn } from '@/lib/cn';
 import { addMonths, monthLabel, toISODate, weekdayNarrow } from '@/lib/date';
 import { t, tn } from '@/lib/i18n';
 import { bestStreak, HABIT_EMOJI, habitDueOn, habitStreak } from '@/lib/life';
-import { all, uid } from '@/lib/localDb';
+import { all, stampOf, uid } from '@/lib/localDb';
 import { sendActivity } from '@/lib/activity';
 import { useOtherPerson } from '@/lib/partner';
 import type { Habit } from '@/types/db';
@@ -69,10 +70,13 @@ export function HabitsToday({ onAdd }: { onAdd?: () => void }) {
   const toggle = useToggleHabit();
   const other = useOtherPerson();
   const { data: everyone = [] } = useTableEveryone('habit_logs');
-  const otherDone = useMemo(
-    () => new Set(other ? everyone.filter((l) => l.by === other.id && l.date === today).map((l) => l.habit_id) : []),
+  const otherLogs = useMemo(
+    () => new Map(other ? everyone.filter((l) => l.by === other.id && l.date === today).map((l) => [l.habit_id, l]) : []),
     [everyone, other, today],
   );
+  const otherDone = useMemo(() => new Set(otherLogs.keys()), [otherLogs]);
+  const { data: myLogs = [] } = useTable('habit_logs');
+  const myLog = useMemo(() => new Map(myLogs.filter((l) => l.date === today).map((l) => [l.habit_id, l])), [myLogs, today]);
   const due = active.filter((h) => habitDueOn(h, today));
   if (!active.length)
     return (
@@ -106,9 +110,19 @@ export function HabitsToday({ onAdd }: { onAdd?: () => void }) {
                 <span className="text-xl">{h.emoji}</span>
                 <span className="min-w-0 flex-1">
                   <span className={cn('line-clamp-2 block text-sm font-medium leading-tight', done && 'text-ink-2')}>{h.name}</span>
-                  {streak > 0 && (
-                    <span className="tabular flex items-center gap-0.5 text-[11px] text-mood">
-                      <Flame size={11} /> {tn(streak, '{n} day', '{n} days')}
+                  {(streak > 0 || done) && (
+                    <span className="tabular flex items-center gap-1.5 text-[11px] text-mood">
+                      {streak > 0 && (
+                        <span className="flex items-center gap-0.5">
+                          <Flame size={11} /> {tn(streak, '{n} day', '{n} days')}
+                        </span>
+                      )}
+                      {done && <When row={myLog.get(h.id)} date={today} />}
+                    </span>
+                  )}
+                  {other && otherDone.has(h.id) && whenText(stampOf(otherLogs.get(h.id)), today) && (
+                    <span className="tabular block text-[11px] text-us">
+                      {t('{name} at {time}', { name: other.name, time: whenText(stampOf(otherLogs.get(h.id)), today) })}
                     </span>
                   )}
                 </span>

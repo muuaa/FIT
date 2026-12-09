@@ -1,3 +1,5 @@
+import { When, whenText } from '@/components/ui/When';
+import { stampOf } from '@/lib/localDb';
 import { Check, ChevronDown, Plus, Settings2, Sun, Moon, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button, IconButton } from '@/components/ui/Button';
@@ -147,8 +149,10 @@ export function RoutinesCard() {
       ) : (
         <ul className="space-y-2">
           {sorted.map((r) => {
-            const done = logs.find((l) => l.routine_id === r.id && l.date === today)?.done ?? [];
+            const log = logs.find((l) => l.routine_id === r.id && l.date === today);
+            const done = log?.done ?? [];
             const complete = done.length >= r.steps.length;
+            const lastAt = done.map((i) => stampOf(log, `done[]${i}`)).filter((x): x is string => Boolean(x)).sort().pop() ?? null;
             const isOpen = open === r.id || (open === null && r === sorted[0] && !complete);
             return (
               <li key={r.id} className="rounded-2xl bg-white/[0.035]">
@@ -158,6 +162,7 @@ export function RoutinesCard() {
                     <span className={cn('block truncate text-sm font-semibold', complete && 'text-ink-3')}>{r.name}</span>
                     <span className="tabular block text-xs text-ink-3">
                       {done.length}/{r.steps.length}
+                      {lastAt && ` · ${complete ? t('done at {time}', { time: whenText(lastAt, today) }) : t('last at {time}', { time: whenText(lastAt, today) })}`}
                     </span>
                   </span>
                   {complete ? (
@@ -178,7 +183,8 @@ export function RoutinesCard() {
                             <span className={cn('grid size-5 shrink-0 place-items-center rounded-md border-2', on ? 'border-sleep bg-sleep text-bg' : 'border-ink-3')}>
                               {on && <Check size={12} strokeWidth={3} />}
                             </span>
-                            <span className={cn('text-sm', on && 'text-ink-3 line-through')}>{s}</span>
+                            <span className={cn('min-w-0 flex-1 text-sm', on && 'text-ink-3 line-through')}>{s}</span>
+                            {on && <When row={log} path={`done[]${i}`} date={today} />}
                           </button>
                         </li>
                       );

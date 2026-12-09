@@ -1,6 +1,8 @@
 import { Smile, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PageHeader } from '@/components/layout/AppShell';
+import { whenText } from '@/components/ui/When';
+import { stampOf } from '@/lib/localDb';
 import { Card } from '@/components/ui/Card';
 import { DayPicker } from '@/components/ui/DayPicker';
 import { IconButton } from '@/components/ui/Button';
@@ -70,6 +72,14 @@ export function CheckInForm({ date }: { date: string }) {
         aria-label={t('Note')}
         className="h-12 w-full rounded-2xl border border-line bg-surface-2 px-4 text-ink outline-none placeholder:text-ink-3 focus:border-ink-3"
       />
+      {cur && (stampOf(cur, 'mood') || stampOf(cur, '_')) && (
+        <p className="tabular text-xs text-ink-3">
+          {t('Checked in at {time}', { time: whenText(stampOf(cur, '_') ?? stampOf(cur, 'mood'), date) })}
+          {stampOf(cur, '_') && [stampOf(cur, 'mood'), stampOf(cur, 'energy'), stampOf(cur, 'stress'), stampOf(cur, 'note')].some((x) => x && x !== stampOf(cur, '_'))
+            ? ` · ${t('updated {time}', { time: whenText([stampOf(cur, 'mood'), stampOf(cur, 'energy'), stampOf(cur, 'stress'), stampOf(cur, 'note')].filter((x): x is string => Boolean(x)).sort().pop(), date) })}`
+            : ''}
+        </p>
+      )}
     </div>
   );
 }

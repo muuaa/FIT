@@ -1,4 +1,6 @@
 import { Check, Pill } from 'lucide-react';
+import { whenText } from '@/components/ui/When';
+import { all as logs } from '@/lib/localDb';
 import { t } from '@/lib/i18n';
 import { Empty } from '@/components/ui/States';
 import { useSupplementLogs, useSupplements, useToggleSupplementTaken } from '@/hooks/useSupplements';
@@ -10,6 +12,7 @@ export function SupplementChecklist({ date, onManage }: { date: string; onManage
   const { data: taken = [] } = useSupplementLogs(date);
   const toggle = useToggleSupplementTaken(date);
   const active = all.filter((s) => s.active);
+  const takenAt = (id: string) => logs('supplement_logs').find((l) => l.supplement_id === id && l.date === date)?.taken_at ?? null;
 
   if (isLoading) return null;
   if (!active.length)
@@ -56,7 +59,13 @@ export function SupplementChecklist({ date, onManage }: { date: string; onManage
                   <span className={cn('line-clamp-2 block text-sm font-medium leading-tight', isTaken && 'text-ink-2 line-through')}>
                     {s.name}
                   </span>
-                  {s.dosage && <span className="block truncate text-[11px] text-ink-3">{s.dosage}</span>}
+                  {(s.dosage || isTaken) && (
+                    <span className="block truncate text-[11px] text-ink-3">
+                      {isTaken && takenAt(s.id) ? <span className="font-medium text-supp">{whenText(takenAt(s.id), date)}</span> : null}
+                      {isTaken && takenAt(s.id) && s.dosage ? ' · ' : ''}
+                      {s.dosage}
+                    </span>
+                  )}
                 </span>
               </button>
             </li>

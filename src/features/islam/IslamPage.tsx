@@ -21,6 +21,8 @@ import { AZKAR_TEXTS, type ReadableSet } from '@/lib/azkarTexts';
 import type { PrayerKey } from '@/lib/islam';
 import { tick } from '@/lib/alerts';
 import { cn } from '@/lib/cn';
+import { When, whenText } from '@/components/ui/When';
+import { stampOf } from '@/lib/localDb';
 import { t } from '@/lib/i18n';
 import { AZKAR, JUZ_AMMA_FROM, PRAYERS, SUNNAH, SURAHS, TOTAL_AYAHS, hijri } from '@/lib/islam';
 import { usePartnerStore } from '@/lib/partner';
@@ -162,6 +164,7 @@ export function IslamPage() {
                     {p.ar}
                   </span>
                   {pt.times && <span className={cn('tabular text-[10px]', pt.next?.at.getTime() === pt.times[p.key].getTime() ? 'font-semibold text-islam' : 'text-ink-3')}>{clock(pt.times[p.key])}</span>}
+                  {on && <When row={mine} path={`prayers.${p.key}`} date={today} className="text-[9.5px] text-islam" />}
                 </button>
               );
             })}
@@ -189,7 +192,11 @@ export function IslamPage() {
                     <span className={cn('grid size-3.5 place-items-center rounded-full', on ? 'bg-islam text-bg' : 'border border-white/25')}>{on && <Check size={9} strokeWidth={3.5} />}</span>
                     {t('Sunnah')}
                   </span>
-                  <span className="text-[9.5px] text-ink-3">{t(p.sunnah ?? '')}</span>
+                  {on && whenText(stampOf(mine, `sunnah.${p.key}`), today) ? (
+                    <When row={mine} path={`sunnah.${p.key}`} date={today} className="text-[9.5px] text-islam" />
+                  ) : (
+                    <span className="text-[9.5px] text-ink-3">{t(p.sunnah ?? '')}</span>
+                  )}
                 </button>
               );
             })}
@@ -215,9 +222,13 @@ export function IslamPage() {
                     <span className={cn('grid size-3.5 place-items-center rounded-full', on ? 'bg-islam text-bg' : 'border border-white/25')}>{on && <Check size={9} strokeWidth={3.5} />}</span>
                     {t('Azkar')}
                   </span>
-                  <span className="text-[9.5px] text-ink-3" lang="ar">
-                    بعد الصلاة
-                  </span>
+                  {on && whenText(stampOf(mine, `afterAzkar.${p.key}`), today) ? (
+                    <When row={mine} path={`afterAzkar.${p.key}`} date={today} className="text-[9.5px] text-islam" />
+                  ) : (
+                    <span className="text-[9.5px] text-ink-3" lang="ar">
+                      بعد الصلاة
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -237,6 +248,7 @@ export function IslamPage() {
             <span className="min-w-0 flex-1 text-sm font-semibold">
               {t('Duha')} <span className="ms-1 text-xs font-normal text-ink-3" lang="ar">صلاة الضحى</span>
             </span>
+            {mine?.duha && <When row={mine} path="duha" date={today} className="text-islam" />}
             <span className={cn('grid size-6 shrink-0 place-items-center rounded-full', mine?.duha ? 'bg-islam text-bg' : 'border border-white/20')}>{mine?.duha && <Check size={14} strokeWidth={3} />}</span>
           </button>
           {/* night prayer: Qiyam, and Isha's sunnah with Witr */}
@@ -254,9 +266,13 @@ export function IslamPage() {
               <span className="text-lg">🌌</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold">{t('Qiyam')}</span>
-                <span className="block text-xs text-ink-3" lang="ar">
-                  قيام الليل
-                </span>
+                {mine?.qiyam && whenText(stampOf(mine, 'qiyam'), today) ? (
+                  <When row={mine} path="qiyam" date={today} className="block text-islam" />
+                ) : (
+                  <span className="block text-xs text-ink-3" lang="ar">
+                    قيام الليل
+                  </span>
+                )}
               </span>
               <span className={cn('grid size-6 shrink-0 place-items-center rounded-full', mine?.qiyam ? 'bg-islam text-bg' : 'border border-white/20')}>
                 {mine?.qiyam && <Check size={14} strokeWidth={3} />}
@@ -283,6 +299,7 @@ export function IslamPage() {
                 >
                   <span className={cn('grid size-5 shrink-0 place-items-center rounded-full', x.on ? 'bg-islam text-bg' : 'border border-white/25')}>{x.on && <Check size={12} strokeWidth={3} />}</span>
                   <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold">{t(x.label)}</span>
+                  {x.on && <When row={mine} path={x.k === 'isha' ? 'sunnah.isha' : 'witr'} date={today} className="text-[10px] text-islam" />}
                 </button>
               ))}
             </div>
@@ -308,6 +325,13 @@ export function IslamPage() {
                   </span>
                 )}
               </div>
+              {!theirExcused && PRAYERS.some((p) => theirs?.prayers?.[p.key] && stampOf(theirs, `prayers.${p.key}`)) && (
+                <div className="tabular text-xs text-us">
+                  {PRAYERS.filter((p) => theirs?.prayers?.[p.key] && stampOf(theirs, `prayers.${p.key}`))
+                    .map((p) => `${t(p.label)} ${whenText(stampOf(theirs, `prayers.${p.key}`), today)}`)
+                    .join(' · ')}
+                </div>
+              )}
               <div className="tabular text-xs text-ink-3">
                 {!theirExcused && <>{t('Sunnah {n}/{of}', { n: SUNNAH.filter((p) => theirs?.sunnah?.[p.key]).length, of: SUNNAH.length })} · {t('Azkar {n}/5', { n: PRAYERS.filter((p) => theirs?.afterAzkar?.[p.key]).length })} · </>}{t('Duha')} {theirs?.duha ? <span className="text-us">✓</span> : '—'} · {t('Qiyam')} {theirs?.qiyam ? <span className="text-us">✓</span> : '—'} · {t('Witr')}{' '}
                 {theirs?.witr ? <span className="text-us">✓</span> : '—'}
@@ -328,6 +352,7 @@ export function IslamPage() {
               const on = s === 'prayer' ? Boolean(mine?.afterAzkar?.[currentPrayer]) : Boolean(mine?.azkar[s]);
               const theirsOn = s === 'prayer' ? Boolean(theirs?.afterAzkar?.[currentPrayer]) : Boolean(theirs?.azkar[s]);
               const prog = progressOf(mine?.counts, s, forPrayer);
+              const stampPath = s === 'prayer' ? `afterAzkar.${currentPrayer}` : `azkar.${s}`;
               return (
                 <Link
                   key={s}
@@ -358,8 +383,8 @@ export function IslamPage() {
                     {a.ar}
                   </div>
                   <div className="mt-1.5 flex items-center justify-between text-[11px]">
-                    <span className={on ? 'font-semibold text-islam' : 'text-ink-3'}>{on ? t('Done') : prog.done ? t('{n} of {of}', { n: prog.done, of: prog.of }) : t('Read · {n}', { n: prog.of })}</span>
-                    {right && <span className={theirsOn ? 'text-us' : 'text-ink-3'}>{right.name} {theirsOn ? '✓' : '…'}</span>}
+                    <span className={on ? 'font-semibold text-islam' : 'text-ink-3'}>{on ? (whenText(stampOf(mine, stampPath), today) ? `${t('Done')} · ${whenText(stampOf(mine, stampPath), today)}` : t('Done')) : prog.done ? t('{n} of {of}', { n: prog.done, of: prog.of }) : t('Read · {n}', { n: prog.of })}</span>
+                    {right && <span className={theirsOn ? 'text-us' : 'text-ink-3'}>{right.name} {theirsOn ? whenText(stampOf(theirs, stampPath), today) || '✓' : '…'}</span>}
                   </div>
                 </Link>
               );
@@ -397,9 +422,10 @@ export function IslamPage() {
                   <div className="text-xs text-ink-3" lang="ar">
                     {x.ar}
                   </div>
+                  {on && <When row={mine} path={x.k} date={today} className="mt-1 block text-islam" />}
                   {right && (
                     <div className={cn('mt-1.5 text-[11px]', theirs?.[x.k] ? 'text-us' : 'text-ink-3')}>
-                      {right.name} {theirs?.[x.k] ? '✓' : '…'}
+                      {right.name} {theirs?.[x.k] ? whenText(stampOf(theirs, x.k), today) || '✓' : '…'}
                     </div>
                   )}
                 </button>

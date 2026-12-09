@@ -486,8 +486,91 @@ export function retireLegacy(): void {
   }
 }
 
+// ---------------------------------------------------------------- when things happened
+
+/**
+ * Every tick, check or change you make stamps the moment it happened on that row, under `at`:
+ * `at[path]` is when that field was last turned on or changed (e.g. `prayers.fajr`, `azkar.morning`,
+ * `done[]2` for routine step 2), `at._` when the row was first made (a ticked habit). Turning a
+ * check off clears its time. Water also keeps each add: `at['ml~']` = [[time, ml added], …].
+ * Only your own edits stamp; rows that arrive from the cloud keep the times they were made with.
+ */
+export type Stamps = Record<string, string | [string, number][]>;
+const NO_STAMP = new Set(['at', 'updated_at', 'created_at', 'counts', 'stages', 'hr', 'taken_at', 'done_at', 'started_at', 'ended_at']);
+const NO_STAMP_TABLES = new Set<TableName>(['sleep_logs', 'exercises', 'saved_meals']);
+const LOGGED: Partial<Record<TableName, string[]>> = { water_days: ['ml'], islam_days: ['pages', 'tasbih'] };
+
+function leaves(v: unknown, path: string, out: Map<string, unknown>, depth = 0): void {
+  if (v && typeof v === 'object' && !Array.isArray(v)) {
+    for (const [k, x] of Object.entries(v as Record<string, unknown>)) {
+      if (depth === 0 && NO_STAMP.has(k)) continue;
+      leaves(x, path ? `${path}.${k}` : k, out, depth + 1);
+    }
+  } else if (Array.isArray(v)) {
+    if (v.every((x) => x === null || typeof x !== 'object')) for (const x of v) out.set(`${path}[]${String(x)}`, true);
+  } else out.set(path, v);
+}
+
+function stampRow<T>(t: TableName, old: T | undefined, row: T, now: string): T {
+  if (NO_STAMP_TABLES.has(t) || !row || typeof row !== 'object') return row;
+  const before = new Map<string, unknown>();
+  const after = new Map<string, unknown>();
+  if (old) leaves(old, '', before);
+  leaves(row, '', after);
+  const base = ((row as { at?: Stamps }).at ?? (old as { at?: Stamps } | undefined)?.at ?? {}) as Stamps;
+  const at: Stamps = { ...base };
+  let changed = false;
+  if (!old && !at._) {
+    at._ = now;
+    changed = true;
+  }
+  for (const [k, v] of after) {
+    const was = before.get(k);
+    if (was === v) continue;
+    if (!old && typeof v === 'string' && !k.includes('.')) continue; // a new row's ids, date, note: `_` covers them
+    if (v === false || v === null || v === undefined || v === '' || v === 0) {
+      if (k in at) delete at[k];
+    } else at[k] = now;
+    if (typeof v === 'number' && (LOGGED[t] ?? []).includes(k)) {
+      const d = v - (typeof was === 'number' ? was : 0);
+      if (d) at[`${k}~`] = [...((Array.isArray(at[`${k}~`]) ? at[`${k}~`] : []) as [string, number][]), [now, d] as [string, number]].slice(-40);
+    }
+    changed = true;
+  }
+  for (const [k, was] of before)
+    if (!after.has(k) && was && k in at) {
+      delete at[k];
+      changed = true;
+    }
+  return changed ? ({ ...row, at } as T) : row;
+}
+
+/** Stamp the rows that changed between `prev` and `next` (your own edits). */
+function stamped<T extends TableName>(t: T, prev: Tables[T][], next: Tables[T][]): Tables[T][] {
+  if (NO_STAMP_TABLES.has(t)) return next;
+  const now = new Date().toISOString();
+  const before = new Map(prev.map((r) => [rowKey(t, r), r]));
+  return next.map((r) => {
+    const old = before.get(rowKey(t, r));
+    return old === r ? r : stampRow(t, old, r, now);
+  });
+}
+
+/** When a field on a row was ticked or changed (ISO), if known. */
+export function stampOf(row: unknown, path = '_'): string | null {
+  const v = (row as { at?: Stamps } | null | undefined)?.at?.[path];
+  return typeof v === 'string' ? v : null;
+}
+
+/** Each amount added to a logged number (e.g. water), with when. */
+export function stampLog(row: unknown, path: string): [string, number][] {
+  const v = (row as { at?: Stamps } | null | undefined)?.at?.[`${path}~`];
+  return Array.isArray(v) ? v : [];
+}
+
 export function insert<T extends TableName>(t: T, row: Tables[T]): Tables[T] {
-  commit(t, [...all(t), row]);
+  const prev = all(t);
+  commit(t, stamped(t, prev, [...prev, row]));
   return row;
 }
 
@@ -496,10 +579,8 @@ export function update<T extends TableName>(
   match: (r: Tables[T]) => boolean,
   patch: Partial<Tables[T]>,
 ): void {
-  commit(
-    t,
-    all(t).map((r) => (match(r) ? { ...r, ...patch } : r)),
-  );
+  const prev = all(t);
+  commit(t, stamped(t, prev, prev.map((r) => (match(r) ? { ...r, ...patch } : r))));
 }
 
 export function remove<T extends TableName>(t: T, match: (r: Tables[T]) => boolean): void {
@@ -513,7 +594,7 @@ export function remove<T extends TableName>(t: T, match: (r: Tables[T]) => boole
 export function upsert<T extends TableName>(t: T, row: Tables[T], match: (r: Tables[T]) => boolean): void {
   const rows = all(t);
   const idx = rows.findIndex(match);
-  commit(t, idx === -1 ? [...rows, row] : rows.map((r, i) => (i === idx ? row : r)));
+  commit(t, stamped(t, rows, idx === -1 ? [...rows, row] : rows.map((r, i) => (i === idx ? row : r))));
 }
 
 // ---------------------------------------------------------------- profile

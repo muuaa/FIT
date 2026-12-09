@@ -1,3 +1,6 @@
+import { whenText } from '@/components/ui/When';
+import { stampOf } from '@/lib/localDb';
+import { todayISO } from '@/lib/date';
 import { Check, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { sendActivity } from '@/lib/activity';
 import { useState } from 'react';
@@ -81,6 +84,7 @@ export function ChoresPage() {
                   <span className={cn('block text-xs', days < 0 ? 'text-danger' : days === 0 ? 'text-steps' : 'text-ink-3')}>
                     {days < 0 ? t('{n} days late', { n: -days }) : days === 0 ? t('Due today') : tn(days, 'In {n} day', 'In {n} days')}
                     {turn && ` · ${turn === meId && name(turn) === t('You') ? t('Your turn') : t('{name}’s turn', { name: name(turn) })}`}
+                    {c.last_done && c.last_by && stampOf(c, 'last_done') && ` · ${t('last done by {name} {when}', { name: name(c.last_by), when: whenText(stampOf(c, 'last_done'), todayISO()) })}`}
                   </span>
                 </span>
                 {days <= 0 && (

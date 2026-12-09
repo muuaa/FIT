@@ -4,6 +4,8 @@
  * are read straight from the server (each of you can read the other's synced data).
  */
 import { sleptMin } from '@/lib/life';
+import { whenText } from '@/components/ui/When';
+import { stampLog, stampOf } from '@/lib/localDb';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronDown, ChevronUp, HeartHandshake } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
@@ -124,7 +126,10 @@ export function OtherFuel({ date }: { date: string }) {
   const food = pick<FoodEntry>(data, 'food_entries');
   const kcal = food.reduce((s, f) => s + (f.kcal || 0), 0);
   const protein = food.reduce((s, f) => s + (f.protein_g || 0), 0);
-  const water = pick<WaterDay>(data, 'water_days')[0]?.ml ?? 0;
+  const waterRow = pick<WaterDay>(data, 'water_days')[0];
+  const water = waterRow?.ml ?? 0;
+  const waterLast = stampLog(waterRow, 'ml').filter(([, d]) => d > 0).pop()?.[0] ?? stampOf(waterRow, 'ml');
+  const suppLogs = pick<SupplementLog>(data, 'supplement_logs');
   const supps = pick<Supplement>(data, 'supplements').filter((s) => s.active);
   const taken = new Set(pick<SupplementLog>(data, 'supplement_logs').map((l) => l.supplement_id));
   return (
@@ -145,15 +150,30 @@ export function OtherFuel({ date }: { date: string }) {
             <Line
               label={t('Water')}
               value={`${round1(water / 1000)} L`}
-              sub={p.water_target_ml ? `/ ${round1(p.water_target_ml / 1000)} L` : undefined}
+              sub={`${p.water_target_ml ? `/ ${round1(p.water_target_ml / 1000)} L` : ''}${waterLast ? ` · ${t('last {time}', { time: whenText(waterLast, date) })}` : ''}`}
             />
-            {supps.length > 0 && <Line label={t('Supplements')} value={`${supps.filter((s) => taken.has(s.id)).length}/${supps.length}`} />}
+            {supps.length > 0 && (
+              <Line
+                label={t('Supplements')}
+                value={`${supps.filter((s) => taken.has(s.id)).length}/${supps.length}`}
+                sub={
+                  suppLogs.length
+                    ? suppLogs
+                        .filter((l) => l.taken_at)
+                        .sort((a, b) => a.taken_at.localeCompare(b.taken_at))
+                        .map((l) => `${supps.find((s) => s.id === l.supplement_id)?.name ?? ''} ${whenText(l.taken_at, date)}`)
+                        .filter((x) => x.trim())
+                        .join(' · ')
+                    : undefined
+                }
+              />
+            )}
           </div>
           {food.length > 0 && (
             <p className="mt-2 line-clamp-3 text-xs text-ink-3">
               {food
                 .sort((a, b) => a.created_at.localeCompare(b.created_at))
-                .map((f) => f.name)
+                .map((f) => `${f.name}${f.created_at ? ` ${whenText(f.created_at, date)}` : ''}`)
                 .join(' · ')}
             </p>
           )}
@@ -333,6 +353,7 @@ export function OtherMood({ date }: { date: string }) {
             ))}
           </div>
           {c.note && <p className="mt-2 whitespace-pre-wrap break-words text-sm text-ink-2">{c.note}</p>}
+          {stampOf(c, '_') && <p className="tabular mt-1.5 text-xs text-ink-3">{t('Checked in at {time}', { time: whenText(stampOf(c, '_'), date) })}</p>}
         </>
       )}
     </OtherCard>
@@ -360,8 +381,10 @@ export function OtherPlan({ date }: { date: string }) {
       ) : (
         <div className="divide-y divide-white/[0.05]">
           {routines.map((r) => {
-            const done = logs.find((l) => l.routine_id === r.id)?.done.length ?? 0;
-            return <Line key={r.id} label={`${r.emoji} ${r.name}`} value={`${done}/${r.steps.length}`} />;
+            const log = logs.find((l) => l.routine_id === r.id);
+            const done = log?.done.length ?? 0;
+            const last = (log?.done ?? []).map((i) => stampOf(log, `done[]${i}`)).filter((x): x is string => Boolean(x)).sort().pop();
+            return <Line key={r.id} label={`${r.emoji} ${r.name}`} value={`${done}/${r.steps.length}`} sub={last ? whenText(last, date) : undefined} />;
           })}
         </div>
       )}
@@ -421,7 +444,11 @@ export function OtherRoutines({ date }: { date: string }) {
       const [all, logs] = await Promise.all([fetchRows(w.id, ['routines']), fetchRows(w.id, ['routine_logs'], date)]);
       const routines = pick<Routine>(all, 'routines').sort((a, b) => a.position - b.position);
       const done = pick<RoutineLog>(logs, 'routine_logs');
-      return routines.map((r) => ({ ...r, done: done.find((l) => l.routine_id === r.id)?.done.length ?? 0 }));
+      return routines.map((r) => {
+        const log = done.find((l) => l.routine_id === r.id);
+        const last = (log?.done ?? []).map((i) => stampOf(log, `done[]${i}`)).filter((x): x is string => Boolean(x)).sort().pop() ?? null;
+        return { ...r, done: log?.done.length ?? 0, last };
+      });
     },
     [date],
   );
@@ -433,6 +460,7 @@ export function OtherRoutines({ date }: { date: string }) {
         {data.map((r) => (
           <span key={r.id} className="tabular text-sm text-ink-2">
             {r.emoji} {r.name} <span className={r.done >= r.steps.length ? 'font-semibold text-us' : 'text-ink-3'}>{r.done >= r.steps.length ? '✓' : `${r.done}/${r.steps.length}`}</span>
+            {r.last && <span className="ms-1 text-xs text-ink-3">{whenText(r.last, date)}</span>}
           </span>
         ))}
       </div>

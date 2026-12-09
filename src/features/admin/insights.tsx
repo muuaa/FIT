@@ -1,5 +1,7 @@
 import { Award, CalendarRange, Lightbulb, TrendingDown, TrendingUp } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { Segmented } from '@/components/ui/Segmented';
+import { daysBack, FuelDetail, HabitsDetail, MoneyDetail, MoodDetail, PrayersDetail, SleepDetail, TrainingDetail } from './insightsDetail';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Card } from '@/components/ui/Card';
 import { useHomeSettings } from '@/hooks/useHome';
@@ -28,6 +30,9 @@ function useAll() {
     journal: useTable('journal').data ?? [],
     weights: useTable('bodyweight_logs').data ?? [],
     goals: useTable('goals').data ?? [],
+    islam: useTable('islam_days').data ?? [],
+    periods: useTable('period_days').data ?? [],
+    food: useTable('food_entries').data ?? [],
   };
 }
 
@@ -53,6 +58,18 @@ function weekStats(d: Data, days: string[]) {
     spent: d.expenses.filter((e) => set.has(e.date)).reduce((a, e) => a + e.amount, 0),
     focus: d.focus.filter((f) => set.has(f.date)).reduce((a, f) => a + f.minutes, 0),
     todos: d.todos.filter((x) => x.done_at && set.has(x.done_at.slice(0, 10))).length,
+    prayers: (() => {
+      const excused = new Set(d.periods.map((p) => p.date));
+      const counted = days.filter((x) => !excused.has(x));
+      if (!counted.length || !d.islam.some((r) => set.has(r.date))) return null;
+      const got = d.islam.filter((r) => set.has(r.date) && !excused.has(r.date)).reduce((a, r) => a + Object.values(r.prayers ?? {}).filter(Boolean).length, 0);
+      return (got / (counted.length * 5)) * 100;
+    })(),
+    kcal: (() => {
+      const f = d.food.filter((x) => set.has(x.date));
+      const ds = new Set(f.map((x) => x.date));
+      return ds.size ? f.reduce((a, x) => a + (x.kcal || 0), 0) / ds.size : null;
+    })(),
   };
 }
 
@@ -71,18 +88,20 @@ function Row({ label, now, prev, fmt, higherIsBetter = true }: { label: string; 
   );
 }
 
-function WeeklyReview({ d }: { d: Data }) {
+function WeeklyReview({ d, n }: { d: Data; n: number }) {
   const today = useToday();
   const home = useHomeSettings();
-  const now = weekStats(d, range(today, 7));
-  const prev = weekStats(d, range(addDays(today, -7), 7));
+  const now = weekStats(d, range(today, n));
+  const prev = weekStats(d, range(addDays(today, -n), n));
   return (
-    <Card title={t('Last 7 days')} icon={CalendarRange} accent="var(--color-accent)" action={<span className="text-[11px] text-ink-3">{t('vs week before')}</span>}>
+    <Card title={t('Last {n} days', { n })} icon={CalendarRange} accent="var(--color-accent)" action={<span className="text-[11px] text-ink-3">{t('vs the {n} days before', { n })}</span>}>
       <div className="divide-y divide-white/[0.05]">
         <Row label={t('Habits done')} now={now.habits} prev={prev.habits} fmt={(v) => `${Math.round(v)}%`} />
         <Row label={t('Average sleep')} now={now.sleep} prev={prev.sleep} fmt={(v) => hm(v)} />
         <Row label={t('Average mood')} now={now.mood} prev={prev.mood} fmt={(v) => `${round1(v)}/5`} />
         <Row label={t('Water per day')} now={now.water} prev={prev.water} fmt={(v) => `${round1(v / 1000)} L`} />
+        <Row label={t('Prayers prayed')} now={now.prayers} prev={prev.prayers} fmt={(v) => `${Math.round(v)}%`} />
+        <Row label={t('Calories per day')} now={now.kcal} prev={prev.kcal} fmt={(v) => Math.round(v).toLocaleString()} higherIsBetter={false} />
         <Row label={t('Workouts')} now={now.workouts} prev={prev.workouts} fmt={(v) => String(v)} />
         <Row label={t('To-dos done')} now={now.todos} prev={prev.todos} fmt={(v) => String(v)} />
         <Row label={t('Spent')} now={now.spent} prev={prev.spent} fmt={(v) => money(Math.round(v), home.currency)} higherIsBetter={false} />
@@ -250,11 +269,45 @@ function Achievements({ d }: { d: Data }) {
 
 export function InsightsPage() {
   const d = useAll();
+  const today = useToday();
+  const [n, setN] = useState<number>(() => {
+    try {
+      return Number(localStorage.getItem('fit.insights.n')) || 7;
+    } catch {
+      return 7;
+    }
+  });
+  const pick = (v: number) => {
+    setN(v);
+    try {
+      localStorage.setItem('fit.insights.n', String(v));
+    } catch {
+      /* fine */
+    }
+  };
+  const days = daysBack(today, n);
   return (
     <>
       <PageHeader title={t('Insights')} back="/life" />
       <div className="space-y-3">
-        <WeeklyReview d={d} />
+        <Segmented
+          value={n}
+          onChange={pick}
+          accent="var(--color-accent)"
+          options={[
+            { value: 7, label: t('7 days') },
+            { value: 30, label: t('30 days') },
+            { value: 90, label: t('90 days') },
+          ]}
+        />
+        <WeeklyReview d={d} n={n} />
+        <SleepDetail days={days} />
+        <HabitsDetail days={days} today={today} />
+        <PrayersDetail days={days} />
+        <MoodDetail days={days} />
+        <FuelDetail days={days} />
+        <TrainingDetail days={days} />
+        <MoneyDetail days={days} />
         <Patterns d={d} />
         <YearInPixels d={d} />
         <Achievements d={d} />

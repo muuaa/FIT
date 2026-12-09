@@ -2,6 +2,8 @@
  * Jumu'ah: Surah Al-Kahf and the Friday sunnahs. Shows on Friday, and from Maghrib on Thursday
  * (Friday begins at sunset, and Al-Kahf can be read from then). Ticks are saved on Friday's day.
  */
+import { When, whenText } from '@/components/ui/When';
+import { stampOf } from '@/lib/localDb';
 import { BookOpen, Check } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { tick } from '@/lib/alerts';
@@ -35,7 +37,7 @@ export function FridayCard({ friday }: { friday: string }) {
   const theirCount = [theirs?.kahf, theirs?.friday?.ghusl, theirs?.friday?.early, theirs?.friday?.salawat, theirs?.friday?.dua].filter(Boolean).length;
   const myCount = [mine?.kahf, f.ghusl, f.early, f.salawat, f.dua].filter(Boolean).length;
 
-  const Row = ({ on, onTap, emoji, title, sub }: { on: boolean; onTap: () => void; emoji: string; title: string; sub?: string }) => (
+  const Row = ({ on, onTap, emoji, title, sub, path }: { on: boolean; onTap: () => void; emoji: string; title: string; sub?: string; path: string }) => (
     <button
       type="button"
       disabled={!canWrite}
@@ -51,6 +53,7 @@ export function FridayCard({ friday }: { friday: string }) {
         <span className="block text-sm font-semibold">{title}</span>
         {sub && <span className="block text-xs text-ink-3">{sub}</span>}
       </span>
+      {on && <When row={mine} path={path} date={friday} className="text-islam" />}
       <span className={cn('grid size-6 shrink-0 place-items-center rounded-full', on ? 'bg-islam text-bg' : 'border border-white/20')}>{on && <Check size={14} strokeWidth={3} />}</span>
     </button>
   );
@@ -65,7 +68,7 @@ export function FridayCard({ friday }: { friday: string }) {
             <span className="block text-[15px] font-semibold">
               {t('Surah Al-Kahf')} <span className="ms-1 font-quran text-sm font-normal text-ink-2" lang="ar">سورة الكهف</span>
             </span>
-            <span className="block text-xs text-ink-3">{t('Light for you between the two Fridays (al-Hakim).')}</span>
+            <span className="block text-xs text-ink-3">{mine?.kahf && whenText(stampOf(mine, 'kahf'), friday) ? t('Read at {time}', { time: whenText(stampOf(mine, 'kahf'), friday) }) : t('Light for you between the two Fridays (al-Hakim).')}</span>
           </span>
           <button
             type="button"
@@ -101,17 +104,20 @@ export function FridayCard({ friday }: { friday: string }) {
           <span className="text-lg">🤍</span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold">{t('Salawat on the Prophet ﷺ')}</span>
-            <span className="block text-xs text-ink-3">{t('Tap to count · send a lot today')}</span>
+            <span className="block text-xs text-ink-3">
+              {f.salawat && whenText(stampOf(mine, 'friday.salawat'), friday) ? t('Reached at {time}', { time: whenText(stampOf(mine, 'friday.salawat'), friday) }) : t('Tap to count · send a lot today')}
+            </span>
           </span>
           <span className="tabular text-sm font-semibold" style={{ color: f.salawat ? ACCENT : undefined }}>
             {salawat}/{SALAWAT_GOAL}
           </span>
         </button>
-        <Row on={Boolean(f.ghusl)} onTap={() => set('ghusl', !f.ghusl)} emoji="🚿" title={t('Ghusl, siwak & perfume')} sub={t('Clean, best clothes')} />
-        <Row on={Boolean(f.early)} onTap={() => set('early', !f.early)} emoji="🕌" title={t('Go early to Jumu’ah')} sub={pt.times ? t('Khutbah around {time}', { time: clock(pt.times.dhuhr) }) : t('And listen to the khutbah')} />
+        <Row on={Boolean(f.ghusl)} onTap={() => set('ghusl', !f.ghusl)} path="friday.ghusl" emoji="🚿" title={t('Ghusl, siwak & perfume')} sub={t('Clean, best clothes')} />
+        <Row on={Boolean(f.early)} onTap={() => set('early', !f.early)} path="friday.early" emoji="🕌" title={t('Go early to Jumu’ah')} sub={pt.times ? t('Khutbah around {time}', { time: clock(pt.times.dhuhr) }) : t('And listen to the khutbah')} />
         <Row
           on={Boolean(f.dua)}
           onTap={() => set('dua', !f.dua)}
+          path="friday.dua"
           emoji="🤲"
           title={t('Du’a in the last hour')}
           sub={lastHour ? t('{from}–{to}, before Maghrib: the hour du’a is answered', { from: clock(lastHour.from), to: clock(lastHour.to) }) : t('The hour before Maghrib: the hour du’a is answered')}
@@ -119,7 +125,7 @@ export function FridayCard({ friday }: { friday: string }) {
       </div>
       {right && (
         <p className="mt-3 rounded-2xl bg-white/[0.035] px-3 py-2 text-xs text-ink-3">
-          {right.name}: {theirs?.kahf ? <span className="text-us">{t('Al-Kahf ✓')}</span> : t('Al-Kahf not yet')} · {theirCount}/5
+          {right.name}: {theirs?.kahf ? <span className="text-us">{t('Al-Kahf ✓')} {whenText(stampOf(theirs, 'kahf'), friday)}</span> : t('Al-Kahf not yet')} · {theirCount}/5
         </p>
       )}
     </Card>

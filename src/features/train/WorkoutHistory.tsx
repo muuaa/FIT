@@ -6,6 +6,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { Empty, Spinner, Stat } from '@/components/ui/States';
 import { useDeleteWorkout, useSessionDetail, useWorkoutHistory, type HistoryItem } from '@/hooks/useWorkouts';
 import { relativeDay } from '@/lib/date';
+import { whenText } from '@/components/ui/When';
 import { formatClock, round1 } from '@/lib/format';
 import { dayLabel } from '@/lib/split';
 
@@ -97,7 +98,15 @@ export function WorkoutHistory({ limit = 15 }: { limit?: number }) {
                 {dayLabel(w.day_type)}
               </span>
               <div className="min-w-0 flex-1">
-                <div className="text-sm font-medium">{relativeDay(w.date)}</div>
+                <div className="text-sm font-medium">
+                  {relativeDay(w.date)}
+                  {w.started_at && (
+                    <span className="tabular ms-1.5 text-xs font-normal text-ink-3">
+                      {whenText(w.started_at, w.date)}
+                      {w.ended_at ? `–${whenText(w.ended_at, w.date)}` : ''}
+                    </span>
+                  )}
+                </div>
                 <div className="tabular truncate text-xs text-ink-3">
                   {tn(w.exerciseCount, '{n} exercise', '{n} exercises')} · {tn(w.setCount, '{n} set', '{n} sets')} · {w.volumeKg.toLocaleString()} kg
                 </div>
