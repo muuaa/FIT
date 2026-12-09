@@ -15,6 +15,7 @@ import { LearningCard } from '@/features/life/learning';
 import { ReviewCard } from './review';
 import { TogetherTiles } from './collections';
 import { PicsCard } from './pics';
+import { ActivityCard } from './activity';
 
 function Avatar({ name, accent }: { name: string; accent: string }) {
   return (
@@ -73,6 +74,7 @@ export function UsPage() {
         </section>
 
         <NudgeBarCard />
+        <ActivityCard />
         <PicsCard />
         <TogetherTiles />
         <SideBySide />
