@@ -453,7 +453,7 @@ export interface IslamDay {
   kahf?: boolean;
   friday?: Partial<Record<'ghusl' | 'early' | 'salawat' | 'dua', boolean>>;
   /** Azkar sets finished today. */
-  azkar: Partial<Record<'wakeup' | 'morning' | 'evening' | 'prayer' | 'sleep', boolean>>;
+  azkar: Partial<Record<'wakeup' | 'morning' | 'evening' | 'prayer' | 'sleep' | 'duha' | 'qiyam', boolean>>;
   /** How far into each zikr (`set.id` → count). */
   counts: Record<string, number>;
   /** Quran pages read today. */

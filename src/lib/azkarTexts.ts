@@ -214,12 +214,66 @@ const SLEEP: Zikr[] = [
   },
 ];
 
+/**
+ * After Duha. Only one zikr is narrated specifically after Duha: ʿAʾishah said the Prophet ﷺ prayed
+ * Duha and then said this a hundred times (al-Adab al-Mufrad 619; chain graded sahih by al-Albani).
+ * Some narrations end "at-Tawwab al-Ghafur"; al-Adab al-Mufrad has "at-Tawwab ar-Rahim".
+ */
+const DUHA: Zikr[] = [
+  {
+    id: 'd1',
+    ar: 'اللَّهُمَّ اغْفِرْ لِي، وَتُبْ عَلَيَّ، إِنَّكَ أَنْتَ التَّوَّابُ الرَّحِيمُ',
+    en: 'O Allah, forgive me and accept my repentance. You are the Accepter of repentance, the Most Merciful.',
+    count: 100,
+    source: 'Al-Bukhari (al-Adab al-Mufrad), an-Nasa’i · sahih',
+    virtue: 'ʿAʾishah: the Prophet ﷺ prayed Duha, then said this until he had said it a hundred times. It is the only zikr narrated specifically after Duha.',
+  },
+];
+
+/**
+ * After Qiyam and Witr. The night prayer ends with Witr, and what is narrated is at its end: ʿAli's
+ * dua at the end of Witr, and "Subhan al-Malik al-Quddus" three times after its salam. Seeking
+ * forgiveness before dawn is praised in the Quran (adh-Dhariyat 51:18, Al ʿImran 3:17) and the
+ * last third of the night is when Allah asks who will seek His forgiveness (al-Bukhari, Muslim);
+ * it has no fixed number.
+ * Left out: the ending "Rabb al-mala'ikati war-ruh", found only in ad-Daraqutni, whose
+ * authenticity scholars dispute.
+ */
+const QIYAM: Zikr[] = [
+  {
+    id: 'q1',
+    ar: 'اللَّهُمَّ إِنِّي أَعُوذُ بِرِضَاكَ مِنْ سَخَطِكَ، وَبِمُعَافَاتِكَ مِنْ عُقُوبَتِكَ، وَأَعُوذُ بِكَ مِنْكَ، لَا أُحْصِي ثَنَاءً عَلَيْكَ، أَنْتَ كَمَا أَثْنَيْتَ عَلَىٰ نَفْسِكَ',
+    en: 'O Allah, I seek refuge in Your pleasure from Your anger, in Your pardon from Your punishment, and in You from You. I cannot count Your praises; You are as You have praised Yourself.',
+    count: 1,
+    source: 'Abu Dawud, at-Tirmidhi, an-Nasa’i, Ibn Majah · sahih',
+    virtue: 'ʿAli: the Prophet ﷺ said it at the end of his Witr. Most scholars explain this as before the salam (in the last sujood or after the tashahhud).',
+  },
+  {
+    id: 'q2',
+    ar: 'سُبْحَانَ الْمَلِكِ الْقُدُّوسِ',
+    en: 'Glory be to the King, the Most Holy. Raise your voice and draw it out on the third time.',
+    count: 3,
+    source: 'Abu Dawud, an-Nasa’i · sahih',
+    virtue: 'When the Prophet ﷺ gave the salam of Witr, he said it three times, raising his voice on the third (an-Nasa’i).',
+  },
+  {
+    id: 'q3',
+    ar: 'أَسْتَغْفِرُ اللَّهَ',
+    en: 'I seek Allah’s forgiveness. Before dawn, ask forgiveness as much as you can: there is no fixed number.',
+    count: 1,
+    source: 'Quran 51:18, 3:17 · al-Bukhari, Muslim',
+    virtue: '“And before dawn they would seek forgiveness” (adh-Dhariyat 51:18). In the last third of the night Allah says: who will ask My forgiveness, that I may forgive him?',
+  },
+];
+
 /** The sets you can read in the app. Morning starts with the wake-up azkar. */
 export const AZKAR_TEXTS: Record<Exclude<AzkarSet, 'wakeup'>, Zikr[]> = {
   morning: [...WAKEUP, ...morningEvening('m')],
   evening: morningEvening('e'),
   prayer: AFTER_PRAYER,
   sleep: SLEEP,
+  duha: DUHA,
+  qiyam: QIYAM,
 };
 export type ReadableSet = keyof typeof AZKAR_TEXTS;
 export const isReadable = (s: string): s is ReadableSet => s in AZKAR_TEXTS;

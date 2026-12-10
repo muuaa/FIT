@@ -132,7 +132,7 @@ export type PrayerKey = (typeof PRAYERS)[number]['key'];
 /** Prayers with a regular (rawatib) sunnah: all but Asr. */
 export const SUNNAH = PRAYERS.filter((p) => p.sunnah);
 
-export type AzkarSet = 'wakeup' | 'morning' | 'evening' | 'prayer' | 'sleep';
+export type AzkarSet = 'wakeup' | 'morning' | 'evening' | 'prayer' | 'sleep' | 'duha' | 'qiyam';
 
 /** Azkar you tick off each day (the text is in your own app). */
 export const AZKAR: Record<AzkarSet, { title: string; ar: string; emoji: string }> = {
@@ -141,6 +141,8 @@ export const AZKAR: Record<AzkarSet, { title: string; ar: string; emoji: string 
   evening: { title: 'Evening azkar', ar: 'أذكار المساء', emoji: '🌇' },
   prayer: { title: 'After prayer', ar: 'أذكار بعد الصلاة', emoji: '🤲' },
   sleep: { title: 'Before sleep azkar', ar: 'أذكار النوم', emoji: '🌙' },
+  duha: { title: 'After Duha', ar: 'بعد صلاة الضحى', emoji: '☀️' },
+  qiyam: { title: 'After Qiyam & Witr', ar: 'بعد قيام الليل والوتر', emoji: '🌌' },
 };
 /** The azkar card's sets (after-prayer azkar are ticked with each prayer instead). */
 /** One tick covers waking up and the morning azkar together. */
