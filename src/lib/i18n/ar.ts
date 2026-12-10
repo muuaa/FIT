@@ -1194,4 +1194,8 @@ export const AR: Record<string, string> = {
   "Breakfast": "الفطور",
   "Lunch": "الغداء",
   "Dinner": "العشاء",
+  "After Duha": "بعد الضحى",
+  "After Qiyam & Witr": "بعد القيام والوتر",
+  "Azkar after Duha": "أذكار بعد الضحى",
+  "Azkar after Qiyam & Witr": "أذكار بعد القيام والوتر",
 };

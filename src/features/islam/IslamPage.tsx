@@ -347,8 +347,8 @@ export function IslamPage() {
         {/* azkar: open to read and count; the circle ticks it off quickly */}
         <Card title={t('Azkar')} icon={Sparkles} accent={ACCENT}>
           <div className="grid grid-cols-2 gap-2">
-            {/* after-prayer azkar follow the prayers, so they're excused on period days too */}
-            {(['morning', 'evening', 'prayer', 'sleep'] as const).filter((s) => !(s === 'prayer' && period.on)).map((s) => {
+            {/* after-prayer azkar (and after Duha and Qiyam) follow the prayers, so they're excused on period days too */}
+            {(['morning', 'evening', 'prayer', 'sleep', 'duha', 'qiyam'] as const).filter((s) => !((s === 'prayer' || s === 'duha' || s === 'qiyam') && period.on)).map((s) => {
               const a = AZKAR[s];
               const forPrayer = s === 'prayer' ? currentPrayer : undefined;
               const on = s === 'prayer' ? Boolean(mine?.afterAzkar?.[currentPrayer]) : Boolean(mine?.azkar[s]);
