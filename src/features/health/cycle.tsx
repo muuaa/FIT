@@ -8,10 +8,11 @@ import { shortDate } from '@/lib/date';
 import { t } from '@/lib/i18n';
 import { usePartnerStore } from '@/lib/partner';
 import { supabase } from '@/lib/supabase';
-import type { PeriodDay } from '@/types/db';
+import { onPeriodOn } from '@/lib/cycle';
+import type { CycleDay, PeriodDay, Profile } from '@/types/db';
 import { PERIOD, PHASES, useCycleData, useCycleModel } from './CyclePage';
 
-/** The partner's period days (their own records; you can read them). */
+/** The partner's period days, ended marks and usual length (their own records; you can read them). */
 function usePartnerCycle() {
   const partner = usePartnerStore((s) => s.partner);
   return useQuery({
@@ -20,23 +21,25 @@ function usePartnerCycle() {
     staleTime: 5 * 60_000,
     queryFn: async () => {
       const since = new Date(Date.now() - 200 * 86_400_000).toISOString().slice(0, 10);
-      const { data, error } = await supabase!
-        .from('records')
-        .select('data')
-        .eq('user_id', partner!.id)
-        .eq('tbl', 'period_days')
-        .eq('deleted', false)
-        .gte('data->>date', since);
-      if (error) throw new Error(error.message);
-      return (data ?? []).map((r) => r.data as PeriodDay);
+      const [days, prof] = await Promise.all([
+        supabase!.from('records').select('tbl,data').eq('user_id', partner!.id).eq('deleted', false).in('tbl', ['period_days', 'cycle_days']).gte('data->>date', since),
+        supabase!.from('records').select('data').eq('user_id', partner!.id).eq('tbl', 'profile').eq('deleted', false).maybeSingle(),
+      ]);
+      if (days.error) throw new Error(days.error.message);
+      const rows = days.data ?? [];
+      return {
+        periods: rows.filter((r) => r.tbl === 'period_days').map((r) => (r.data as PeriodDay).date),
+        ended: rows.filter((r) => r.tbl === 'cycle_days' && (r.data as CycleDay).ended).map((r) => (r.data as CycleDay).date),
+        periodLen: ((prof.data?.data ?? {}) as Partial<Profile>).period_len,
+      };
     },
   });
 }
 
-/** Your partner has a period day logged on `date` (so their prayers are excused). */
+/** Your partner is on their period on `date` (so their prayers are excused), even before their app saved today. */
 export function usePartnerOnPeriod(date: string): boolean {
   const { data } = usePartnerCycle();
-  return Boolean(data?.some((d) => d.date === date));
+  return Boolean(data && onPeriodOn(data.periods, data.ended, date, data.periodLen));
 }
 
 export function CycleCard() {
