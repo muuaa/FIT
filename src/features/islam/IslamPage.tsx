@@ -11,6 +11,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { useSession } from '@/features/auth/session';
 import { useProfile } from '@/hooks/useProfile';
 import { usePeriodEnded } from '@/lib/cycleAuto';
+import { onPeriodOn } from '@/lib/cycle';
 import { useTable, useTableActions, useTableEveryone } from '@/hooks/useTable';
 import { usePartnerOnPeriod } from '@/features/health/cycle';
 import { usePrayerDay, useToday } from '@/hooks/useToday';
@@ -79,10 +80,17 @@ export function useIslamDay(date: string) {
 function usePeriodToday(today: string) {
   const { data: profile } = useProfile();
   const { data: rows = [] } = useTable('period_days');
+  const { data: logs = [] } = useTable('cycle_days');
   const actions = useTableActions('period_days');
   const ended = usePeriodEnded();
   const viewing = usePartnerStore((s) => s.viewing);
-  const on = rows.some((r) => r.date === today);
+  // Their own rows while viewing your partner, so they're excused on your screen too.
+  const on = onPeriodOn(
+    rows.map((r) => r.date),
+    logs.filter((c) => c.ended).map((c) => c.date),
+    today,
+    profile?.period_len,
+  );
   return {
     on,
     viewing,
@@ -386,7 +394,7 @@ export function IslamPage() {
                   </div>
                   <div className="mt-1.5 flex items-center justify-between text-[11px]">
                     <span className={on ? 'font-semibold text-islam' : 'text-ink-3'}>{on ? (whenText(stampOf(mine, stampPath), today) ? `${t('Done')} · ${whenText(stampOf(mine, stampPath), today)}` : t('Done')) : prog.done ? t('{n} of {of}', { n: prog.done, of: prog.of }) : t('Read · {n}', { n: prog.of })}</span>
-                    {right && <span className={theirsOn ? 'text-us' : 'text-ink-3'}>{right.name} {theirsOn ? whenText(stampOf(theirs, stampPath), today) || '✓' : '…'}</span>}
+                    {right && <span className={theirsOn ? 'text-us' : 'text-ink-3'}>{right.name} {theirsOn ? whenText(stampOf(theirs, stampPath), today) || '✓' : theirExcused && (s === 'prayer' || s === 'duha' || s === 'qiyam') ? '🌸' : '…'}</span>}
                   </div>
                 </Link>
               );
