@@ -289,8 +289,10 @@ final class Health {
         for (SleepSessionRecord r : use) all.addAll(r.getStages());
         all.sort(Comparator.comparing(SleepSessionRecord.Stage::getStartTime));
         for (SleepSessionRecord.Stage st : all) {
-            long from = java.time.Duration.between(start, st.getStartTime()).toMinutes();
-            long len = java.time.Duration.between(st.getStartTime(), st.getEndTime()).toMinutes();
+            // Round each stage's start and end against bedtime (not each length on its own), so lengths
+            // add up to the real total instead of losing up to a minute per stage.
+            long from = Math.round(java.time.Duration.between(start, st.getStartTime()).getSeconds() / 60.0);
+            long len = Math.round(java.time.Duration.between(start, st.getEndTime()).getSeconds() / 60.0) - from;
             if (len <= 0) continue;
             int type = st.getType();
             boolean isAwake = type == SleepSessionRecord.StageType.STAGE_TYPE_AWAKE
