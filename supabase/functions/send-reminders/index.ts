@@ -273,6 +273,8 @@ interface IslamState {
   hanafi: boolean;
   day: Record<string, unknown>;
   excused: boolean;
+  /** Goes to Jumu'ah (men): women get Dhuhr and no Jumu'ah reminder. */
+  jumuah: boolean;
 }
 const islamCache = new Map<string, Promise<IslamState>>();
 function islamState(userId: string, date: string): Promise<IslamState> {
@@ -281,10 +283,11 @@ function islamState(userId: string, date: string): Promise<IslamState> {
   return islamCache.get(k)!;
 }
 async function loadIslamState(userId: string, date: string): Promise<IslamState> {
-  const [prof, day, period] = await Promise.all([
+  const [prof, day, period, anyPeriod] = await Promise.all([
     db.from('records').select('data').eq('user_id', userId).eq('tbl', 'profile').eq('deleted', false).maybeSingle(),
     db.from('household_records').select('data').eq('tbl', 'islam_days').eq('deleted', false).eq('data->>date', date).eq('data->>by', userId).maybeSingle(),
     db.from('records').select('row_id').eq('user_id', userId).eq('tbl', 'period_days').eq('deleted', false).eq('data->>date', date).limit(1),
+    db.from('records').select('row_id').eq('user_id', userId).eq('tbl', 'period_days').eq('deleted', false).limit(1),
   ]);
   const p = (prof.data?.data ?? {}) as Record<string, unknown>;
   const place = p.prayer_place as PrayerPlace | null | undefined;
@@ -294,6 +297,8 @@ async function loadIslamState(userId: string, date: string): Promise<IslamState>
     hanafi: Boolean(p.asr_hanafi),
     day: (day.data?.data ?? {}) as Record<string, unknown>,
     excused: (period.data ?? []).length > 0,
+    // Jumu'ah at the mosque isn't required of women (Abu Dawud 1067): someone who tracks a cycle prays Dhuhr.
+    jumuah: !(Boolean(p.track_cycle) || (anyPeriod.data ?? []).length > 0),
   };
 }
 
@@ -318,7 +323,7 @@ function islamEvents(r: Reminder, s: IslamState, date: string, wd: number, tz: s
     for (const k of list) {
       const at = t[k as keyof typeof t];
       if (at === undefined || !PRAYER_NAMES[k]) continue;
-      const name = wd === 5 && k === 'dhuhr' ? 'Jumu’ah' : PRAYER_NAMES[k];
+      const name = wd === 5 && k === 'dhuhr' && s.jumuah ? 'Jumu’ah' : PRAYER_NAMES[k];
       out.push({
         key: `p-${k}`,
         time: hhmm(at - before),
@@ -338,7 +343,7 @@ function islamEvents(r: Reminder, s: IslamState, date: string, wd: number, tz: s
       out.push({ key: 'a-sleep', time: o.sleep, title: '🌙 Before sleep', body: 'Ayat al-Kursi, the last verses of al-Baqarah and the sleep azkar.', url: '/FIT/islam/azkar/sleep', done: () => Boolean(day.azkar?.sleep) });
   }
   if (r.kind === 'friday' && wd === 5) {
-    if (o.jumuah !== false)
+    if (o.jumuah !== false && s.jumuah)
       out.push({ key: 'f-jumuah', time: hhmm(t.dhuhr - 75), title: '🕌 Jumu’ah today', body: `Ghusl, best clothes and go early. Khutbah around ${ampm(t.dhuhr)}.`, url: '/FIT/islam', done: () => Boolean(day.friday?.early) });
     const kahf = typeof o.kahf === 'string' && /^\d\d:\d\d$/.test(o.kahf) ? o.kahf : '10:00';
     if (o.kahf !== false)
