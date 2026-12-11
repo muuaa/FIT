@@ -34,7 +34,7 @@ const ISLAM: Record<string, string> = {
   quranToday: 'Read Quran',
   kahf: 'Read Al-Kahf',
 };
-const AZKAR: Record<string, string> = { morning: 'Morning azkar', evening: 'Evening azkar', sleep: 'Sleep azkar', wakeup: 'Waking-up azkar' };
+const AZKAR: Record<string, string> = { morning: 'Morning azkar', evening: 'Evening azkar', sleep: 'Sleep azkar', wakeup: 'Waking-up azkar', duha: 'Azkar after Duha', qiyam: 'Azkar after Qiyam & Witr' };
 const humanize = (s: string) => s.replace(/[_.]/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^\w/, (c) => c.toUpperCase());
 const localDay = (iso: string) => {
   const d = new Date(iso);

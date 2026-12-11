@@ -11,12 +11,14 @@ import { Sheet } from '@/components/ui/Sheet';
 import { useSession } from '@/features/auth/session';
 import { useProfile } from '@/hooks/useProfile';
 import { usePeriodEnded } from '@/lib/cycleAuto';
+import { onPeriodOn } from '@/lib/cycle';
 import { useTable, useTableActions, useTableEveryone } from '@/hooks/useTable';
 import { usePartnerOnPeriod } from '@/features/health/cycle';
 import { usePrayerDay, useToday } from '@/hooks/useToday';
 import { parseISODate } from '@/lib/date';
 import { clock, NextPrayer, PrayerSettings, usePrayerTimes } from './PrayerTimes';
 import { FridayCard, useFridayDate } from './FridayCard';
+import { useGoesToJumuah } from './jumuah';
 import { AZKAR_TEXTS, type ReadableSet } from '@/lib/azkarTexts';
 import type { PrayerKey } from '@/lib/islam';
 import { tick } from '@/lib/alerts';
@@ -79,10 +81,17 @@ export function useIslamDay(date: string) {
 function usePeriodToday(today: string) {
   const { data: profile } = useProfile();
   const { data: rows = [] } = useTable('period_days');
+  const { data: logs = [] } = useTable('cycle_days');
   const actions = useTableActions('period_days');
   const ended = usePeriodEnded();
   const viewing = usePartnerStore((s) => s.viewing);
-  const on = rows.some((r) => r.date === today);
+  // Their own rows while viewing your partner, so they're excused on your screen too.
+  const on = onPeriodOn(
+    rows.map((r) => r.date),
+    logs.filter((c) => c.ended).map((c) => c.date),
+    today,
+    profile?.period_len,
+  );
   return {
     on,
     viewing,
@@ -112,7 +121,9 @@ export function IslamPage() {
   const today = usePrayerDay();
   const pt = usePrayerTimes(today);
   const friday = useFridayDate(today);
-  const isFriday = parseISODate(today).getDay() === 5;
+  // Friday's Dhuhr is Jumu'ah for those who attend it; women pray Dhuhr.
+  const goesToJumuah = useGoesToJumuah();
+  const jumuahToday = parseISODate(today).getDay() === 5 && goesToJumuah;
   // The prayer whose time has come most recently (for the after-prayer azkar).
   const currentPrayer = (pt.times ? [...PRAYERS].reverse().find((p) => pt.times![p.key] <= new Date())?.key : null) ?? (new Date().getHours() < 12 ? 'fajr' : new Date().getHours() < 15 ? 'dhuhr' : new Date().getHours() < 17 ? 'asr' : new Date().getHours() < 19 ? 'maghrib' : 'isha');
   const { mine, theirs, update, right, canWrite } = useIslamDay(today);
@@ -159,7 +170,7 @@ export function IslamPage() {
                   className={cn('press flex flex-col items-center gap-1 rounded-2xl py-2.5', on ? 'bg-islam/20 text-ink ring-1 ring-islam/60' : 'bg-white/[0.04] text-ink-2')}
                 >
                   <span className={cn('grid size-7 place-items-center rounded-full', on ? 'bg-islam text-bg' : 'border border-white/20')}>{on && <Check size={15} strokeWidth={3} />}</span>
-                  <span className="text-[11.5px] font-semibold">{isFriday && p.key === 'dhuhr' ? t('Jumu’ah') : t(p.label)}</span>
+                  <span className="text-[11.5px] font-semibold">{jumuahToday && p.key === 'dhuhr' ? t('Jumu’ah') : t(p.label)}</span>
                   <span className="text-[10px] text-ink-3" lang="ar">
                     {p.ar}
                   </span>
@@ -347,8 +358,8 @@ export function IslamPage() {
         {/* azkar: open to read and count; the circle ticks it off quickly */}
         <Card title={t('Azkar')} icon={Sparkles} accent={ACCENT}>
           <div className="grid grid-cols-2 gap-2">
-            {/* after-prayer azkar follow the prayers, so they're excused on period days too */}
-            {(['morning', 'evening', 'prayer', 'sleep'] as const).filter((s) => !(s === 'prayer' && period.on)).map((s) => {
+            {/* after-prayer azkar (and after Duha and Qiyam) follow the prayers, so they're excused on period days too */}
+            {(['morning', 'evening', 'prayer', 'sleep', 'duha', 'qiyam'] as const).filter((s) => !((s === 'prayer' || s === 'duha' || s === 'qiyam') && period.on)).map((s) => {
               const a = AZKAR[s];
               const forPrayer = s === 'prayer' ? currentPrayer : undefined;
               const on = s === 'prayer' ? Boolean(mine?.afterAzkar?.[currentPrayer]) : Boolean(mine?.azkar[s]);
@@ -386,7 +397,7 @@ export function IslamPage() {
                   </div>
                   <div className="mt-1.5 flex items-center justify-between text-[11px]">
                     <span className={on ? 'font-semibold text-islam' : 'text-ink-3'}>{on ? (whenText(stampOf(mine, stampPath), today) ? `${t('Done')} · ${whenText(stampOf(mine, stampPath), today)}` : t('Done')) : prog.done ? t('{n} of {of}', { n: prog.done, of: prog.of }) : t('Read · {n}', { n: prog.of })}</span>
-                    {right && <span className={theirsOn ? 'text-us' : 'text-ink-3'}>{right.name} {theirsOn ? whenText(stampOf(theirs, stampPath), today) || '✓' : '…'}</span>}
+                    {right && <span className={theirsOn ? 'text-us' : 'text-ink-3'}>{right.name} {theirsOn ? whenText(stampOf(theirs, stampPath), today) || '✓' : theirExcused && (s === 'prayer' || s === 'duha' || s === 'qiyam') ? '🌸' : '…'}</span>}
                   </div>
                 </Link>
               );

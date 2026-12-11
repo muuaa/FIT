@@ -131,3 +131,15 @@ export function ongoingPeriod(dates: string[], endedOn: string[], today: string,
   if (endedOn.some((d) => d > last.start)) return null;
   return { ...last, len, day };
 }
+
+/**
+ * On a period on `date` (so prayer, and everything that comes with it, is excused): a period day is
+ * logged, or a period that started is still going (it continues on its own until marked ended or
+ * the usual length is reached, but the next day is only saved once that person opens the app).
+ */
+export function onPeriodOn(dates: string[], endedOn: string[], date: string, periodLen?: number): boolean {
+  if (dates.includes(date)) return true;
+  const past = dates.filter((d) => d < date);
+  if (!past.length) return false;
+  return Boolean(ongoingPeriod(past, endedOn, date, periodLen ?? cycleStats(past, date).periodLen));
+}

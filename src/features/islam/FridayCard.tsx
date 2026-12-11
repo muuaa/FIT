@@ -12,6 +12,7 @@ import { addDays, parseISODate } from '@/lib/date';
 import { t } from '@/lib/i18n';
 import { clock, usePrayerTimes } from './PrayerTimes';
 import { useIslamDay } from './IslamPage';
+import { useGoesToJumuah, useGoesToJumuahFor } from './jumuah';
 
 const ACCENT = 'var(--color-islam)';
 const SALAWAT_GOAL = 100;
@@ -34,8 +35,13 @@ export function FridayCard({ friday }: { friday: string }) {
   const salawat = mine?.counts?.['friday.salawat'] ?? 0;
   const set = (k: 'ghusl' | 'early' | 'salawat' | 'dua', v: boolean) => update({ friday: { ...f, [k]: v } });
   const lastHour = pt.times ? { from: new Date(pt.times.maghrib.getTime() - 60 * 60_000), to: pt.times.maghrib } : null;
-  const theirCount = [theirs?.kahf, theirs?.friday?.ghusl, theirs?.friday?.early, theirs?.friday?.salawat, theirs?.friday?.dua].filter(Boolean).length;
-  const myCount = [mine?.kahf, f.ghusl, f.early, f.salawat, f.dua].filter(Boolean).length;
+  // Ghusl and going early are for those who attend Jumu'ah (Muslim 844), not women: see ./jumuah.
+  const iGo = useGoesToJumuah();
+  const theyGo = useGoesToJumuahFor(right?.id);
+  const theirCount = [theirs?.kahf, theyGo && theirs?.friday?.ghusl, theyGo && theirs?.friday?.early, theirs?.friday?.salawat, theirs?.friday?.dua].filter(Boolean).length;
+  const myCount = [mine?.kahf, iGo && f.ghusl, iGo && f.early, f.salawat, f.dua].filter(Boolean).length;
+  const myTotal = iGo ? 5 : 3;
+  const theirTotal = theyGo ? 5 : 3;
 
   const Row = ({ on, onTap, emoji, title, sub, path }: { on: boolean; onTap: () => void; emoji: string; title: string; sub?: string; path: string }) => (
     <button
@@ -59,7 +65,7 @@ export function FridayCard({ friday }: { friday: string }) {
   );
 
   return (
-    <Card title={t('Jumu’ah Mubarak')} icon={BookOpen} accent={ACCENT} action={<span className="tabular text-xs font-semibold text-ink-3">{myCount}/5</span>}>
+    <Card title={t('Jumu’ah Mubarak')} icon={BookOpen} accent={ACCENT} action={<span className="tabular text-xs font-semibold text-ink-3">{myCount}/{myTotal}</span>}>
       {/* Al-Kahf */}
       <div className={cn('rounded-2xl p-3', mine?.kahf ? 'bg-islam/15 ring-1 ring-islam/60' : 'bg-white/[0.04]')}>
         <div className="flex items-center gap-3">
@@ -112,8 +118,8 @@ export function FridayCard({ friday }: { friday: string }) {
             {salawat}/{SALAWAT_GOAL}
           </span>
         </button>
-        <Row on={Boolean(f.ghusl)} onTap={() => set('ghusl', !f.ghusl)} path="friday.ghusl" emoji="🚿" title={t('Ghusl, siwak & perfume')} sub={t('Clean, best clothes')} />
-        <Row on={Boolean(f.early)} onTap={() => set('early', !f.early)} path="friday.early" emoji="🕌" title={t('Go early to Jumu’ah')} sub={pt.times ? t('Khutbah around {time}', { time: clock(pt.times.dhuhr) }) : t('And listen to the khutbah')} />
+        {iGo && <Row on={Boolean(f.ghusl)} onTap={() => set('ghusl', !f.ghusl)} path="friday.ghusl" emoji="🚿" title={t('Ghusl, siwak & perfume')} sub={t('Clean, best clothes')} />}
+        {iGo && <Row on={Boolean(f.early)} onTap={() => set('early', !f.early)} path="friday.early" emoji="🕌" title={t('Go early to Jumu’ah')} sub={pt.times ? t('Khutbah around {time}', { time: clock(pt.times.dhuhr) }) : t('And listen to the khutbah')} />}
         <Row
           on={Boolean(f.dua)}
           onTap={() => set('dua', !f.dua)}
@@ -125,7 +131,7 @@ export function FridayCard({ friday }: { friday: string }) {
       </div>
       {right && (
         <p className="mt-3 rounded-2xl bg-white/[0.035] px-3 py-2 text-xs text-ink-3">
-          {right.name}: {theirs?.kahf ? <span className="text-us">{t('Al-Kahf ✓')} {whenText(stampOf(theirs, 'kahf'), friday)}</span> : t('Al-Kahf not yet')} · {theirCount}/5
+          {right.name}: {theirs?.kahf ? <span className="text-us">{t('Al-Kahf ✓')} {whenText(stampOf(theirs, 'kahf'), friday)}</span> : t('Al-Kahf not yet')} · {theirCount}/{theirTotal}
         </p>
       )}
     </Card>
