@@ -18,6 +18,7 @@ import { usePrayerDay, useToday } from '@/hooks/useToday';
 import { parseISODate } from '@/lib/date';
 import { clock, NextPrayer, PrayerSettings, usePrayerTimes } from './PrayerTimes';
 import { FridayCard, useFridayDate } from './FridayCard';
+import { useGoesToJumuah } from './jumuah';
 import { AZKAR_TEXTS, type ReadableSet } from '@/lib/azkarTexts';
 import type { PrayerKey } from '@/lib/islam';
 import { tick } from '@/lib/alerts';
@@ -120,7 +121,9 @@ export function IslamPage() {
   const today = usePrayerDay();
   const pt = usePrayerTimes(today);
   const friday = useFridayDate(today);
-  const isFriday = parseISODate(today).getDay() === 5;
+  // Friday's Dhuhr is Jumu'ah for those who attend it; women pray Dhuhr.
+  const goesToJumuah = useGoesToJumuah();
+  const jumuahToday = parseISODate(today).getDay() === 5 && goesToJumuah;
   // The prayer whose time has come most recently (for the after-prayer azkar).
   const currentPrayer = (pt.times ? [...PRAYERS].reverse().find((p) => pt.times![p.key] <= new Date())?.key : null) ?? (new Date().getHours() < 12 ? 'fajr' : new Date().getHours() < 15 ? 'dhuhr' : new Date().getHours() < 17 ? 'asr' : new Date().getHours() < 19 ? 'maghrib' : 'isha');
   const { mine, theirs, update, right, canWrite } = useIslamDay(today);
@@ -167,7 +170,7 @@ export function IslamPage() {
                   className={cn('press flex flex-col items-center gap-1 rounded-2xl py-2.5', on ? 'bg-islam/20 text-ink ring-1 ring-islam/60' : 'bg-white/[0.04] text-ink-2')}
                 >
                   <span className={cn('grid size-7 place-items-center rounded-full', on ? 'bg-islam text-bg' : 'border border-white/20')}>{on && <Check size={15} strokeWidth={3} />}</span>
-                  <span className="text-[11.5px] font-semibold">{isFriday && p.key === 'dhuhr' ? t('Jumu’ah') : t(p.label)}</span>
+                  <span className="text-[11.5px] font-semibold">{jumuahToday && p.key === 'dhuhr' ? t('Jumu’ah') : t(p.label)}</span>
                   <span className="text-[10px] text-ink-3" lang="ar">
                     {p.ar}
                   </span>

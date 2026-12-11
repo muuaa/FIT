@@ -312,6 +312,7 @@ export const AR: Record<string, string> = {
   "Morning after Fajr, evening after Asr.": "الصباح بعد الفجر، والمساء بعد العصر.",
   "Friday": "الجمعة",
   "Jumu’ah, Surah Al-Kahf and the last hour.": "صلاة الجمعة وسورة الكهف والساعة الأخيرة.",
+  "Surah Al-Kahf and the last hour.": "سورة الكهف والساعة الأخيرة.",
   "Sends you a photo": "يرسل لك صورة",
   "{set} done ✓": "تم {set} ✓",
   "After {prayer}": "بعد {prayer}",

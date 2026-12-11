@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useGoesToJumuah } from '@/features/islam/jumuah';
 import { useOwnData } from '@/lib/partner';
 import { Bell, BellOff, BellRing, HeartHandshake, MapPin, Moon, Plus, Send, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -310,6 +311,8 @@ function TimeInput({ value, label, onChange }: { value: string; label: string; o
 }
 
 function IslamRow({ def, row }: { def: (typeof ISLAM)[number]; row: Reminder | undefined }) {
+  // Women aren't asked to go to Jumu'ah, so there's no Jumu'ah reminder for them (see islam/jumuah).
+  const goesToJumuah = useGoesToJumuah();
   const save = useSave();
   const on = Boolean(row?.enabled);
   const o = { ...def.opts, ...(row?.opts ?? {}) };
@@ -321,7 +324,7 @@ function IslamRow({ def, row }: { def: (typeof ISLAM)[number]; row: Reminder | u
         <span className="text-2xl">{def.emoji}</span>
         <div className="min-w-0 flex-1">
           <div className="font-medium">{t(def.label)}</div>
-          <div className="text-xs text-ink-3">{t(def.hint)}</div>
+          <div className="text-xs text-ink-3">{t(def.kind === 'friday' && !goesToJumuah ? 'Surah Al-Kahf and the last hour.' : def.hint)}</div>
         </div>
         <Toggle
           checked={on}
@@ -396,9 +399,11 @@ function IslamRow({ def, row }: { def: (typeof ISLAM)[number]; row: Reminder | u
           )}
           {def.kind === 'friday' && (
             <>
-              <Line label={t('Jumu’ah · 75 min before')}>
-                <Toggle checked={o.jumuah !== false} label={t('Jumu’ah')} accent={ISLAM_ACCENT} onChange={(v) => set({ jumuah: v })} />
-              </Line>
+              {goesToJumuah && (
+                <Line label={t('Jumu’ah · 75 min before')}>
+                  <Toggle checked={o.jumuah !== false} label={t('Jumu’ah')} accent={ISLAM_ACCENT} onChange={(v) => set({ jumuah: v })} />
+                </Line>
+              )}
               <Line label={t('Surah Al-Kahf')}>
                 <div className="flex items-center gap-2">
                   {o.kahf !== false && <TimeInput value={typeof o.kahf === 'string' && o.kahf ? o.kahf : '10:00'} label={t('Surah Al-Kahf')} onChange={(v) => v && set({ kahf: v })} />}
