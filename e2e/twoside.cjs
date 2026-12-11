@@ -127,6 +127,20 @@ async function makeContext(browser, me, db, opts = {}) {
       return json({ error: 'unknown' }, 400);
     }
     if (path.startsWith('/functions/v1/')) return json({ ok: true, sent: 1 });
+    // File storage: remember uploads, hand out signed links.
+    if (path.startsWith('/storage/v1/object/sign/')) {
+      const key = path.replace('/storage/v1/object/sign/', '');
+      return json({ signedURL: `/object/sign/${key}?token=test` });
+    }
+    if (path.startsWith('/storage/v1/object/')) {
+      const key = path.replace('/storage/v1/object/', '');
+      db.files = db.files || {};
+      if (req.method() === 'POST' || req.method() === 'PUT') {
+        db.files[key] = req.postData() || '';
+        return json({ Key: key, Id: key });
+      }
+      return route.fulfill({ status: 200, body: db.files[key] ?? '' });
+    }
     const table = path.replace('/rest/v1/', '');
     if (req.method() !== 'GET' && req.method() !== 'HEAD') {
       db.writes.push({ as: me.name, method: req.method(), table, body: req.postData()?.slice(0, 300) });

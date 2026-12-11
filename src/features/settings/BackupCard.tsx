@@ -4,8 +4,8 @@ import { ClipboardCopy, Download, HardDrive, Trash2, Upload } from 'lucide-react
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { eraseAll, exportAll, importAll, setMeta, storageAvailable, TABLE_NAMES, all } from '@/lib/localDb';
-import { cloudEnabled } from '@/lib/supabase';
+import { all, currentNamespace, eraseAll, exportAll, importAll, setMeta, storageAvailable, TABLE_NAMES } from '@/lib/localDb';
+import { cloudEnabled, supabase } from '@/lib/supabase';
 import { toast } from '@/stores/toastStore';
 import { useRestStore, useWorkoutStore } from '@/stores/workoutStore';
 
@@ -52,11 +52,29 @@ export function BackupCard() {
     }
   }
 
-  function download() {
+  async function download() {
+    const name = `better-backup-${new Date().toISOString().slice(0, 10)}.json`;
     const blob = new Blob([backupText()], { type: 'application/json' });
+    const native = (window as { BTNative?: { openExternal?: (u: string) => void } }).BTNative;
+    // The Android app's window can't save downloads: put the file in your private storage and let
+    // the browser download it from there.
+    if (native?.openExternal && supabase && currentNamespace()) {
+      try {
+        const path = `${currentNamespace()}/backups/${name}`;
+        const up = await supabase.storage.from('files').upload(path, blob, { contentType: 'application/json', upsert: true });
+        if (up.error) throw up.error;
+        const { data, error } = await supabase.storage.from('files').createSignedUrl(path, 600, { download: name });
+        if (error || !data) throw error ?? new Error('no link');
+        native.openExternal(data.signedUrl);
+        toast.success(t('Opening the download in your browser…'));
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : t('Couldn’t make the file. Use Copy backup instead.'));
+      }
+      return;
+    }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `better-together-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = name;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
@@ -76,7 +94,7 @@ export function BackupCard() {
           <ClipboardCopy size={16} /> {t('Copy backup')}
         </Button>
         {!embedded ? (
-          <Button variant="secondary" onClick={download}>
+          <Button variant="secondary" onClick={() => void download()}>
             <Download size={16} /> {t('Download')}
           </Button>
         ) : (
