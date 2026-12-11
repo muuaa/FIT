@@ -458,6 +458,9 @@ function IslamReminders({ rows, loading }: { rows: Reminder[]; loading: boolean 
 }
 
 const ACTIVITY_KINDS: { kind: string; emoji: string; label: string }[] = [
+  { kind: 'prayer', emoji: '🤲', label: 'Prays' },
+  { kind: 'azkar', emoji: '📿', label: 'Says the morning or evening azkar' },
+  { kind: 'quran', emoji: '📖', label: 'Reads Quran' },
   { kind: 'workout', emoji: '🏋️', label: 'Finishes a workout' },
   { kind: 'habits', emoji: '🔥', label: 'Finishes all habits for the day' },
   { kind: 'event', emoji: '📅', label: 'Adds an event' },

@@ -126,7 +126,10 @@ async function makeContext(browser, me, db, opts = {}) {
       }
       return json({ error: 'unknown' }, 400);
     }
-    if (path.startsWith('/functions/v1/')) return json({ ok: true, sent: 1 });
+    if (path.startsWith('/functions/v1/')) {
+      (db.calls = db.calls || []).push({ as: me.name, fn: path.split('/')[3], body: JSON.parse(req.postData() || '{}') });
+      return json({ ok: true, sent: 1 });
+    }
     // File storage: remember uploads, hand out signed links.
     if (path.startsWith('/storage/v1/object/sign/')) {
       const key = path.replace('/storage/v1/object/sign/', '');

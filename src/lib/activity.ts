@@ -2,7 +2,7 @@
 import { isViewingPartner } from './localDb';
 import { supabase } from './supabase';
 
-export type ActivityKind = 'workout' | 'habits' | 'event' | 'expense' | 'bill' | 'goal' | 'chore' | 'list' | 'todo' | 'pic';
+export type ActivityKind = 'workout' | 'habits' | 'event' | 'expense' | 'bill' | 'goal' | 'chore' | 'list' | 'todo' | 'pic' | 'prayer' | 'azkar' | 'quran';
 
 export function sendActivity(kind: ActivityKind, params: Record<string, string | number> = {}): void {
   if (!supabase || isViewingPartner() || !navigator.onLine) return;

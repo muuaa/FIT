@@ -136,6 +136,9 @@ const ACTIVITY: Record<string, { emoji: string; label: string; text: Record<Lang
   chore: { emoji: '🧹', label: 'Chores', text: { en: 'Did {title} ✓', ar: 'أنجز {title} ✓' }, url: '/FIT/life/chores', cooldownSec: 60 },
   list: { emoji: '🛒', label: 'Lists', text: { en: 'Added {item} to {list}', ar: 'أضاف {item} إلى {list}' }, url: '/FIT/life/lists', cooldownSec: 120 },
   todo: { emoji: '✅', label: 'To-dos', text: { en: 'Added a to-do: {title}', ar: 'أضاف مهمة: {title}' }, url: '/FIT/plan', cooldownSec: 60 },
+  prayer: { emoji: '🤲', label: 'Prayer', text: { en: 'Prayed {prayer}', ar: 'صلّى {prayer}' }, url: '/FIT/islam', cooldownSec: 60 },
+  azkar: { emoji: '📿', label: 'Azkar', text: { en: 'Said the {which} azkar', ar: 'قرأ أذكار {which}' }, url: '/FIT/islam', cooldownSec: 600 },
+  quran: { emoji: '📖', label: 'Quran', text: { en: 'Read {n} pages of Quran today', ar: 'قرأ {n} صفحات من القرآن اليوم' }, url: '/FIT/islam', cooldownSec: 1800 },
   pic: { emoji: '📸', label: 'Shared with you', text: { en: 'Sent you {what}{note}', ar: 'أرسل لك {what}{note}' }, url: '/FIT/us/pics', cooldownSec: 5 },
 };
 

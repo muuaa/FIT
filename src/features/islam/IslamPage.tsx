@@ -15,7 +15,8 @@ import { onPeriodOn } from '@/lib/cycle';
 import { useTable, useTableActions, useTableEveryone } from '@/hooks/useTable';
 import { usePartnerOnPeriod } from '@/features/health/cycle';
 import { usePrayerDay, useToday } from '@/hooks/useToday';
-import { parseISODate } from '@/lib/date';
+import { addDays, parseISODate, todayISO } from '@/lib/date';
+import { sendActivity } from '@/lib/activity';
 import { clock, NextPrayer, PrayerSettings, usePrayerTimes } from './PrayerTimes';
 import { FridayCard, useFridayDate } from './FridayCard';
 import { useGoesToJumuah } from './jumuah';
@@ -68,6 +69,13 @@ export function useIslamDay(date: string) {
     void _by;
     const next = { ...base, ...patch, date, updated_at: new Date().toISOString() };
     actions.put(next);
+    // Tell your partner (they choose which kinds they get). Only for today, not when fixing old days.
+    if (date >= addDays(todayISO(), -1)) {
+      const nowOn = Object.entries(next.prayers ?? {}).filter(([k, v]) => v && !mine?.prayers?.[k as PrayerKey]);
+      for (const [k] of nowOn.slice(0, 1)) sendActivity('prayer', { prayer: PRAYERS.find((p) => p.key === k)?.label ?? k });
+      for (const s of ['morning', 'evening'] as const) if (next.azkar?.[s] && !mine?.azkar?.[s]) sendActivity('azkar', { which: s });
+      if ((next.pages ?? 0) > (mine?.pages ?? 0)) sendActivity('quran', { n: next.pages ?? 0 });
+    }
     // The same ticks are habits too (Morning azkar, Duha…): keep them in step.
     for (const c of changedHabits(mine, next)) {
       if (c.on) habitLogs.put({ habit_id: c.id, date });
