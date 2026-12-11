@@ -98,7 +98,23 @@ export function openHealthSettings(): void {
   bridge()?.healthSettings?.();
 }
 
+// The phone answers through one callback, so only one read can be in flight: overlapping callers
+// (the automatic sync and "Sync now") share it, or wait for it when they need more days.
+let inFlight: { days: number; promise: Promise<HealthDay[]> } | null = null;
+
 export function readHealth(days: number): Promise<HealthDay[]> {
+  if (inFlight) {
+    if (inFlight.days >= days) return inFlight.promise;
+    return inFlight.promise.catch(() => []).then(() => readHealth(days));
+  }
+  const promise = readOnce(days).finally(() => {
+    if (inFlight?.promise === promise) inFlight = null;
+  });
+  inFlight = { days, promise };
+  return promise;
+}
+
+function readOnce(days: number): Promise<HealthDay[]> {
   const b = bridge();
   if (!b?.healthRead) return Promise.reject(new Error('Health Connect is only in the Android app'));
   return new Promise((resolve, reject) => {

@@ -131,7 +131,8 @@ export function HealthLink({ hasRecent }: { hasRecent: boolean }) {
 export function SleepSyncLine({ logs, today }: { logs: SleepLog[]; today: string }) {
   const viewing = usePartnerStore((s) => s.viewing);
   const [busy, setBusy] = useState(false);
-  const [last, setLast] = useState(() => lastHealthSync());
+  const [, setTick] = useState(0);
+  const last = lastHealthSync(); // read fresh: the automatic sync may have run since
   const status = healthStatus();
   if (viewing || (status !== 'granted' && status !== 'partial') || !isMyHealth()) return null;
   const recent = logs.filter((l) => l.date >= addDays(today, -30) && fromHealth(l));
@@ -142,7 +143,7 @@ export function SleepSyncLine({ logs, today }: { logs: SleepLog[]; today: string
     setBusy(true);
     try {
       const r = await syncHealth(30);
-      setLast(lastHealthSync());
+      setTick((n) => n + 1);
       toast.success(r.sleep ? t('Brought in {n} night(s) from Health Connect', { n: r.sleep }) : t('Everything is up to date'));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t('Couldn’t read Health Connect'));

@@ -21,20 +21,20 @@ test('sleep sync line', async (browser, c) => {
         openNotificationSettings() {},
         openExternal() {},
         healthStatus: () => 'granted',
-        healthRead: () => setTimeout(() => window.__btHealthData(JSON.stringify({ ok: true, apps: ['Samsung Health'], days: [{ date: night, sleep: { bed: '00:10', wake: '07:40', minutes: 450, napMin: 0, asleep: 430, app: 'Samsung Health' } }] })), 50),
+        healthRead: () => setTimeout(() => window.__btHealthData(JSON.stringify({ ok: true, apps: ['Samsung Health'], days: [{ date: night, sleep: { bed: '00:10', wake: '07:40', minutes: 450, napMin: 0, asleep: 430, app: 'Samsung Health' } }] })), 1500), // slow, so the automatic sync and Sync now overlap
       };
     },
     arg: { uid: A, night: iso(0) },
   };
   const { ctx, page, errors, text } = await open(browser, MUSTAFA, db, '/life/sleep', {}, fake);
-  await page.waitForTimeout(1500);
   let t = await text();
   c.ok(/Synced|Not synced yet/.test(t), 'no sync line');
-  c.ok(/2 nights from Samsung Health|3 nights from Samsung Health/.test(t), `wrong night count: ${(t.match(/\d+ nights[^\n]*/) || [''])[0]}`);
   c.ok(/No sleep came in for /.test(t), 'missing nights not listed');
+  // Tap while the automatic sync (started when the app opened) is still waiting on the phone.
   await page.getByRole('button', { name: 'Sync now' }).click();
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(4000);
   t = await text();
+  c.ok(!(await page.getByRole('button', { name: 'Sync now' }).isDisabled()), 'Sync now stuck (overlapping reads)');
   c.ok(/Synced \d{1,2}:\d\d [AP]M/.test(t), `no time after Sync now: ${(t.match(/(Synced|Not synced)[^\n]*/) || [''])[0]}`);
   c.ok(/3 nights from Samsung Health/.test(t), 'Sync now didn’t bring the new night in');
   c.ok(!errors.length, errors.join(' ; '));
