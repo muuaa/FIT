@@ -1,3 +1,4 @@
+import { reportVersion } from '@/lib/appInfo';
 import { useQueryClient } from '@tanstack/react-query';
 import { findPartner, usePartnerStore, viewMe } from '@/lib/partner';
 import { t } from '@/lib/i18n';
@@ -60,7 +61,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
       if (hasSyncedBefore()) {
         // Data is already on this device: open instantly, catch up in the background.
         finish();
-        void syncNow();
+        void syncNow().then(() => reportVersion());
         return;
       }
       // First time on this device: load the account before creating anything, so a new device
@@ -68,7 +69,10 @@ export function AuthGate({ children }: { children: ReactNode }) {
       setPhase('loading');
       const ok = await syncNow();
       if (activeUser.current !== uid) return;
-      if (ok) finish();
+      if (ok) {
+        finish();
+        reportVersion();
+      }
       else setPhase(navigator.onLine && useSyncStore.getState().status === 'error' ? 'failed' : 'needOnline');
     },
     [qc],

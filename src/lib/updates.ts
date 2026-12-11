@@ -9,7 +9,7 @@ import { create } from 'zustand';
 import { nativeAppVersion } from './push';
 
 export const APK_URL = 'https://muuaa.github.io/BetterTogether.apk';
-const VERSION_URL = 'https://muuaa.github.io/app-version.json';
+export const VERSION_URL = 'https://muuaa.github.io/app-version.json';
 const DISMISS_KEY = 'fit.update.dismissed';
 
 export interface LatestApp {

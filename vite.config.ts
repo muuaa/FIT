@@ -7,6 +7,8 @@ import path from 'node:path';
 // VITE_EMBEDDED=1 builds one self-contained file (no service worker, no code splitting)
 // for previews such as a claude.ai artifact. See scripts/build-embedded.mjs.
 const embedded = Boolean(process.env.VITE_EMBEDDED);
+// When this build was made: each phone saves the build it runs, so the other can see it's out of date.
+const BUILD = new Date().toISOString();
 
 export default defineConfig({
   // GitHub Pages serves the app from /<repo>/; the deploy workflow sets BASE_PATH=/FIT/.
@@ -14,10 +16,13 @@ export default defineConfig({
   build: embedded
     ? { outDir: 'dist-embedded', assetsInlineLimit: 100_000_000, rolldownOptions: { output: { codeSplitting: false } } }
     : { chunkSizeWarningLimit: 1200 },
+  define: { 'import.meta.env.VITE_BUILD': JSON.stringify(BUILD) },
   resolve: { alias: { '@': path.resolve(import.meta.dirname, 'src') } },
   plugins: [
     react(),
     tailwindcss(),
+    // build.json: the newest website build (fetched fresh, never cached by the service worker).
+    { name: 'build-id', generateBundle() { this.emitFile({ type: 'asset', fileName: 'build.json', source: JSON.stringify({ build: BUILD }) }); } },
     !embedded &&
     VitePWA({
       registerType: 'autoUpdate',

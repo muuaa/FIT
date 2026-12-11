@@ -71,6 +71,9 @@ export interface Profile {
   /** Your own split. Missing = none set up yet. */
   split?: Split;
   default_rest_seconds: number;
+  /** The website build this person's app last ran (ISO time it was built), and the Android app version. */
+  app_build?: string;
+  app_code?: number;
 }
 
 export interface Exercise {

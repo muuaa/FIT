@@ -16,6 +16,7 @@ import { ReviewCard } from './review';
 import { TogetherTiles } from './collections';
 import { PicsCard } from './pics';
 import { ActivityCard } from './activity';
+import { VersionStatus } from './versions';
 
 function Avatar({ name, accent }: { name: string; accent: string }) {
   return (
@@ -71,6 +72,7 @@ export function UsPage() {
               <ArrowLeftRight size={16} /> {viewing ? t('Back to my day') : t('See {name}’s day', { name: partner.name })}
             </Button>
           )}
+          <VersionStatus />
         </section>
 
         <NudgeBarCard />
