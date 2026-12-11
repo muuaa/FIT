@@ -10,8 +10,9 @@ const BANA = { id: B, name: 'Bana', email: 'b@example.com' };
 const NOISE = /Failed to load resource|favicon|net::/;
 
 /** Open the app as someone, at a path, past the first-run screen. Collects page errors in `errors`. */
-async function open(browser, who, db, path = '/', opts = {}) {
+async function open(browser, who, db, path = '/', opts = {}, init) {
   const ctx = await makeContext(browser, who, db, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, ...opts });
+  if (init) await ctx.addInitScript(init.fn, init.arg); // e.g. a fake Android bridge
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));

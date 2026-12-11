@@ -1,6 +1,6 @@
 import { BedDouble, Moon, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { HealthLink } from './HealthLink';
+import { HealthLink, SleepSyncLine } from './HealthLink';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Bars } from '@/components/ui/Bars';
 import { formatTime, TimeField } from '@/components/ui/TimePicker';
@@ -135,6 +135,7 @@ export function SleepPage() {
       <PageHeader title={t('Sleep')} back="/health" />
       <div className="space-y-3">
         <HealthLink hasRecent={logs.some((l) => l.date >= addDays(today, -3))} />
+        {logs.some((l) => l.date >= addDays(today, -3)) && <SleepSyncLine logs={logs} today={today} />}
         <NightCard date={night > today ? today : night} today={today} logs={logs} target={target} onDate={setNight} onEdit={() => setEdit(night > today ? today : night)} />
         <OtherSleep date={night > today ? today : night} />
         <Card title={t('This week')} icon={BedDouble} accent={ACCENT}>
