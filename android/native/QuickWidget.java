@@ -32,19 +32,62 @@ public class QuickWidget extends AppWidgetProvider {
         return new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
     }
 
+    /** Every kind of widget there is; each one draws its own layout from the same saved summary. */
+    static final Class<?>[] KINDS = {QuickWidget.class, WaterWidget.class, PrayerWidget.class, AzkarWidget.class, PartnerWidget.class};
+
     static void refresh(Context ctx) {
         AppWidgetManager m = AppWidgetManager.getInstance(ctx);
-        int[] ids = m.getAppWidgetIds(new ComponentName(ctx, QuickWidget.class));
-        if (ids.length > 0) for (int id : ids) m.updateAppWidget(id, views(ctx));
+        for (Class<?> k : KINDS) {
+            int[] ids = m.getAppWidgetIds(new ComponentName(ctx, k));
+            for (int id : ids) m.updateAppWidget(id, draw(ctx, k));
+        }
     }
 
     @Override
     public void onUpdate(Context ctx, AppWidgetManager m, int[] ids) {
-        for (int id : ids) m.updateAppWidget(id, views(ctx));
+        for (int id : ids) m.updateAppWidget(id, draw(ctx, getClass()));
     }
 
-    private static RemoteViews views(Context ctx) {
-        RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.bt_widget);
+    private static RemoteViews draw(Context ctx, Class<?> kind) {
+        JSONObject s = summary(ctx);
+        if (kind == WaterWidget.class)
+            return one(ctx, "💧", s.optString("water", "—"), "+" + s.optInt("waterStep", 250) + " ml", "water", 11);
+        if (kind == PrayerWidget.class) {
+            if (s.optBoolean("excused", false)) return one(ctx, "🤲", "Excused", "rest 🌸", "prayer", 12);
+            String next = s.optString("next", "");
+            String sub = s.optString("prayer", "").isEmpty() ? "Prayers"
+                    : s.optString("prayer") + (s.optBoolean("prayerDone", false) ? " ✓" : " · tap when prayed");
+            return one(ctx, "🤲", next.isEmpty() ? s.optString("prayer", "—") : next, sub, "prayer", 12);
+        }
+        if (kind == AzkarWidget.class) {
+            boolean morning = !"evening".equals(s.optString("azkar", "morning"));
+            return one(ctx, morning ? "🌅" : "🌇", morning ? "Morning" : "Evening",
+                    s.optBoolean("azkarDone", false) ? "azkar ✓" : "azkar", "azkar", 13);
+        }
+        if (kind == PartnerWidget.class) {
+            RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.bt_widget_partner);
+            JSONObject p = s.optJSONObject("partner");
+            v.setTextViewText(R.id.bt_p_initial, p != null ? p.optString("initial", "?") : "💞");
+            String last = p != null ? p.optString("last", "") : "";
+            v.setTextViewText(R.id.bt_p_last, last.isEmpty() ? "Nothing yet today" : last);
+            v.setTextViewText(R.id.bt_p_sub, p == null ? "Open the app" : last.isEmpty() ? "" : p.optString("at", "") + " · " + p.optInt("count", 0) + " today");
+            v.setOnClickPendingIntent(R.id.bt_p_root, open(ctx, "partner", 14));
+            return v;
+        }
+        return three(ctx, s);
+    }
+
+    /** One tile: an emoji, a value and a line under it. */
+    private static RemoteViews one(Context ctx, String emoji, String value, String sub, String what, int code) {
+        RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.bt_widget_one);
+        v.setTextViewText(R.id.bt_one_emoji, emoji);
+        v.setTextViewText(R.id.bt_one_value, value);
+        v.setTextViewText(R.id.bt_one_sub, sub);
+        v.setOnClickPendingIntent(R.id.bt_one_root, open(ctx, what, code));
+        return v;
+    }
+
+    private static JSONObject summary(Context ctx) {
         JSONObject s = new JSONObject();
         try {
             android.content.SharedPreferences p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -53,6 +96,11 @@ public class QuickWidget extends AppWidgetProvider {
         } catch (Exception ignored) {
             // nothing saved yet
         }
+        return s;
+    }
+
+    private static RemoteViews three(Context ctx, JSONObject s) {
+        RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.bt_widget);
         v.setTextViewText(R.id.bt_w_water, s.optString("water", "—"));
         v.setTextViewText(R.id.bt_w_water_sub, "+" + s.optInt("waterStep", 250) + " ml");
         String prayer = s.optString("prayer", "");

@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="bt_widget_description">Water, the current prayer and habits, one tap each</string>
+    <string name="bt_widget_water_description">Today’s water; tap to add a glass</string>
+    <string name="bt_widget_prayer_description">The next prayer; tap to mark the current one</string>
+    <string name="bt_widget_azkar_description">Morning or evening azkar; tap to read them</string>
+    <string name="bt_widget_partner_description">What your partner did last, with the time</string>
 </resources>

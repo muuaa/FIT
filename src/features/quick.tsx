@@ -16,7 +16,11 @@ import { habitDueOn } from '@/lib/life';
 import { isViewingPartner } from '@/lib/localDb';
 import { toast } from '@/stores/toastStore';
 import { useIslamDay, usePeriodToday } from './islam/IslamPage';
-import { usePrayerTimes } from './islam/PrayerTimes';
+import { clock, usePrayerTimes } from './islam/PrayerTimes';
+import { useActivity } from './us/activity';
+import { usePartnerStore } from '@/lib/partner';
+import { usePrivacy } from '@/lib/privacy';
+import { formatTime } from '@/components/ui/TimePicker';
 
 /** The prayer whose time has come most recently (falls back to the hour when no place is set). */
 function currentPrayerOf(times: Record<string, Date> | null): PrayerKey {
@@ -28,6 +32,15 @@ function currentPrayerOf(times: Record<string, Date> | null): PrayerKey {
 }
 
 /** What the widget shows, and the pieces the quick actions need. */
+const hasWidget = () => Boolean((window as Native).BTNative?.widgetUpdate);
+
+/** Morning azkar until Asr, evening after (by the clock when no place is set). */
+function azkarNow(times: Record<string, Date> | null): 'morning' | 'evening' {
+  const now = new Date();
+  if (times?.asr) return now < times.asr ? 'morning' : 'evening';
+  return now.getHours() < 15 ? 'morning' : 'evening';
+}
+
 function useQuick() {
   const today = useToday();
   const prayerDay = usePrayerDay();
@@ -44,6 +57,12 @@ function useQuick() {
   const due = habits.filter((h) => !h.archived && habitDueOn(h, today));
   const done = due.filter((h) => logs.some((l) => l.habit_id === h.id && l.date === today)).length;
   const target = profile?.water_target_ml || 3000;
+  const azkar = azkarNow(pt.times as Record<string, Date> | null);
+  // The partner widget: their latest moment today (nothing while quick hide is on).
+  const partner = usePartnerStore((st) => st.partner);
+  const hidden = usePrivacy((st) => st.hidden);
+  const act = useActivity(today, hasWidget() && !hidden);
+  const latest = act.events.find((e) => !e.approx);
   return {
     profile,
     loaded: Boolean(profile) && water.isSuccess,
@@ -58,6 +77,18 @@ function useQuick() {
       prayerDone: Boolean(islam.mine?.prayers?.[prayer]),
       excused: period.on,
       habits: `${done}/${due.length}`,
+      next: pt.next ? `${pt.next.label} ${clock(pt.next.at)}` : '',
+      azkar,
+      azkarDone: Boolean(islam.mine?.azkar?.[azkar]),
+      partner:
+        partner && !hidden
+          ? {
+              initial: partner.name.slice(0, 1).toUpperCase(),
+              last: latest?.text ?? '',
+              at: latest ? formatTime(new Date(latest.iso).toTimeString().slice(0, 5)) : '',
+              count: act.events.length,
+            }
+          : null,
     },
   };
 }
@@ -93,7 +124,8 @@ export function QuickAction() {
         toast.success(t('{prayer} prayed ✓', { prayer: q.summary.prayer }));
       }
     }
-    navigate(what === 'water' ? '/fuel' : what === 'prayer' ? '/islam' : what === 'habits' ? '/life/habits' : '/', { replace: true });
+    const to: Record<string, string> = { water: '/fuel', prayer: '/islam', habits: '/life/habits', azkar: `/islam/azkar/${q.summary.azkar}`, partner: '/us' };
+    navigate(to[what ?? ''] ?? '/', { replace: true });
   }, [q, what, navigate]);
   return null;
 }

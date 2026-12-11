@@ -17,7 +17,7 @@ import { addDays } from '@/lib/date';
 import { t } from '@/lib/i18n';
 import { money } from '@/lib/life';
 import type { Stamps } from '@/lib/localDb';
-import { useOtherPerson } from '@/lib/partner';
+import { usePartnerStore } from '@/lib/partner';
 import { usePrivacy } from '@/lib/privacy';
 import { supabase } from '@/lib/supabase';
 
@@ -160,15 +160,16 @@ const PERSONAL = ['islam_days', 'water_days', 'supplement_logs', 'food_entries',
 const JOINT_BY = ['habit_logs', 'islam_days', 'journal', 'quran', 'expenses', 'pics', 'todo_done'];
 
 /** The other person's moments for a day (their personal rows from the server, joint rows they made). */
-export function useActivity(date: string) {
-  const who = useOtherPerson();
+export function useActivity(date: string, enabled = true) {
+  // Always your partner: their timeline on your Us page, and on screen while you're viewing their day.
+  const who = usePartnerStore((s) => s.partner);
   const hidden = usePrivacy((s) => s.hidden);
   const habits = useTableEveryone('habits').data;
   const todos = useTableEveryone('todos').data;
   const home = useTable('home_settings').data;
   const q = useQuery({
     queryKey: ['other', 'activity', who?.id, date],
-    enabled: Boolean(who && supabase),
+    enabled: enabled && Boolean(who && supabase),
     staleTime: 30_000,
     refetchInterval: 60_000,
     refetchOnWindowFocus: true,

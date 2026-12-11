@@ -261,5 +261,29 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/bt_widget_info" />
         </receiver>
+        <receiver android:name=".WaterWidget" android:exported="false" android:label="Water">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/bt_widget_water_info" />
+        </receiver>
+        <receiver android:name=".PrayerWidget" android:exported="false" android:label="Prayer">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/bt_widget_prayer_info" />
+        </receiver>
+        <receiver android:name=".AzkarWidget" android:exported="false" android:label="Azkar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/bt_widget_azkar_info" />
+        </receiver>
+        <receiver android:name=".PartnerWidget" android:exported="false" android:label="Partner">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/bt_widget_partner_info" />
+        </receiver>
     </application>
 </manifest>

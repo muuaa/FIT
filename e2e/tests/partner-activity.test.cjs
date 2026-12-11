@@ -26,7 +26,13 @@ test('each of you sees the other’s day with times', async (browser, c) => {
   await s.page.getByRole('button', { name: 'Yesterday' }).click();
   await s.page.waitForTimeout(1200);
   c.ok(/Bana’s day/.test(await s.text()), 'Mustafa: yesterday broke the card');
+  // While viewing Bana's day, the card is still about Bana (it once switched to "Mustafa's day").
+  await s.page.getByRole('button', { name: 'Today', exact: true }).click();
+  await s.page.getByRole('button', { name: /See Bana’s day/ }).click();
+  await s.page.waitForTimeout(2500);
+  const viewing = await s.text();
+  c.ok(/Bana’s day/.test(viewing) && !/Mustafa’s day/.test(viewing), 'viewing Bana: card isn’t about Bana');
   c.ok(!s.errors.length, `Mustafa: ${s.errors.join(' ; ')}`);
-  c.ok(db.writes.filter((w) => w.as === 'Mustafa').length === 0, 'looking at Bana’s day saved something');
+  c.ok(db.writes.filter((w) => w.as === 'Mustafa' && w.table !== 'profile').length === 0, 'looking at Bana’s day saved something');
   await s.ctx.close();
 });

@@ -24,7 +24,17 @@ test('widget quick actions', async (browser, c) => {
   c.ok(water(A) === before + 250, `water should be ${before + 250}, is ${water(A)}`);
   const w = await s.page.evaluate(() => window.__widget.at(-1));
   c.ok(w && /1\.[45] \/ 4\.0 L/.test(w.water) && /^\d+\/\d+$/.test(w.habits) && w.prayer, `widget not told: ${JSON.stringify(w)}`);
+  c.ok(w && ['morning', 'evening'].includes(w.azkar) && typeof w.azkarDone === 'boolean', `no azkar for the widget: ${JSON.stringify(w)}`);
+  await s.page.waitForTimeout(2000);
+  const wp = await s.page.evaluate(() => window.__widget.at(-1));
+  c.ok(wp.partner && wp.partner.initial === 'B' && /\S/.test(wp.partner.last) && /\d:\d\d [AP]M/.test(wp.partner.at), `partner widget: ${JSON.stringify(wp.partner)}`);
+  c.ok(!JSON.stringify({ ...wp, partner: { ...wp.partner, last: '' } }).includes('Bana'), `partner’s name sent to the home screen: ${JSON.stringify(wp)}`);
   c.ok(!s.errors.length, s.errors.join(' ; '));
+  await s.ctx.close();
+
+  s = await open(browser, MUSTAFA, db, '/quick/azkar', {}, fake);
+  await s.page.waitForTimeout(1500);
+  c.ok(/^\/islam\/azkar\/(morning|evening)$/.test(new URL(s.page.url()).pathname), `azkar tile went to ${s.page.url()}`);
   await s.ctx.close();
 
   s = await open(browser, MUSTAFA, db, '/quick/prayer', {}, fake);
