@@ -270,8 +270,63 @@ function YearInPixels({ d }: { d: Data }) {
 }
 
 function Patterns({ d }: { d: Data }) {
+  const { data: profile } = useProfile();
+  const waterTarget = profile?.water_target_ml || 3000;
   const items = useMemo(() => {
     const out: string[] = [];
+    // Sleep, prayer, water and azkar, compared day by day (period days don't count for prayers).
+    const excused = new Set(d.periods.map((p) => p.date));
+    const islamOn = new Map(d.islam.filter((r) => !excused.has(r.date)).map((r) => [r.date, r]));
+    const nights = new Map(d.sleep.map((s) => [s.date, s]));
+    const prayed = (date: string) => Object.values(islamOn.get(date)?.prayers ?? {}).filter(Boolean).length;
+    const both = [...islamOn.keys()].filter((date) => nights.has(date));
+    {
+      const good = both.filter((date) => sleptMin(nights.get(date)!) >= 7 * 60);
+      const short = both.filter((date) => sleptMin(nights.get(date)!) < 7 * 60);
+      const a = avg(good.map(prayed));
+      const b = avg(short.map(prayed));
+      if (good.length >= 3 && short.length >= 3 && a !== null && b !== null && Math.abs(a - b) >= 0.5)
+        out.push(t('After 7+ hours of sleep you pray {a} of 5 on average, vs {b} after shorter nights.', { a: round1(a), b: round1(b) }));
+    }
+    {
+      // Bedtime before midnight vs after (a bedtime before noon is after midnight), and Fajr that morning.
+      const afterMidnight = (bed: string) => Number(bed.slice(0, 2)) < 12;
+      const early = both.filter((date) => !afterMidnight(nights.get(date)!.bed));
+      const after = both.filter((date) => afterMidnight(nights.get(date)!.bed));
+      const fajr = (ds: string[]) => (ds.length ? Math.round((ds.filter((date) => islamOn.get(date)?.prayers?.fajr).length / ds.length) * 100) : null);
+      const a = fajr(early);
+      const b = fajr(after);
+      if (early.length >= 3 && after.length >= 3 && a !== null && b !== null && Math.abs(a - b) >= 15)
+        out.push(t('You pray Fajr {a}% of the time when you sleep before midnight, vs {b}% when you sleep later.', { a, b }));
+    }
+    {
+      const energy = new Map(d.checkins.filter((c) => c.energy).map((c) => [c.date, c.energy]));
+      const days = d.water.filter((w) => energy.has(w.date));
+      const hit = days.filter((w) => w.ml >= waterTarget).map((w) => energy.get(w.date)!);
+      const miss = days.filter((w) => w.ml < waterTarget).map((w) => energy.get(w.date)!);
+      const a = avg(hit);
+      const b = avg(miss);
+      if (hit.length >= 3 && miss.length >= 3 && a !== null && b !== null && Math.abs(a - b) >= 0.3)
+        out.push(a > b ? t('Your energy is {a}/5 on days you reach your water goal, vs {b}/5 when you don’t.', { a: round1(a), b: round1(b) }) : t('Water doesn’t seem to lift your energy much ({a}/5 vs {b}/5).', { a: round1(a), b: round1(b) }));
+    }
+    {
+      const logged = new Set(d.habitLogs.map((l) => `${l.habit_id}|${l.date}`));
+      const share = (date: string) => {
+        const due = d.habits.filter((h) => habitDueOn(h, date));
+        return due.length ? due.filter((h) => logged.has(`${h.id}|${date}`)).length / due.length : null;
+      };
+      const withAzkar: number[] = [];
+      const without: number[] = [];
+      for (const [date, r] of islamOn) {
+        const v = share(date);
+        if (v === null || date >= todayISO()) continue;
+        (r.azkar?.morning ? withAzkar : without).push(v);
+      }
+      const a = avg(withAzkar);
+      const b = avg(without);
+      if (withAzkar.length >= 3 && without.length >= 3 && a !== null && b !== null && Math.abs(a - b) >= 0.15)
+        out.push(t('On days you say the morning azkar you finish {a}% of your habits, vs {b}% on other days.', { a: Math.round(a * 100), b: Math.round(b * 100) }));
+    }
     const trained = new Set(d.sessions.filter((s) => s.ended_at).map((s) => s.date));
     const moods = d.checkins.filter((c) => c.mood);
     const mOn = avg(moods.filter((c) => trained.has(c.date)).map((c) => c.mood));
@@ -318,7 +373,7 @@ function Patterns({ d }: { d: Data }) {
       if (Math.abs(a - b) >= 15) out.push(a < b ? t('Habits slip on weekends ({a}% vs {b}% on weekdays).', { a, b }) : t('You’re better at habits on weekends ({a}% vs {b}%).', { a, b }));
     }
     return out;
-  }, [d]);
+  }, [d, waterTarget]);
   return (
     <Card title={t('Patterns')} icon={Lightbulb} accent="var(--color-money)">
       {items.length ? (
