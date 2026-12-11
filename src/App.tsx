@@ -1,3 +1,4 @@
+import { QuickAction } from '@/features/quick';
 import { setDayStart } from '@/lib/date';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { usePartnerStore } from '@/lib/partner';
@@ -69,6 +70,7 @@ export default function App() {
         >
           <Routes key={`${today}-${lang}-${viewing ? 'partner' : 'me'}`}>
             <Route path="/" element={<TodayPage />} />
+            <Route path="/quick/:what" element={<QuickAction />} />
             <Route path="/train" element={<TrainPage />} />
             <Route path="/fuel" element={<FuelPage />} />
             <Route path="/progress" element={<ProgressPage />} />

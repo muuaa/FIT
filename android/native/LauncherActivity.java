@@ -624,6 +624,12 @@ public class LauncherActivity extends Activity {
             });
         }
 
+        /** What the home-screen widget shows (JSON from the app). */
+        @JavascriptInterface
+        public void widgetUpdate(String json) {
+            QuickWidget.save(LauncherActivity.this, json);
+        }
+
         @JavascriptInterface
         public void openExternal(String url) {
             main.post(() -> openOutside(Uri.parse(url)));

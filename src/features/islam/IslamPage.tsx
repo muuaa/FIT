@@ -86,7 +86,7 @@ export function useIslamDay(date: string) {
 }
 
 /** Period days excuse you from praying (only for someone who tracks their cycle). */
-function usePeriodToday(today: string) {
+export function usePeriodToday(today: string) {
   const { data: profile } = useProfile();
   const { data: rows = [] } = useTable('period_days');
   const { data: logs = [] } = useTable('cycle_days');

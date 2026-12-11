@@ -13,6 +13,7 @@ import { BottomNav, SideNav } from './BottomNav';
 import { QuickAdd } from './QuickAdd';
 import { RestTimerBar } from './RestTimerBar';
 import { useAutoHealthSync } from '@/lib/health';
+import { useWidgetSync } from '@/features/quick';
 import { useAutoPeriod } from '@/lib/cycleAuto';
 import { askToShow, useAutoHide, usePrivacy } from '@/lib/privacy';
 import { HideButton, UnhideSheet } from '@/components/PrivacyLock';
@@ -175,6 +176,7 @@ function ViewingBanner() {
 
 export function AppShell({ children }: { children: ReactNode }) {
   useAutoHealthSync();
+  useWidgetSync();
   useAutoPeriod();
   useAutoHide();
   useUpdateChecks();
