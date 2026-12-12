@@ -25,6 +25,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-12f',
+    title: 'Widgets: just today, any size',
+    apk: { code: 34, version: '1.33' },
+    items: [
+      '🔔 The Reminders, To-do and Events widgets now show only today. Reminders already gone by are dimmed at the bottom.',
+      '↔️ Resize any widget to whatever size you like: long-press it on the home screen and drag the edges.',
+    ],
+  },
+  {
     id: '2026-12-12e',
     title: 'Do it all from the home screen',
     apk: { code: 33, version: '1.32' },

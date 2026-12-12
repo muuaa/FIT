@@ -226,16 +226,17 @@ function useEveryday(today: string) {
   });
   const PRESET: Record<string, string> = { water: '💧 Drink water', supplements: '💊 Supplements', weighin: '⚖️ Weigh-in', workout: '🏋️ Workout', habits: '🎯 Habits', journal: '📓 Journal', bedtime: '😴 Bedtime', review: '🔄 Weekly review' };
   const wd = new Date(`${today}T12:00:00`).getDay();
-  const remind: { title: string; time: string; date: string }[] = [];
+  // Only today's reminders: the ones still to come, then the ones already gone by (dimmed).
+  const remind: { title: string; time: string }[] = [];
   for (const r of reminders.data ?? []) {
     if (r.kind === 'custom') {
-      for (const u of upcoming(r.opts, r.days ?? [], r.times ?? [], today, nowHm, 4)) remind.push({ title: `${r.opts?.emoji ?? '🔔'} ${r.title}`, time: u.time, date: u.date });
+      for (const u of upcoming(r.opts, r.days ?? [], r.times ?? [], today, '', 48)) if (u.date === today) remind.push({ title: `${r.opts?.emoji ?? '🔔'} ${r.title}`, time: u.time });
     } else if (PRESET[r.kind] && (!r.days?.length || r.days.includes(wd))) {
-      for (const tm of r.times ?? []) if (tm >= nowHm) remind.push({ title: t(PRESET[r.kind]), time: tm, date: today });
+      for (const tm of r.times ?? []) remind.push({ title: t(PRESET[r.kind]), time: tm });
     }
   }
-  remind.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-  const reminderList = remind.slice(0, 12).map((r) => ({ title: r.title, when: `${r.date === today ? '' : r.date === addDays(today, 1) ? `${t('Tomorrow')} ` : `${r.date.slice(5)} `}${formatTime(r.time)}` }));
+  remind.sort((a, b) => Number(a.time < nowHm) - Number(b.time < nowHm) || a.time.localeCompare(b.time));
+  const reminderList = remind.slice(0, 30).map((r) => ({ title: r.title, when: formatTime(r.time), past: r.time < nowHm }));
 
   // This week for both of you (only you while quick hide is on).
   const partner = usePartnerStore((st) => st.partner);
@@ -287,11 +288,10 @@ function useEveryday(today: string) {
     },
     grocery: list ? { id: list.id, name: list.name, left: toGet.length, items: toGet.slice(0, 30).map((i) => ({ id: i.id, text: i.text })) } : null,
     suppList: active.map((x) => ({ id: x.id, name: x.name, taken: taken.has(x.id) })),
-    todoList: items.slice(0, 30).map((i) => ({ id: i.todo.id, title: i.todo.title, done: i.done, overdue: i.overdue })),
+    todoList: items.filter((i) => !i.overdue).slice(0, 30).map((i) => ({ id: i.todo.id, title: i.todo.title, done: i.done, overdue: i.overdue })),
     eventList: [
       ...eventsOn(mine, today).map((e) => ({ title: `${e.emoji ?? ''} ${e.title}`.trim(), when: e.time ? formatTime(e.time) : t('All day'), past: Boolean(e.time && e.time < nowHm) })),
-      ...tomorrow.map((e) => ({ title: `${e.emoji ?? ''} ${e.title}`.trim(), when: `${t('Tomorrow')}${e.time ? ` ${formatTime(e.time)}` : ''}`, past: false })),
-    ].slice(0, 20),
+    ].slice(0, 30),
     reminders: reminderList,
     billId: bill?.id ?? '',
     categories: EXPENSE_CATEGORIES.map((c) => ({ id: c.id, label: `${c.emoji} ${t(c.id)}` })),

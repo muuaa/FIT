@@ -441,14 +441,14 @@ public class QuickWidget extends AppWidgetProvider {
                 break;
             }
             case "reminders":
-                title = "🔔 Reminders";
-                empty = "Nothing more today. ＋ to add";
+                title = "🔔 Today’s reminders";
+                empty = "No reminders today. ＋ to add";
                 add = ask(ctx, "reminder", "", 76);
                 header = open(ctx, "reminders", 77);
                 break;
             default:
-                title = "📅 Today & tomorrow";
-                empty = "Nothing planned";
+                title = "📅 Today";
+                empty = "Nothing planned today";
                 header = open(ctx, "event", 78);
         }
         v.setTextViewText(R.id.bt_l_title, title);

@@ -121,6 +121,7 @@ test('list widgets tick, add and pay without the app', async (browser, c) => {
   c.ok(Array.isArray(w?.todoList) && w.todoList.some((x) => /Call the bank/.test(x.title)), `todo list: ${JSON.stringify(w?.todoList)}`);
   c.ok(w?.suppList?.some((x) => x.id === 'sup-Mustafa' && x.taken), `supp list: ${JSON.stringify(w?.suppList)}`);
   c.ok(Array.isArray(w?.categories) && w.categories.length > 3 && w.currency, `categories: ${JSON.stringify([w?.categories, w?.currency])}`);
+  c.ok(Array.isArray(w?.eventList) && !w.eventList.some((e) => /Tomorrow/.test(e.when)) && Array.isArray(w?.reminders) && !w.todoList.some((x) => x.overdue), `today only: ${JSON.stringify([w?.eventList, w?.reminders])}`);
   c.ok(Array.isArray(w?.nudges) && w.nudges.length > 0, `nudges: ${JSON.stringify(w?.nudges)}`);
   c.ok(!s.errors.length, s.errors.join(' ; '));
   await s.ctx.close();

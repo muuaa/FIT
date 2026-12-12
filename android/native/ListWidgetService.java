@@ -87,7 +87,7 @@ public class ListWidgetService extends RemoteViewsService {
                     JSONArray l = s.optJSONArray("reminders");
                     for (int i = 0; l != null && i < l.length(); i++) {
                         JSONObject x = l.optJSONObject(i);
-                        add("", x.optString("title"), x.optString("when"), "", "", false);
+                        add("", x.optString("title"), x.optString("when"), "", "", x.optBoolean("past"));
                     }
                     break;
                 }
