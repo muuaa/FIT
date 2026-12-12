@@ -3,6 +3,7 @@
  * nothing is tracked twice. Each linked habit maps to a field of the day's IslamDay.
  */
 import type { IslamDay } from '@/types/db';
+import { wirdAll } from './wird';
 
 type Day = Omit<IslamDay, 'by'>;
 
@@ -26,7 +27,7 @@ export const ISLAM_HABITS: IslamHabit[] = [
   { id: 'notion-habit-evening', name: 'Evening azkar', emoji: '🌇', get: (d) => Boolean(d?.azkar.evening), set: (d, on) => ({ azkar: { ...d.azkar, evening: on } }) },
   { id: 'notion-habit-sleep', name: 'Before sleep azkar', emoji: '🌙', get: (d) => Boolean(d?.azkar.sleep), set: (d, on) => ({ azkar: { ...d.azkar, sleep: on } }) },
   { id: 'notion-habit-quran', name: 'Quran memorizing', emoji: '📖', get: (d) => Boolean(d?.quranToday), set: (_, on) => ({ quranToday: on }) },
-  { id: 'notion-habit-wird', name: 'Wird & duaa', emoji: '📿', get: (d) => Boolean(d?.wird), set: (_, on) => ({ wird: on }) },
+  { id: 'notion-habit-wird', name: 'Wird & duaa', emoji: '📿', get: (d) => Boolean(d?.wird), set: (_, on) => wirdAll(on) },
 ];
 
 export const islamHabit = (habitId: string) => ISLAM_HABITS.find((h) => h.id === habitId);

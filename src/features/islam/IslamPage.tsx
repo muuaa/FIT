@@ -33,6 +33,7 @@ import { changedHabits } from '@/lib/islamHabits';
 import { toast } from '@/stores/toastStore';
 import type { IslamDay, QuranProgress, QuranStatus } from '@/types/db';
 import { whose } from '@/lib/people';
+import { WirdCard } from './WirdCard';
 
 const ACCENT = 'var(--color-islam)';
 
@@ -416,9 +417,9 @@ export function IslamPage() {
         {/* daily */}
         <Card title={t('Daily')} icon={Sparkles} accent={ACCENT}>
           <div className="grid grid-cols-2 gap-2">
+            <WirdCard mine={mine} theirs={theirs} update={update} canWrite={canWrite} partnerName={right?.name} />
             {(
               [
-                { k: 'wird', title: 'Wird & duaa', ar: 'الورد والدعاء', emoji: '📿' },
                 { k: 'quranToday', title: 'Quran memorizing', ar: 'حفظ القرآن', emoji: '📖' },
               ] as const
             ).map((x) => {
@@ -433,7 +434,7 @@ export function IslamPage() {
                     tick();
                     update({ [x.k]: !on });
                   }}
-                  className={cn('press rounded-2xl p-3 text-start', on ? 'bg-islam/15 ring-1 ring-islam/60' : 'bg-white/[0.04]')}
+                  className={cn('press col-span-2 rounded-2xl p-3 text-start', on ? 'bg-islam/15 ring-1 ring-islam/60' : 'bg-white/[0.04]')}
                 >
                   <div className="flex items-start justify-between">
                     <span className="text-2xl">{x.emoji}</span>

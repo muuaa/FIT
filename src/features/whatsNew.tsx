@@ -25,6 +25,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-13b',
+    title: 'Your daily wird',
+    items: [
+      '📿 Wird & duaa now has four parts, in Islam → Daily: أستغفر الله and salawat on the Prophet ﷺ 100 times each, four daily duas, and a part of the Quran.',
+      '👆 Tap a zikr to count it. It fills up and ticks itself at 100, or tap the circle if you said them without counting.',
+      '🤲 Duaa: tick each of the four duas once you’ve said it.',
+      '📖 For the Quran part, choose Listen, Read or Memorize.',
+      '✅ When all four are done, Wird & duaa is done, and so is its habit.',
+    ],
+  },
+  {
     id: '2026-12-13',
     title: 'A fresh look for every widget, plus My reminders',
     apk: { code: 35, version: '1.34' },

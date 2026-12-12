@@ -434,6 +434,9 @@ export interface Wish {
   created_at: string;
 }
 
+export type WirdKey = 'istighfar' | 'salawat' | 'duaa' | 'quran';
+export type WirdQuran = 'listen' | 'read' | 'memorize';
+
 /** One person's day of worship (shared: you each see the other's). */
 export interface IslamDay {
   date: string;
@@ -449,8 +452,14 @@ export interface IslamDay {
   witr?: boolean;
   /** Duha prayer. */
   duha?: boolean;
-  /** Daily wird & duaa, and memorizing Quran today. */
+  /** Daily wird & duaa (done once all four parts are), and memorizing Quran today. */
   wird?: boolean;
+  /** The wird's parts: Astaghfirullah and salawat (100 each), the daily duas, and a part of the Quran. */
+  wirdItems?: Partial<Record<WirdKey, boolean>>;
+  /** Which of the daily duas were said (by id, see lib/wird). */
+  wirdDuas?: Record<string, boolean>;
+  /** How the Quran part was done. */
+  wirdQuran?: WirdQuran;
   quranToday?: boolean;
   /** Friday: Surah Al-Kahf read, and the other Friday sunnahs. */
   kahf?: boolean;
