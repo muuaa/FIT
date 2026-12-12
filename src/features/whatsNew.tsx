@@ -12,6 +12,7 @@ import { BACKGROUND } from '@/lib/background';
 import { t } from '@/lib/i18n';
 import { nativeAppVersion } from '@/lib/push';
 import { hasSyncedBefore } from '@/lib/sync';
+import { getMeta } from '@/lib/localDb';
 
 export interface Release {
   /** Unique and increasing (date, then a letter for a second one that day). */
@@ -67,13 +68,13 @@ const write = (id: string) => {
  * Releases this phone hasn't been shown yet. A new install has none (it starts at the latest); a phone
  * that already had the app before this pop-up existed gets the latest one.
  */
-function unseen(): Release[] {
+function unseen(hadApp: boolean): Release[] {
   const latest = RELEASES[0]?.id;
   if (!latest) return [];
   const seen = read();
   if (!seen) {
     write(latest);
-    return hasSyncedBefore() ? [RELEASES[0]] : [];
+    return hadApp ? [RELEASES[0]] : [];
   }
   return RELEASES.filter((r) => r.id > seen).slice(0, 3);
 }
@@ -90,8 +91,18 @@ export function WhatsNew() {
   const [native] = useState(nativeAppVersion);
   useEffect(() => {
     if (BACKGROUND) return;
-    const u = unseen();
-    if (u.length) useNews.setState({ open: u });
+    // Had this phone used the app before (decided now, before this visit's first sync)?
+    const hadApp = hasSyncedBefore() && Boolean(getMeta().welcomed);
+    // Not over the first-run screen: wait until that's done.
+    const check = () => {
+      if (!getMeta().welcomed) return false;
+      const u = unseen(hadApp);
+      if (u.length) useNews.setState({ open: u });
+      return true;
+    };
+    if (check()) return;
+    const id = window.setInterval(() => check() && window.clearInterval(id), 1500);
+    return () => window.clearInterval(id);
   }, []);
   if (!open) return null;
   const close = () => {
