@@ -34,6 +34,8 @@ import { categoryEmoji, money, sleptMin, todosFor } from '@/lib/life';
 import { eventsOn } from '@/lib/plan';
 import { addDays, weekdayShort } from '@/lib/date';
 import { useWidgetPins } from '@/lib/widgetPins';
+import type { IslamDay } from '@/types/db';
+import { WIRD_KEYS, WIRD_TIMES, WIRD_ZIKR, wirdCountKey, wirdDoneCount, wirdSet } from '@/lib/wird';
 import { sendActivity } from '@/lib/activity';
 import { remove, uid, upsert } from '@/lib/localDb';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -132,6 +134,15 @@ function useQuick() {
       azkarDone: Boolean(islam.mine?.azkar?.[azkar]),
       mood: checkins.find((c) => c.date === today)?.mood ?? 0,
       tasbih: islam.mine?.tasbih ?? 0,
+      wird: Object.fromEntries(
+        WIRD_ZIKR.flatMap((z) => {
+          const done = wirdDoneCount(islam.mine) === WIRD_KEYS.length || Boolean(islam.mine?.wirdItems?.[z.key]);
+          return [
+            [z.key, done ? WIRD_TIMES : Math.min(WIRD_TIMES, islam.mine?.counts?.[wirdCountKey(z.key)] ?? 0)],
+            [`${z.key}Done`, done],
+          ];
+        }),
+      ),
       partner:
         partner && !hidden
           ? {
@@ -389,6 +400,9 @@ export function QuickRunner() {
     const prayers = { ...(q.islam.mine?.prayers ?? {}) };
     let islamChanged = false;
     let azkar = q.islam.mine?.azkar;
+    // Istighfar / salawat taps from their widgets: counted here, saved with the rest in one go.
+    let counts = q.islam.mine?.counts;
+    let wird: Partial<IslamDay> = {};
     for (const t0 of taps) {
       const tap = { ...t0, arg: t0.arg ?? '' };
       if (tap.what === 'water') ml += Number(tap.arg) || q.summary.waterStep;
@@ -396,6 +410,14 @@ export function QuickRunner() {
         const key = (PRAYERS.some((p) => p.key === tap.arg) ? tap.arg : q.prayer) as PrayerKey;
         if (!prayers[key]) {
           prayers[key] = true;
+          islamChanged = true;
+        }
+      } else if (tap.what === 'wird' && (tap.arg === 'istighfar' || tap.arg === 'salawat') && q.islam.canWrite) {
+        const day = { ...q.islam.mine, ...wird, counts } as IslamDay;
+        if (!(day.wirdItems?.[tap.arg] || (day.wird && !day.wirdItems))) {
+          const n = Math.min(WIRD_TIMES, (counts?.[wirdCountKey(tap.arg)] ?? 0) + 1);
+          counts = { ...(counts ?? {}), [wirdCountKey(tap.arg)]: n };
+          if (n >= WIRD_TIMES) wird = { ...wird, ...wirdSet(day, tap.arg, true) };
           islamChanged = true;
         }
       } else if (tap.what === 'tasbih' && q.islam.canWrite) {
@@ -485,7 +507,7 @@ export function QuickRunner() {
       }
     }
     if (ml !== q.ml) q.setWater.mutate(ml);
-    if (islamChanged) q.islam.update({ prayers, tasbih, ...(azkar ? { azkar } : {}) });
+    if (islamChanged) q.islam.update({ prayers, tasbih, ...(azkar ? { azkar } : {}), ...(counts ? { counts } : {}), ...wird });
     return online;
   }
   return null;
@@ -527,6 +549,8 @@ export function QuickAction() {
       reminders: '/settings/reminders',
       myreminders: '/settings/reminders',
       tasbih: '/islam',
+      istighfar: '/islam',
+      salawat: '/islam',
       azkar: `/islam/azkar/${q.summary.azkar}`,
       partner: '/us',
     };

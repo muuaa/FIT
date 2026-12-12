@@ -5,8 +5,9 @@
 import { Check, RotateCcw } from 'lucide-react';
 import { tick } from '@/lib/alerts';
 import { cn } from '@/lib/cn';
-import { t } from '@/lib/i18n';
-import { WIRD_DUAS, WIRD_KEYS, WIRD_QURAN, WIRD_TIMES, WIRD_ZIKR, wirdCountKey, wirdDoneCount, wirdDua, wirdSet } from '@/lib/wird';
+import { language, t } from '@/lib/i18n';
+import { QuranPart } from './QuranPart';
+import { WIRD_DUAS, WIRD_KEYS, WIRD_TIMES, WIRD_ZIKR, wirdCountKey, wirdDoneCount, wirdDua, wirdSet } from '@/lib/wird';
 import type { IslamDay } from '@/types/db';
 
 type Patch = Partial<Omit<IslamDay, 'by' | 'date'>>;
@@ -53,13 +54,6 @@ export function WirdCard({
     tick();
     update(wirdDua(mine, id, !duaOn(id)));
   };
-  const quran = (how: (typeof WIRD_QURAN)[number]['key']) => {
-    if (!canWrite) return;
-    tick();
-    const same = itemOn('quran') && mine?.wirdQuran === how;
-    update({ ...wirdSet(mine, 'quran', !same), wirdQuran: same ? undefined : how });
-  };
-
   return (
     <div className={cn('col-span-2 rounded-2xl p-3', all ? 'bg-islam/15 ring-1 ring-islam/60' : 'bg-white/[0.04]')}>
       <div className="flex items-center gap-2">
@@ -89,7 +83,7 @@ export function WirdCard({
               >
                 <span className="text-xl">{z.emoji}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[15px] font-semibold leading-snug" lang="ar">
+                  <span className="block font-quran text-[19px] leading-[1.7]" lang="ar">
                     {z.ar}
                   </span>
                   <span className="block truncate text-xs text-ink-3">{t(z.title)}</span>
@@ -132,7 +126,7 @@ export function WirdCard({
               {WIRD_DUAS.filter((x) => duaOn(x.id)).length}/{WIRD_DUAS.length}
             </span>
           </div>
-          <div className="mt-2 space-y-1.5">
+          <div className="mt-2.5 space-y-2">
             {WIRD_DUAS.map((x) => {
               const on = duaOn(x.id);
               return (
@@ -143,11 +137,17 @@ export function WirdCard({
                   aria-pressed={on}
                   aria-label={x.ar}
                   onClick={() => dua(x.id)}
-                  className={cn('press flex w-full items-start gap-3 rounded-xl p-2.5 text-start', on ? 'bg-islam/10' : 'bg-white/[0.04]')}
+                  className={cn('press block w-full rounded-2xl px-3.5 pt-3 pb-2.5 text-start transition-colors', on ? 'bg-islam/12 ring-1 ring-islam/40' : 'bg-white/[0.045]')}
                 >
-                  <span className={cn('mt-0.5 grid size-5 shrink-0 place-items-center rounded-full', on ? 'bg-islam text-bg' : 'border border-white/25')}>{on && <Check size={12} strokeWidth={3} />}</span>
-                  <span lang="ar" dir="rtl" className={cn('min-w-0 flex-1 text-[15px] leading-relaxed', on ? 'text-ink-2' : 'text-ink')}>
+                  <p lang="ar" dir="rtl" className={cn('font-quran text-[21px] leading-[1.9]', on ? 'text-ink-2' : 'text-ink')}>
                     {x.ar}
+                  </p>
+                  <span className="mt-1.5 flex items-end gap-3">
+                    <span className="min-w-0 flex-1 text-xs leading-snug text-ink-3">
+                      {language() !== 'ar' && x.meaning}
+                      {x.source && <span className="ms-1.5 whitespace-nowrap rounded-full bg-white/[0.06] px-1.5 py-0.5 text-[10px] font-semibold text-ink-3">{x.source}</span>}
+                    </span>
+                    <span className={cn('grid size-6 shrink-0 place-items-center rounded-full', on ? 'bg-islam text-bg' : 'border border-white/25')}>{on && <Check size={13} strokeWidth={3} />}</span>
                   </span>
                 </button>
               );
@@ -155,34 +155,7 @@ export function WirdCard({
           </div>
         </div>
 
-        <div className={cn('rounded-xl p-3', itemOn('quran') ? 'bg-islam/10' : 'bg-white/[0.04]')}>
-          <div className="flex items-center gap-3">
-            <span className="text-xl">📖</span>
-            <div className="min-w-0 flex-1">
-              <div className="text-[15px] font-semibold">{t('A part of the Quran')}</div>
-              <div className="text-xs text-ink-3">{t('Listen, read or memorize')}</div>
-            </div>
-            {itemOn('quran') && <Check size={16} strokeWidth={3} className="text-islam" />}
-          </div>
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            {WIRD_QURAN.map((q) => {
-              const on = itemOn('quran') && (mine?.wirdQuran === q.key || (!mine?.wirdQuran && legacyAll && q.key === 'read'));
-              return (
-                <button
-                  key={q.key}
-                  type="button"
-                  disabled={!canWrite}
-                  aria-pressed={on}
-                  onClick={() => quran(q.key)}
-                  className={cn('press flex flex-col items-center gap-0.5 rounded-xl px-1 py-2 text-xs font-semibold', on ? 'bg-islam text-bg' : 'bg-white/[0.06] text-ink-2')}
-                >
-                  <span className="text-lg leading-none">{q.emoji}</span>
-                  {t(q.title)}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <QuranPart mine={mine} done={itemOn('quran')} canWrite={canWrite} update={update} />
       </div>
 
       {partnerName && (

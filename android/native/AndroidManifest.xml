@@ -375,6 +375,18 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/bt_widget_myreminders_info" />
         </receiver>
+        <receiver android:name=".IstighfarWidget" android:exported="false" android:label="Istighfar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/bt_widget_istighfar_info" />
+        </receiver>
+        <receiver android:name=".SalawatWidget" android:exported="false" android:label="Salawat">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/bt_widget_salawat_info" />
+        </receiver>
         <service android:name=".ListWidgetService" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
         <activity
             android:name=".QuickInputActivity"

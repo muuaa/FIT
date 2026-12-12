@@ -263,6 +263,8 @@ def main():
     write('bt_prev_prayer', one('🕌', 'Prayer', C['islam'], 'Asr', 'tap when prayed · 2/5'))
     write('bt_prev_azkar', tiny('🌅', 'Morning', 'azkar'))
     write('bt_prev_habit', one('📚', 'Next habit', C['habit'], 'Read', '2/5 · tap when done'))
+    write('bt_prev_istighfar', one('🤲', 'أستغفر الله', C['islam'], '37 / 100', 'tap +1', 37))
+    write('bt_prev_salawat', one('🕊️', 'الصلاة على النبي ﷺ', C['islam'], '52 / 100', 'tap +1', 52))
     write('bt_prev_tasbih', tiny('📿', '33', 'tap +1'))
     write('bt_prev_sleep', one('😴', 'Sleep', C['sleep'], '7h 20m', '11:40 PM → 7:00 AM'))
     write('bt_prev_bill', one('🧾', 'Next bill', C['money'], 'Internet · JOD 25', 'In 3 days · tap when paid'))

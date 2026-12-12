@@ -436,6 +436,15 @@ export interface Wish {
 
 export type WirdKey = 'istighfar' | 'salawat' | 'duaa' | 'quran';
 export type WirdQuran = 'listen' | 'read' | 'memorize';
+/** Mushaf units: a verse, half a page, a page, a quarter hizb (rubʿ), a hizb, a juz. */
+export type QuranUnit = 'ayah' | 'half' | 'page' | 'rub' | 'hizb' | 'juz';
+export interface QuranAmount {
+  n: number;
+  unit: QuranUnit;
+  /** Which surah (1–114) and which Mushaf page it started on (1–604), if you said. */
+  surah?: number;
+  page?: number;
+}
 
 /** One person's day of worship (shared: you each see the other's). */
 export interface IslamDay {
@@ -458,8 +467,10 @@ export interface IslamDay {
   wirdItems?: Partial<Record<WirdKey, boolean>>;
   /** Which of the daily duas were said (by id, see lib/wird). */
   wirdDuas?: Record<string, boolean>;
-  /** How the Quran part was done. */
+  /** How the Quran part was done (the last way logged). */
   wirdQuran?: WirdQuran;
+  /** How much was listened to, read and memorized today. */
+  wirdQuranLog?: Partial<Record<WirdQuran, QuranAmount>>;
   quranToday?: boolean;
   /** Friday: Surah Al-Kahf read, and the other Friday sunnahs. */
   kahf?: boolean;

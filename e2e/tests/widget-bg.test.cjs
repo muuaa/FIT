@@ -105,6 +105,10 @@ test('list widgets tick, add and pay without the app', async (browser, c) => {
     { what: 'tasbih', arg: '1', day },
     { what: 'addreminder', arg: JSON.stringify({ title: 'Take out bins', time: '21:30', daily: false, date: today }), day },
     { what: 'nudge', arg: 'Drink water 💧', day },
+    { what: 'wird', arg: 'istighfar', day },
+    { what: 'wird', arg: 'istighfar', day },
+    { what: 'wird', arg: 'istighfar', day },
+    { what: 'wird', arg: 'salawat', day },
   ];
   const s = await open(browser, MUSTAFA, db, '/?bg=1', {}, { fn: fake.fn, arg: taps });
   await s.page.waitForTimeout(7000);
@@ -114,6 +118,7 @@ test('list widgets tick, add and pay without the app', async (browser, c) => {
   c.ok(db.records.some((r) => r.user_id === A && r.tbl === 'supplement_logs' && r.data.supplement_id === 'sup-Mustafa' && r.data.date === today && !r.deleted), 'supplement not toggled on');
   c.ok(db.household.some((r) => r.tbl === 'todos' && r.data.title === 'Call the bank' && r.data.date === today && !r.deleted), 'typed to-do not added');
   c.ok(db.household.find((r) => r.tbl === 'bills' && r.row_id === 'b1').data.next_due > bill0, 'bill not paid');
+  c.ok(islam()?.counts?.['wird.istighfar'] === 3 && islam()?.counts?.['wird.salawat'] === 1, `istighfar/salawat counts: ${JSON.stringify(islam()?.counts)}`);
   c.ok(islam()?.azkar?.morning === true && islam()?.tasbih === tasbih0 + 1, `azkar/tasbih: ${JSON.stringify(islam())}`);
   c.ok(db.writes.some((w) => w.table.startsWith('reminders') && /Take out bins/.test(w.body || '') && /21:30/.test(w.body || '')), 'reminder not saved');
   const w = await s.page.evaluate(() => window.__widget.at(-1));
@@ -123,6 +128,7 @@ test('list widgets tick, add and pay without the app', async (browser, c) => {
   c.ok(Array.isArray(w?.categories) && w.categories.length > 3 && w.currency, `categories: ${JSON.stringify([w?.categories, w?.currency])}`);
   c.ok(Array.isArray(w?.eventList) && !w.eventList.some((e) => /Tomorrow/.test(e.when)) && Array.isArray(w?.reminders) && !w.todoList.some((x) => x.overdue), `today only: ${JSON.stringify([w?.eventList, w?.reminders])}`);
   c.ok(Array.isArray(w?.myReminders) && w.myRemindersPinned === false, `my reminders: ${JSON.stringify(w?.myReminders)}`);
+  c.ok(w?.wird?.istighfar === 3 && w.wird.salawat === 1 && w.wird.istighfarDone === false, `wird widget: ${JSON.stringify(w?.wird)}`);
   c.ok(Array.isArray(w?.nudges) && w.nudges.length > 0, `nudges: ${JSON.stringify(w?.nudges)}`);
   c.ok(!s.errors.length, s.errors.join(' ; '));
   await s.ctx.close();

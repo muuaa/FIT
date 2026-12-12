@@ -33,6 +33,7 @@ public class QuickWidget extends AppWidgetProvider {
             MoneyWidget.class, SupplementWidget.class, TodoWidget.class, EventWidget.class, SleepWidget.class,
             BillWidget.class, WorkoutWidget.class, GroceryWidget.class, WeekWidget.class,
             HabitsListWidget.class, RemindersWidget.class, MyRemindersWidget.class,
+            IstighfarWidget.class, SalawatWidget.class,
     };
 
     private static final String[] MOODS = {"😞", "😕", "😐", "🙂", "😄"};
@@ -232,6 +233,16 @@ public class QuickWidget extends AppWidgetProvider {
                 case "tasbih":
                     s.put("tasbih", s.optInt("tasbih", 0) + 1);
                     break;
+                case "wird": {
+                    JSONObject w = s.optJSONObject("wird");
+                    if (w == null) s.put("wird", w = new JSONObject());
+                    if (!w.optBoolean(arg + "Done", false)) {
+                        int n = Math.min(100, w.optInt(arg, 0) + 1);
+                        w.put(arg, n);
+                        if (n >= 100) w.put(arg + "Done", true);
+                    }
+                    break;
+                }
                 default:
                     return;
             }
@@ -403,6 +414,17 @@ public class QuickWidget extends AppWidgetProvider {
             return one(ctx, "🏋️", "Workout · " + week + " this week", LIFT, w.optString("today"), w.optBoolean("done", false) ? "done ✓" : "tap to start", -1, small, open(ctx, "workout", 36));
         }
         if (kind == WeekWidget.class) return weekView(ctx, s);
+        if (kind == IstighfarWidget.class || kind == SalawatWidget.class) {
+            boolean ist = kind == IstighfarWidget.class;
+            String key = ist ? "istighfar" : "salawat";
+            JSONObject w = s.optJSONObject("wird");
+            int n = w == null ? 0 : w.optInt(key, 0);
+            boolean done = w != null && w.optBoolean(key + "Done", false);
+            String value = empty ? "—" : done ? "100 ✓" : n + " / 100";
+            String sub = done ? "done today" : n == 0 ? "tap to count" : "tap +1";
+            return one(ctx, ist ? "🤲" : "🕊️", ist ? "أستغفر الله" : "الصلاة على النبي ﷺ", ISLAM, value, sub, empty ? -1 : done ? 100 : n, small,
+                    done ? open(ctx, key, ist ? 17 : 18) : tap(ctx, "wird", key, ist ? 17 : 18));
+        }
         if (kind == TasbihWidget.class)
             return one(ctx, "📿", "Tasbih", ISLAM, empty ? "—" : String.valueOf(s.optInt("tasbih", 0)), "tap +1", -1, small, tap(ctx, "tasbih", "1", 16));
         if (kind == MoodWidget.class) {
@@ -622,6 +644,7 @@ public class QuickWidget extends AppWidgetProvider {
             v.setTextViewTextSize(R.id.bt_one_sub, android.util.TypedValue.COMPLEX_UNIT_SP, 11);
             int slash = value.indexOf(" / ");
             if (slash > 0 && value.endsWith(" L")) v.setTextViewText(R.id.bt_one_value, value.substring(0, slash) + " L");
+            else if (slash > 0) v.setTextViewText(R.id.bt_one_value, value.replace(" / ", "/"));
             v.setViewVisibility(R.id.bt_one_bar, android.view.View.GONE);
             v.setOnClickPendingIntent(R.id.bt_one_root, onTap);
             return v;

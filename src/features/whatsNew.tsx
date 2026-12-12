@@ -25,6 +25,18 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-13c',
+    title: 'Istighfar & salawat widgets, Quran in detail',
+    apk: { code: 36, version: '1.35' },
+    items: [
+      '🤲 New widgets for أستغفر الله and salawat on the Prophet ﷺ: tap to count straight from your home screen, 100 a day.',
+      '📿 The duas are easier to read: full tashkeel in a Quran-style font, with the meaning and source under each.',
+      '✨ Three more duas: رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً, asking for pardon and well-being, and يَا مُقَلِّبَ الْقُلُوبِ.',
+      '📖 Quran part in detail: log how much you listened to, read and memorized, in verses, half a page, pages, a quarter hizb (rubʿ), a hizb or a juz, plus the surah and page.',
+      '🧠 Memorizing from a surah moves it on in your Quran memorization, and ticks Quran memorizing for today.',
+    ],
+  },
+  {
     id: '2026-12-13b',
     title: 'Your daily wird',
     items: [
