@@ -31,10 +31,12 @@ public class QuickWidget extends AppWidgetProvider {
             QuickWidget.class, WaterWidget.class, PrayerWidget.class, AzkarWidget.class, PartnerWidget.class,
             HabitWidget.class, MoodWidget.class, TasbihWidget.class,
             MoneyWidget.class, SupplementWidget.class, TodoWidget.class, EventWidget.class, SleepWidget.class,
+            BillWidget.class, WorkoutWidget.class, GroceryWidget.class, WeekWidget.class,
     };
 
     private static final String[] MOODS = {"😞", "😕", "😐", "🙂", "😄"};
     private static final int[] MOOD_IDS = {R.id.bt_m_1, R.id.bt_m_2, R.id.bt_m_3, R.id.bt_m_4, R.id.bt_m_5};
+    private static final int[] ITEM_IDS = {R.id.bt_g_1, R.id.bt_g_2, R.id.bt_g_3};
     private static final int[] SPEND_IDS = {R.id.bt_mo_c1, R.id.bt_mo_c2, R.id.bt_mo_c3};
 
     // ------------------------------------------------------------------ what the widgets show
@@ -158,6 +160,18 @@ public class QuickWidget extends AppWidgetProvider {
                     }
                     break;
                 }
+                case "item": {
+                    JSONObject g = s.optJSONObject("grocery");
+                    JSONArray items = g == null ? null : g.optJSONArray("items");
+                    for (int i = 0; items != null && i < items.length(); i++) {
+                        JSONObject it = items.optJSONObject(i);
+                        if (it != null && arg.equals(it.optString("id")) && !it.optBoolean("ticked", false)) {
+                            it.put("ticked", true);
+                            g.put("left", Math.max(0, g.optInt("left", 1) - 1));
+                        }
+                    }
+                    break;
+                }
                 case "tasbih":
                     s.put("tasbih", s.optInt("tasbih", 0) + 1);
                     break;
@@ -262,6 +276,20 @@ public class QuickWidget extends AppWidgetProvider {
             if (sl == null) return one(ctx, "😴", empty ? "Sleep" : "No sleep yet", empty ? "—" : "log last night", open(ctx, "sleep", 34));
             return one(ctx, "😴", sl.optString("total"), sl.optString("range"), open(ctx, "sleep", 34));
         }
+        if (kind == BillWidget.class) {
+            JSONObject b = s.optJSONObject("bill");
+            if (b == null) return one(ctx, "🧾", empty ? "Bills" : "No bills", empty ? "—" : "add them in Life", open(ctx, "bill", 35));
+            String amount = b.optString("amount", "");
+            return one(ctx, b.optBoolean("late", false) ? "⚠️" : "🧾", b.optString("title") + (amount.isEmpty() ? "" : " · " + amount), b.optString("when"), open(ctx, "bill", 35));
+        }
+        if (kind == WorkoutWidget.class) {
+            JSONObject w = s.optJSONObject("workout");
+            if (w == null) return one(ctx, "🏋️", "Workout", "—", open(ctx, "workout", 36));
+            String week = w.optInt("week", 0) + " this week";
+            return one(ctx, "🏋️", w.optString("today"), w.optBoolean("done", false) ? "done ✓ · " + week : "tap to start · " + week, open(ctx, "workout", 36));
+        }
+        if (kind == GroceryWidget.class) return groceryView(ctx, s);
+        if (kind == WeekWidget.class) return weekView(ctx, s);
         if (kind == TasbihWidget.class)
             return one(ctx, "📿", empty ? "—" : String.valueOf(s.optInt("tasbih", 0)), "tap +1", tap(ctx, "tasbih", "1", 16));
         if (kind == MoodWidget.class) {
@@ -275,6 +303,45 @@ public class QuickWidget extends AppWidgetProvider {
             return v;
         }
         return three(ctx, s);
+    }
+
+    private static RemoteViews groceryView(Context ctx, JSONObject s) {
+        RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.bt_widget_grocery);
+        JSONObject g = s.optJSONObject("grocery");
+        v.setOnClickPendingIntent(R.id.bt_g_add, open(ctx, "grocery", 50));
+        v.setOnClickPendingIntent(R.id.bt_g_root, open(ctx, "grocery", 50));
+        JSONArray items = g == null ? null : g.optJSONArray("items");
+        if (g == null) v.setTextViewText(R.id.bt_g_title, "🛒 Make a list in Life → Lists");
+        else v.setTextViewText(R.id.bt_g_title, "🛒 " + g.optString("name") + " · " + (g.optInt("left", 0) == 0 ? "all got ✓" : g.optInt("left", 0) + " to get"));
+        for (int i = 0; i < ITEM_IDS.length; i++) {
+            JSONObject it = items == null ? null : items.optJSONObject(i);
+            if (it == null) {
+                v.setViewVisibility(ITEM_IDS[i], android.view.View.INVISIBLE);
+                continue;
+            }
+            v.setViewVisibility(ITEM_IDS[i], android.view.View.VISIBLE);
+            boolean ticked = it.optBoolean("ticked", false);
+            v.setTextViewText(ITEM_IDS[i], (ticked ? "✓  " : "○  ") + it.optString("text"));
+            v.setOnClickPendingIntent(ITEM_IDS[i], ticked ? open(ctx, "grocery", 50) : tap(ctx, "item", it.optString("id"), 51 + i));
+        }
+        return v;
+    }
+
+    private static RemoteViews weekView(Context ctx, JSONObject s) {
+        RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.bt_widget_week);
+        JSONObject w = s.optJSONObject("week");
+        JSONObject me = w == null ? null : w.optJSONObject("me");
+        JSONObject p = w == null ? null : w.optJSONObject("partner");
+        v.setTextViewText(R.id.bt_wk_ph, w == null ? "" : w.optString("initial", ""));
+        String[] keys = {"habits", "water", "workouts", "sleep"};
+        int[] mine = {R.id.bt_wk_habits_me, R.id.bt_wk_water_me, R.id.bt_wk_workouts_me, R.id.bt_wk_sleep_me};
+        int[] theirs = {R.id.bt_wk_habits_p, R.id.bt_wk_water_p, R.id.bt_wk_workouts_p, R.id.bt_wk_sleep_p};
+        for (int i = 0; i < keys.length; i++) {
+            v.setTextViewText(mine[i], me == null ? "—" : me.optString(keys[i], "—"));
+            v.setTextViewText(theirs[i], p == null ? "" : p.optString(keys[i], "—"));
+        }
+        v.setOnClickPendingIntent(R.id.bt_wk_root, open(ctx, "week", 60));
+        return v;
     }
 
     private static RemoteViews moneyView(Context ctx, JSONObject s) {

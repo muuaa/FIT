@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/bt_wk_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bt_widget_bg"
+    android:orientation="vertical"
+    android:padding="10dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.4" android:gravity="start" android:maxLines="1" android:text="📊 This week" android:textColor="#9AA0B4" android:textSize="13sp" />
+        <TextView android:id="@+id/bt_wk_mh" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="1" android:text="You" android:textColor="#F3F4F8" android:textSize="13sp" android:textStyle="bold" />
+        <TextView android:id="@+id/bt_wk_ph" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="1" android:text="" android:textColor="#F3F4F8" android:textSize="13sp" android:textStyle="bold" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.4" android:gravity="start" android:maxLines="1" android:text="Habits" android:textColor="#9AA0B4" android:textSize="13sp" />
+        <TextView android:id="@+id/bt_wk_habits_me" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="1" android:text="—" android:textColor="#F3F4F8" android:textSize="13sp" android:textStyle="bold" />
+        <TextView android:id="@+id/bt_wk_habits_p" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="1" android:text="—" android:textColor="#F3F4F8" android:textSize="13sp" android:textStyle="bold" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.4" android:gravity="start" android:maxLines="1" android:text="Water" android:textColor="#9AA0B4" android:textSize="13sp" />
+        <TextView android:id="@+id/bt_wk_water_me" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="1" android:text="—" android:textColor="#F3F4F8" android:textSize="13sp" android:textStyle="bold" />
+        <TextView android:id="@+id/bt_wk_water_p" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="1" android:text="—" android:textColor="#F3F4F8" android:textSize="13sp" android:textStyle="bold" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.4" android:gravity="start" android:maxLines="1" android:text="Workouts" android:textColor="#9AA0B4" android:textSize="13sp" />
+        <TextView android:id="@+id/bt_wk_workouts_me" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="1" android:text="—" android:textColor="#F3F4F8" android:textSize="13sp" android:textStyle="bold" />
+        <TextView android:id="@+id/bt_wk_workouts_p" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="1" android:text="—" android:textColor="#F3F4F8" android:textSize="13sp" android:textStyle="bold" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.4" android:gravity="start" android:maxLines="1" android:text="Sleep" android:textColor="#9AA0B4" android:textSize="13sp" />
+        <TextView android:id="@+id/bt_wk_sleep_me" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="1" android:text="—" android:textColor="#F3F4F8" android:textSize="13sp" android:textStyle="bold" />
+        <TextView android:id="@+id/bt_wk_sleep_p" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="1" android:text="—" android:textColor="#F3F4F8" android:textSize="13sp" android:textStyle="bold" />
+    </LinearLayout>
+</LinearLayout>

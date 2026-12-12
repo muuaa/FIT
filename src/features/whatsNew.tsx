@@ -25,6 +25,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-12d',
+    title: 'Four more widgets',
+    apk: { code: 32, version: '1.31' },
+    items: [
+      '🛒 Grocery list: what’s still to get. Tap an item to tick it off without opening the app.',
+      '📊 This week: you and your partner side by side: habits, water, workouts and sleep.',
+      '🏋️ Workout: today’s day in your split, done or not, and how many this week.',
+      '🧾 Bills: the next bill or subscription due, and when.',
+    ],
+  },
+  {
     id: '2026-12-12c',
     title: 'Everyday widgets: money and more',
     apk: { code: 31, version: '1.30' },

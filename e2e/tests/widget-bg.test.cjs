@@ -54,6 +54,10 @@ test('widget taps are done in the background', async (browser, c) => {
   c.ok(w?.money && /15\.50/.test(w.money.today) && w.money.usual.some((u) => /Coffee/.test(u.label)), `money widget: ${JSON.stringify(w?.money)}`);
   c.ok(w?.supp && w.supp.taken >= 1 && w?.todo && !w.todo.next?.title?.includes('Buy milk'), `supp/todo widget: ${JSON.stringify([w?.supp, w?.todo])}`);
   c.ok(w && 'event' in w && w.sleep && /h \d\dm/.test(w.sleep.total), `event/sleep widget: ${JSON.stringify([w?.event, w?.sleep])}`);
+  c.ok(w?.bill && /Internet/.test(w.bill.title) && w?.workout && typeof w.workout.week === 'number', `bill/workout widget: ${JSON.stringify([w?.bill, w?.workout])}`);
+  await s.page.waitForTimeout(100);
+  const wk = await s.page.evaluate(() => window.__widget.filter((x) => x.week?.me).at(-1)?.week);
+  c.ok(wk && wk.me && wk.partner && wk.initial === 'B' && /%|—/.test(wk.me.habits), `week widget: ${JSON.stringify(wk)}`);
   c.ok(w && w.ml === before + 500 && w.mood === 4 && w.tasbih === tasbih0 + 3, `widget not refreshed: ${JSON.stringify(w)}`);
   c.ok(w && w.nextHabit?.id !== 'h2', `next habit is still the ticked one: ${JSON.stringify(w?.nextHabit)}`);
   c.ok(!s.errors.length, s.errors.join(' ; '));

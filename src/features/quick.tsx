@@ -35,7 +35,13 @@ import { eventsOn } from '@/lib/plan';
 import { addDays } from '@/lib/date';
 import { sendActivity } from '@/lib/activity';
 import { uid, upsert } from '@/lib/localDb';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { daysUntil, weekOf } from '@/lib/plan';
+import { fetchWeekSnapshot } from '@/lib/partner';
+import { fetchLists, setItemDone } from '@/lib/sharedLists';
+import { cloudEnabled } from '@/lib/supabase';
+import { dayLabel, dayOf } from '@/lib/split';
+import { useProfile as useOwnProfile } from '@/hooks/useProfile';
 
 /** The prayer whose time has come most recently (falls back to the hour when no place is set). */
 function currentPrayerOf(times: Record<string, Date> | null): PrayerKey {
@@ -181,6 +187,45 @@ function useEveryday(today: string) {
   const ev = todayLeft[0] ?? tomorrow[0];
   const night = sleeps.find((x) => x.date === today) ?? sleeps.find((x) => x.date === addDays(today, -1));
 
+  // Bills: the next one due.
+  const { data: bills = [] } = useTable('bills');
+  const bill = [...bills].sort((a, b) => a.next_due.localeCompare(b.next_due))[0];
+  const billIn = bill ? daysUntil(bill.next_due, today) : 0;
+
+  // Workout: today's day in your split, done or not.
+  const { data: profile } = useOwnProfile();
+  const { data: sessions = [] } = useTable('workout_sessions');
+  const doneToday = sessions.find((x) => x.date === today && x.ended_at);
+  const planned = me ? dayOf(profile, me, new Date(`${today}T12:00:00`)) : null;
+  const weekDone = sessions.filter((x) => x.ended_at && x.date >= weekOf(today)[0] && x.date <= today).length;
+
+  // Grocery list (the shared one called Groceries / Shopping, else the first list): what's still to get.
+  const widgets = hasWidget();
+  const lists = useQuery({ queryKey: ['sharedLists'], queryFn: fetchLists, enabled: widgets && cloudEnabled, staleTime: 60_000, retry: 0 });
+  const list = lists.data?.lists.find((l) => /grocer|shopping|بقال|تسوق/i.test(l.name)) ?? lists.data?.lists[0];
+  const toGet = list ? (lists.data?.items ?? []).filter((i) => i.list_id === list.id && !i.done) : [];
+
+  // This week for both of you (only you while quick hide is on).
+  const partner = usePartnerStore((st) => st.partner);
+  const days = weekOf(today).filter((d) => d <= today);
+  const weekOpts = { staleTime: 30 * 60_000, retry: 0, enabled: widgets && Boolean(me) } as const;
+  const myWeek = useQuery({ queryKey: ['widget-week', me, days.length, today], queryFn: () => fetchWeekSnapshot(me!, days), ...weekOpts });
+  const theirWeek = useQuery({
+    queryKey: ['widget-week', partner?.id, days.length, today],
+    queryFn: () => fetchWeekSnapshot(partner!.id, days),
+    ...weekOpts,
+    enabled: weekOpts.enabled && Boolean(partner) && !hidden,
+  });
+  const weekLine = (w: typeof myWeek.data) =>
+    w
+      ? {
+          habits: w.habitsDue ? `${Math.round((w.habitsDone / w.habitsDue) * 100)}%` : '—',
+          water: `${w.waterDays}/${days.length}`,
+          workouts: String(w.workouts),
+          sleep: w.sleepMin !== null ? hm(w.sleepMin) : '—',
+        }
+      : null;
+
   return {
     money: {
       today: money(sum(expenses.filter((e) => e.date === today)), cur),
@@ -195,6 +240,21 @@ function useEveryday(today: string) {
       ? { title: `${ev.emoji ?? ''} ${ev.title}`.trim(), when: `${todayLeft[0] ? t('Today') : t('Tomorrow')}${ev.time ? ` · ${formatTime(ev.time)}` : ''}` }
       : null,
     sleep: night ? { total: hm(sleptMin(night)), range: `${formatTime(night.bed)} → ${formatTime(night.wake)}`, date: night.date } : null,
+    bill: bill
+      ? {
+          title: `${bill.emoji ?? ''} ${bill.name}`.trim(),
+          amount: bill.amount > 0 ? money(bill.amount, cur) : '',
+          when: billIn < 0 ? t('{n} days late', { n: -billIn }) : billIn === 0 ? t('Due today') : billIn === 1 ? t('Due tomorrow') : t('In {n} days', { n: billIn }),
+          late: billIn <= 0,
+        }
+      : null,
+    workout: {
+      today: doneToday ? `✓ ${dayLabel(doneToday.day_type)}` : planned ? dayLabel(planned) : t('Rest day'),
+      done: Boolean(doneToday),
+      week: weekDone,
+    },
+    grocery: list ? { name: list.name, left: toGet.length, items: toGet.slice(0, 3).map((i) => ({ id: i.id, text: i.text })) } : null,
+    week: { me: weekLine(myWeek.data), partner: hidden ? null : weekLine(theirWeek.data), initial: hidden ? '' : (partner?.name.slice(0, 1).toUpperCase() ?? '') },
   };
 }
 
@@ -241,9 +301,12 @@ export function QuickRunner() {
     } catch {
       taps = [];
     }
-    if (taps.length) apply(taps);
+    const online = taps.length ? apply(taps) : [];
     // Unseen: once it's saved and sent (and the widgets have the new numbers), the phone closes us.
-    void (taps.length || BACKGROUND ? syncNow() : Promise.resolve(true)).finally(() => {
+    void Promise.allSettled(online)
+      .then(() => (online.length ? qc.invalidateQueries({ queryKey: ['sharedLists'] }) : undefined))
+      .then(() => (taps.length || BACKGROUND ? syncNow() : true))
+      .finally(() => {
       window.setTimeout(() => {
         busy.current = false;
         if ((n.quickCount?.() ?? 0) > 0) setPoke((x) => x + 1); // more taps came in meanwhile
@@ -252,7 +315,9 @@ export function QuickRunner() {
     });
   }, [poke, q.loaded, viewing]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  function apply(taps: Tap[]) {
+  /** Does the taps; returns what's still being sent (shared-list ticks go straight to the server). */
+  function apply(taps: Tap[]): Promise<unknown>[] {
+    const online: Promise<unknown>[] = [];
     let ml = q.ml;
     let tasbih = q.islam.mine?.tasbih ?? 0;
     const prayers = { ...(q.islam.mine?.prayers ?? {}) };
@@ -295,10 +360,13 @@ export function QuickRunner() {
         if (td && td.repeat === 'none') {
           if (!td.done_at) todoRows.patch(td.id, { done_at: new Date().toISOString() });
         } else if (td && !all('todo_done').some((d) => d.todo_id === td.id && d.date === q.today)) todoDone.put({ todo_id: td.id, date: q.today });
+      } else if (tap.what === 'item' && tap.arg) {
+        online.push(setItemDone(tap.arg, true));
       }
     }
     if (ml !== q.ml) q.setWater.mutate(ml);
     if (islamChanged) q.islam.update({ prayers, tasbih });
+    return online;
   }
   return null;
 }
@@ -332,6 +400,10 @@ export function QuickAction() {
       todo: '/plan',
       event: '/plan',
       sleep: '/life/sleep',
+      bill: '/life/bills',
+      workout: '/train',
+      grocery: '/life/lists',
+      week: '/us/review',
       tasbih: '/islam',
       azkar: `/islam/azkar/${q.summary.azkar}`,
       partner: '/us',

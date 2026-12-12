@@ -13,4 +13,8 @@
     <string name="bt_widget_todo_description">Your next to-do today; tap when it’s done</string>
     <string name="bt_widget_event_description">What’s next on your calendar today or tomorrow</string>
     <string name="bt_widget_sleep_description">Last night’s sleep</string>
+    <string name="bt_widget_bill_description">The next bill or subscription due</string>
+    <string name="bt_widget_workout_description">Today’s workout in your split</string>
+    <string name="bt_widget_grocery_description">What’s still to get; tap an item to tick it off</string>
+    <string name="bt_widget_week_description">Your week side by side: habits, water, workouts, sleep</string>
 </resources>
