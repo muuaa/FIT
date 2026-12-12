@@ -11,7 +11,10 @@ const NOISE = /Failed to load resource|favicon|net::/;
 
 /** Open the app as someone, at a path, past the first-run screen. Collects page errors in `errors`. */
 async function open(browser, who, db, path = '/', opts = {}, init) {
-  const ctx = await makeContext(browser, who, db, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, ...opts });
+  const { news: _news, ...ctxOpts } = opts;
+  const ctx = await makeContext(browser, who, db, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, ...ctxOpts });
+  // The "What's new" pop-up is tested on its own (whats-new): elsewhere it's already been seen.
+  if (!opts.news) await ctx.addInitScript(() => localStorage.getItem('fit.news.seen') || localStorage.setItem('fit.news.seen', '9999'));
   if (init) await ctx.addInitScript(init.fn, init.arg); // e.g. a fake Android bridge
   const page = await ctx.newPage();
   const errors = [];

@@ -1,4 +1,5 @@
 import { Bell, ChevronRight, Droplets, Flame, LayoutList, Sparkles, Timer, User } from 'lucide-react';
+import { showWhatsNew } from '@/features/whatsNew';
 import { useOwnData } from '@/lib/partner';
 import { Link } from 'react-router-dom';
 import { cloudEnabled } from '@/lib/supabase';
@@ -295,6 +296,9 @@ export function SettingsPage() {
           <div className="text-sm font-semibold">{t('Better')}</div>
           <div className="text-xs text-ink-3">{t('Everything, together')}</div>
           <AppVersion />
+          <button type="button" onClick={showWhatsNew} className="press mt-1 text-xs font-semibold text-accent">
+            {t('What’s new')}
+          </button>
         </div>
       </div>
     </>

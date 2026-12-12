@@ -26,12 +26,14 @@ test('each of you sees the other’s day with times', async (browser, c) => {
   await s.page.getByRole('button', { name: 'Yesterday' }).click();
   await s.page.waitForTimeout(1200);
   c.ok(/Bana’s day/.test(await s.text()), 'Mustafa: yesterday broke the card');
-  // While viewing Bana's day, the card is still about Bana (it once switched to "Mustafa's day").
+  // While viewing Bana's day the page is hers, as she sees it: the card is about Mustafa, with his moments.
   await s.page.getByRole('button', { name: 'Today', exact: true }).click();
   await s.page.getByRole('button', { name: /See Bana’s day/ }).click();
   await s.page.waitForTimeout(2500);
   const viewing = await s.text();
-  c.ok(/Bana’s day/.test(viewing) && !/Mustafa’s day/.test(viewing), 'viewing Bana: card isn’t about Bana');
+  const his = (viewing.match(/Mustafa’s day\n[\s\S]{0,400}/) || [''])[0];
+  c.ok(his && !/Bana’s day/.test(viewing), 'viewing Bana: card isn’t about Mustafa');
+  c.ok(/\d{1,2}:\d\d [AP]M\nWoke up/.test(his) && !/Nothing from/.test(his), `viewing Bana: Mustafa’s moments missing: ${his.slice(0, 200)}`);
   c.ok(!s.errors.length, `Mustafa: ${s.errors.join(' ; ')}`);
   c.ok(db.writes.filter((w) => w.as === 'Mustafa' && w.table !== 'profile').length === 0, 'looking at Bana’s day saved something');
   await s.ctx.close();

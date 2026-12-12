@@ -17,7 +17,7 @@ import { addDays } from '@/lib/date';
 import { t } from '@/lib/i18n';
 import { money } from '@/lib/life';
 import type { Stamps } from '@/lib/localDb';
-import { usePartnerStore } from '@/lib/partner';
+import { useOtherPerson } from '@/lib/partner';
 import { usePrivacy } from '@/lib/privacy';
 import { supabase } from '@/lib/supabase';
 
@@ -161,8 +161,9 @@ const JOINT_BY = ['habit_logs', 'islam_days', 'journal', 'quran', 'expenses', 'p
 
 /** The other person's moments for a day (their personal rows from the server, joint rows they made). */
 export function useActivity(date: string, enabled = true) {
-  // Always your partner: their timeline on your Us page, and on screen while you're viewing their day.
-  const who = usePartnerStore((s) => s.partner);
+  // The other person relative to the day on screen: your partner, or you while viewing their day
+  // (their Us page, as they see it).
+  const who = useOtherPerson();
   const hidden = usePrivacy((s) => s.hidden);
   const habits = useTableEveryone('habits').data;
   const todos = useTableEveryone('todos').data;

@@ -254,7 +254,7 @@
         
 
         
-        <!-- Home-screen widget: water, current prayer, habits. -->
+        <!-- Home-screen widgets (QuickWidget draws them all; taps are saved in the background). -->
         <receiver android:name=".QuickWidget" android:exported="false" android:label="Better">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -284,6 +284,24 @@
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/bt_widget_partner_info" />
+        </receiver>
+        <receiver android:name=".HabitWidget" android:exported="false" android:label="Next habit">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/bt_widget_habit_info" />
+        </receiver>
+        <receiver android:name=".MoodWidget" android:exported="false" android:label="Mood">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/bt_widget_mood_info" />
+        </receiver>
+        <receiver android:name=".TasbihWidget" android:exported="false" android:label="Tasbih">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/bt_widget_tasbih_info" />
         </receiver>
     </application>
 </manifest>

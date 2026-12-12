@@ -51,6 +51,8 @@ public class LauncherActivity extends Activity {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final long startedAt = SystemClock.uptimeMillis();
     private WebView web;
+    /** The open app (null when it isn't), so widget taps can be handed to it. */
+    static LauncherActivity live;
     private boolean showApp;
     private ValueCallback<Uri[]> fileCallback;
     private Uri cameraUri;
@@ -68,6 +70,7 @@ public class LauncherActivity extends Activity {
             }
         }
 
+        QuickRunner.stop(); // the hidden one (widget taps) stops: this one does everything now
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#07080D"));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -108,6 +111,37 @@ public class LauncherActivity extends Activity {
 
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl(startUrl(getIntent()));
+    }
+
+    private long stoppedAt;
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        QuickRunner.stop();
+        live = this;
+        // Widget taps were done unseen while we were away: this page still has the older numbers in
+        // memory, so load it again (it reads what was saved) before anything is tapped here.
+        if (stoppedAt > 0 && QuickWidget.prefs(this).getLong("bg_ran", 0) > stoppedAt) web.reload();
+    }
+
+    @Override
+    protected void onStop() {
+        // Only an app on screen takes widget taps itself; in the background they're done unseen.
+        if (live == this) live = null;
+        stoppedAt = System.currentTimeMillis();
+        super.onStop();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (live == this) live = null;
+        super.onDestroy();
+    }
+
+    /** New widget taps are waiting: the page takes and does them (even while the app is in the background). */
+    void quickPoke() {
+        main.post(() -> web.evaluateJavascript("window.dispatchEvent(new Event('btquick'))", null));
     }
 
     /** Show the app: after the logo has finished drawing and the app says it's ready. */
@@ -628,6 +662,22 @@ public class LauncherActivity extends Activity {
         @JavascriptInterface
         public void widgetUpdate(String json) {
             QuickWidget.save(LauncherActivity.this, json);
+        }
+
+        /** Widget taps waiting to be done (JSON list), cleared once taken. */
+        @JavascriptInterface
+        public String quickTake() {
+            return QuickWidget.take(LauncherActivity.this);
+        }
+
+        @JavascriptInterface
+        public int quickCount() {
+            return QuickWidget.count(LauncherActivity.this);
+        }
+
+        @JavascriptInterface
+        public void quickDone() {
+            // only the hidden runner closes itself
         }
 
         @JavascriptInterface

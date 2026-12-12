@@ -1,0 +1,136 @@
+/**
+ * "What's new": after an update, a pop-up says what changed, once, on each phone.
+ * Add a release at the TOP of RELEASES with every update (newest first). A new install doesn't get
+ * the history: it starts from the latest one. Settings → "What's new" shows them again any time.
+ */
+import { Sparkles } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { create } from 'zustand';
+import { Button } from '@/components/ui/Button';
+import { Sheet } from '@/components/ui/Sheet';
+import { BACKGROUND } from '@/lib/background';
+import { t } from '@/lib/i18n';
+import { nativeAppVersion } from '@/lib/push';
+import { hasSyncedBefore } from '@/lib/sync';
+
+export interface Release {
+  /** Unique and increasing (date, then a letter for a second one that day). */
+  id: string;
+  title: string;
+  items: string[];
+  /** These need the Android app at least this build (versionCode) — said so to anyone on an older one. */
+  apk?: { code: number; version: string };
+}
+
+export const RELEASES: Release[] = [
+  {
+    id: '2026-12-12b',
+    title: 'Widgets that work without opening the app',
+    apk: { code: 30, version: '1.29' },
+    items: [
+      '💧 Tapping a widget now saves right away, in the background: water, prayer, habits, mood and tasbih. The app no longer opens.',
+      '✨ New widgets: Next habit (tap when it’s done), Mood (five faces, one tap) and Tasbih (every tap is +1).',
+      '🕌 Every widget shows its own picture in the widget list, and they refresh by themselves every hour.',
+      '👀 Looking at your partner’s day now shows their Us page as they see it, with your moments in the timeline.',
+      '🎉 And this: a note like this one after every update.',
+    ],
+  },
+  {
+    id: '2026-12-11',
+    title: 'Home-screen widgets and partner timeline',
+    apk: { code: 29, version: '1.28' },
+    items: [
+      'Widgets for water, prayers, azkar and your partner’s latest.',
+      'See when your partner did things today, with times, on the Us page.',
+      'Sleep totals now match Samsung Health.',
+    ],
+  },
+];
+
+const KEY = 'fit.news.seen';
+const read = (): string | null => {
+  try {
+    return localStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+};
+const write = (id: string) => {
+  try {
+    localStorage.setItem(KEY, id);
+  } catch {
+    /* fine */
+  }
+};
+
+/**
+ * Releases this phone hasn't been shown yet. A new install has none (it starts at the latest); a phone
+ * that already had the app before this pop-up existed gets the latest one.
+ */
+function unseen(): Release[] {
+  const latest = RELEASES[0]?.id;
+  if (!latest) return [];
+  const seen = read();
+  if (!seen) {
+    write(latest);
+    return hasSyncedBefore() ? [RELEASES[0]] : [];
+  }
+  return RELEASES.filter((r) => r.id > seen).slice(0, 3);
+}
+
+const useNews = create<{ open: Release[] | null }>()(() => ({ open: null }));
+
+/** Show what's new again (Settings). */
+export function showWhatsNew(): void {
+  useNews.setState({ open: RELEASES.slice(0, 3) });
+}
+
+export function WhatsNew() {
+  const open = useNews((s) => s.open);
+  const [native] = useState(nativeAppVersion);
+  useEffect(() => {
+    if (BACKGROUND) return;
+    const u = unseen();
+    if (u.length) useNews.setState({ open: u });
+  }, []);
+  if (!open) return null;
+  const close = () => {
+    write(RELEASES[0].id);
+    useNews.setState({ open: null });
+  };
+  return (
+    <Sheet
+      open
+      onClose={close}
+      title={t('What’s new')}
+      footer={
+        <Button variant="primary" block onClick={close}>
+          {t('Got it')}
+        </Button>
+      }
+    >
+      <div className="space-y-5 pb-2">
+        {open.map((r) => (
+          <section key={r.id}>
+            <div className="mb-2 flex items-center gap-2">
+              <Sparkles size={16} className="shrink-0 text-accent" />
+              <h3 className="text-[15px] font-semibold">{t(r.title)}</h3>
+            </div>
+            <ul className="space-y-2">
+              {r.items.map((x) => (
+                <li key={x} className="rounded-2xl bg-white/[0.035] px-3 py-2.5 text-sm leading-snug text-ink-2">
+                  {t(x)}
+                </li>
+              ))}
+            </ul>
+            {r.apk && native > 0 && native < r.apk.code && (
+              <p className="mt-2 rounded-2xl bg-mood/10 px-3 py-2 text-xs text-ink-2">
+                {t('Some of this needs the app update {v}: install it from the update banner.', { v: r.apk.version })}
+              </p>
+            )}
+          </section>
+        ))}
+      </div>
+    </Sheet>
+  );
+}

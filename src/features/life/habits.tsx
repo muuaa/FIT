@@ -43,7 +43,7 @@ function useHabits() {
   return { habits, active, doneBy };
 }
 
-function useToggleHabit() {
+export function useToggleHabit() {
   const logs = useTableActions('habit_logs');
   const today = useToday();
   const toIslam = useHabitToIslam();

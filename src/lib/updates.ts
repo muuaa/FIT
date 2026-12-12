@@ -4,6 +4,7 @@
  *    the lowest version still allowed ("min"), below which updating is required;
  *  - the website part was updated while the app was open: refresh to use it.
  */
+import { BACKGROUND } from './background';
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { nativeAppVersion } from './push';
@@ -84,6 +85,7 @@ async function check() {
 /** Check for a newer app when it opens and comes back; notice website updates too. */
 export function useUpdateChecks(): void {
   useEffect(() => {
+    if (BACKGROUND) return;
     const id = window.setTimeout(() => void check(), 3000);
     const onResume = () => {
       void check();

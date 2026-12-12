@@ -3,6 +3,7 @@
  * days shared there by Samsung Health, Huawei Health (through Health Sync) and other apps flow into the app's own entries, so they show everywhere (and to
  * your partner) as if you'd typed them in. Your own entries always win over imported ones.
  */
+import { BACKGROUND } from './background';
 import { stageSleep } from './life';
 import { useEffect } from 'react';
 import { all, currentNamespace, isViewingPartner, readKey, remove, upsert, writeKey } from './localDb';
@@ -246,6 +247,7 @@ function cleanWrongSyncOnce(): void {
 /** Quietly sync when the app opens or comes back, at most every 20 minutes. */
 export function useAutoHealthSync(): void {
   useEffect(() => {
+    if (BACKGROUND) return;
     // Wait until the account's data is on the phone before tidying it.
     const fix = window.setTimeout(cleanWrongSyncOnce, 8000);
     const run = () => {

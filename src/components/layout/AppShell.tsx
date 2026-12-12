@@ -13,7 +13,8 @@ import { BottomNav, SideNav } from './BottomNav';
 import { QuickAdd } from './QuickAdd';
 import { RestTimerBar } from './RestTimerBar';
 import { useAutoHealthSync } from '@/lib/health';
-import { useWidgetSync } from '@/features/quick';
+import { QuickRunner, useWidgetSync } from '@/features/quick';
+import { WhatsNew } from '@/features/whatsNew';
 import { useAutoPeriod } from '@/lib/cycleAuto';
 import { askToShow, useAutoHide, usePrivacy } from '@/lib/privacy';
 import { HideButton, UnhideSheet } from '@/components/PrivacyLock';
@@ -191,6 +192,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const resting = useRestStore((s) => s.endsAt !== null) && !viewing;
   return (
     <div className="min-h-full lg:ps-64">
+      <QuickRunner />
+      <WhatsNew />
       <main
         className="mx-auto max-w-lg px-4 md:max-w-2xl md:px-6 lg:max-w-3xl lg:px-8"
         style={{

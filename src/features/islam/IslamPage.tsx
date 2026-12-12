@@ -152,7 +152,7 @@ export function IslamPage() {
           {period.on ? (
             <div className="rounded-2xl bg-[color-mix(in_oklab,var(--color-cardio)_14%,transparent)] p-4 text-center">
               <div className="text-3xl">🌸</div>
-              <div className="mt-1 text-[15px] font-semibold">{whose('You’re on your period','{name} is on their period')}</div>
+              <div className="mt-1 text-[15px] font-semibold">{whose('You’re on your period','{name}’s period days')}</div>
               <p className="mt-1 text-sm text-ink-2">{whose('Prayers are excused for now: you’re not required to pray, and nothing here counts as missed.','Prayers are excused for now, and nothing here counts as missed.')}</p>
               {canWrite && (
                 <Button variant="secondary" size="sm" className="mt-3" onClick={period.end}>

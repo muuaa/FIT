@@ -42,6 +42,9 @@ export function restFinishedAlert(): void {
 }
 
 export function tick(): void {
+  // Only for a tap on the screen (a widget tap done in the background has nothing to buzz for).
+  const active = (navigator as { userActivation?: { hasBeenActive: boolean } }).userActivation;
+  if (active && !active.hasBeenActive) return;
   try {
     navigator.vibrate?.(15);
   } catch {
