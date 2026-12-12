@@ -25,6 +25,18 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-12e',
+    title: 'Do it all from the home screen',
+    apk: { code: 33, version: '1.32' },
+    items: [
+      '💸 Money widget: tap ＋, type the amount, pick a category, done. No app needed.',
+      '✅ New Habits list widget: every habit for today, tick each one right there.',
+      '⏰ New Reminders widget: see what’s coming up and add a custom reminder with a time.',
+      '📝 To-do, Grocery, Supplements and Events are now scrollable lists. Tick items, and add to-dos and grocery items with ＋.',
+      '🧾 Bills: tap when you’ve paid (it asks first). 📿 Azkar: mark them said. 💌 Partner: send a nudge.',
+    ],
+  },
+  {
     id: '2026-12-12d',
     title: 'Four more widgets',
     apk: { code: 32, version: '1.31' },

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/bt_r_root" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:background="@drawable/bt_widget_tile" android:gravity="center_vertical" android:minHeight="38dp" android:orientation="horizontal" android:paddingStart="10dp" android:paddingEnd="10dp">
+    <TextView android:id="@+id/bt_r_mark" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="8dp" android:text="⬜" android:textSize="15sp" />
+    <TextView android:id="@+id/bt_r_text" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:maxLines="1" android:text="—" android:textColor="#F3F4F8" android:textSize="14sp" />
+    <TextView android:id="@+id/bt_r_side" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:maxLines="1" android:text="" android:textColor="#9AA0B4" android:textSize="12sp" />
+</LinearLayout>

@@ -5,7 +5,7 @@ test('what’s new pops up once after an update', async (browser, c) => {
   const db = richSeed();
   let s = await open(browser, MUSTAFA, db, '/', { news: true }, { fn: () => localStorage.getItem('fit.news.seen') || localStorage.setItem('fit.news.seen', '2026-12-11') });
   const body = () => s.page.locator('body').innerText();
-  c.ok(/What’s new/.test(await body()) && /Widgets that work without opening the app/.test(await body()), 'no pop-up after an update');
+  c.ok(/What’s new/.test(await body()) && /Do it all from the home screen/.test(await body()), 'no pop-up after an update');
   c.ok(!/Home-screen widgets and partner timeline/.test(await body()), 'showed an update already seen');
   await s.page.getByRole('button', { name: 'Got it' }).click();
   await s.page.waitForTimeout(600);
@@ -16,7 +16,7 @@ test('what’s new pops up once after an update', async (browser, c) => {
   await s.go('/settings');
   await s.page.getByRole('button', { name: 'What’s new' }).click();
   await s.page.waitForTimeout(600);
-  c.ok(/Widgets that work without opening the app/.test(await body()), 'Settings → What’s new shows nothing');
+  c.ok(/Do it all from the home screen/.test(await body()), 'Settings → What’s new shows nothing');
   c.ok(!s.errors.length, s.errors.join(' ; '));
   await s.ctx.close();
 

@@ -34,7 +34,7 @@ import { categoryEmoji, money, sleptMin, todosFor } from '@/lib/life';
 import { eventsOn } from '@/lib/plan';
 import { addDays } from '@/lib/date';
 import { sendActivity } from '@/lib/activity';
-import { uid, upsert } from '@/lib/localDb';
+import { remove, uid, upsert } from '@/lib/localDb';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { daysUntil, weekOf } from '@/lib/plan';
 import { fetchWeekSnapshot } from '@/lib/partner';
@@ -42,6 +42,12 @@ import { fetchLists, setItemDone } from '@/lib/sharedLists';
 import { cloudEnabled } from '@/lib/supabase';
 import { dayLabel, dayOf } from '@/lib/split';
 import { useProfile as useOwnProfile } from '@/hooks/useProfile';
+import { addItem, createList } from '@/lib/sharedLists';
+import { EXPENSE_CATEGORIES } from '@/lib/life';
+import { sendNudge } from '@/lib/push';
+import { supabase } from '@/lib/supabase';
+import { upcoming, type CustomOpts } from '../../supabase/functions/send-reminders/schedule';
+import { usePayBill } from './admin/bills';
 
 /** The prayer whose time has come most recently (falls back to the hour when no place is set). */
 function currentPrayerOf(times: Record<string, Date> | null): PrayerKey {
@@ -119,6 +125,7 @@ function useQuick() {
       habitsDone: done,
       habitsDue: due.length,
       nextHabit: nextHabit ? { id: nextHabit.id, emoji: nextHabit.emoji || '✅', name: nextHabit.name } : null,
+      habitList: due.map((h) => ({ id: h.id, emoji: h.emoji || '✅', name: h.name, done: isDone(h.id) })),
       next: pt.next ? `${pt.next.label} ${clock(pt.next.at)}` : '',
       azkar,
       azkarDone: Boolean(islam.mine?.azkar?.[azkar]),
@@ -205,6 +212,31 @@ function useEveryday(today: string) {
   const list = lists.data?.lists.find((l) => /grocer|shopping|بقال|تسوق/i.test(l.name)) ?? lists.data?.lists[0];
   const toGet = list ? (lists.data?.items ?? []).filter((i) => i.list_id === list.id && !i.done) : [];
 
+  // Reminders: what's still to come today (else the next few), presets and your own.
+  const reminders = useQuery({
+    queryKey: ['reminders'],
+    enabled: widgets && cloudEnabled,
+    staleTime: 10 * 60_000,
+    retry: 0,
+    queryFn: async () => {
+      const { data, error } = await supabase!.from('reminders').select('id,kind,title,times,days,enabled,opts').eq('enabled', true);
+      if (error) throw new Error(error.message);
+      return (data ?? []) as { id: string; kind: string; title: string; times: string[]; days: number[]; enabled: boolean; opts: CustomOpts | null }[];
+    },
+  });
+  const PRESET: Record<string, string> = { water: '💧 Drink water', supplements: '💊 Supplements', weighin: '⚖️ Weigh-in', workout: '🏋️ Workout', habits: '🎯 Habits', journal: '📓 Journal', bedtime: '😴 Bedtime', review: '🔄 Weekly review' };
+  const wd = new Date(`${today}T12:00:00`).getDay();
+  const remind: { title: string; time: string; date: string }[] = [];
+  for (const r of reminders.data ?? []) {
+    if (r.kind === 'custom') {
+      for (const u of upcoming(r.opts, r.days ?? [], r.times ?? [], today, nowHm, 4)) remind.push({ title: `${r.opts?.emoji ?? '🔔'} ${r.title}`, time: u.time, date: u.date });
+    } else if (PRESET[r.kind] && (!r.days?.length || r.days.includes(wd))) {
+      for (const tm of r.times ?? []) if (tm >= nowHm) remind.push({ title: t(PRESET[r.kind]), time: tm, date: today });
+    }
+  }
+  remind.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const reminderList = remind.slice(0, 12).map((r) => ({ title: r.title, when: `${r.date === today ? '' : r.date === addDays(today, 1) ? `${t('Tomorrow')} ` : `${r.date.slice(5)} `}${formatTime(r.time)}` }));
+
   // This week for both of you (only you while quick hide is on).
   const partner = usePartnerStore((st) => st.partner);
   const days = weekOf(today).filter((d) => d <= today);
@@ -253,7 +285,18 @@ function useEveryday(today: string) {
       done: Boolean(doneToday),
       week: weekDone,
     },
-    grocery: list ? { name: list.name, left: toGet.length, items: toGet.slice(0, 3).map((i) => ({ id: i.id, text: i.text })) } : null,
+    grocery: list ? { id: list.id, name: list.name, left: toGet.length, items: toGet.slice(0, 30).map((i) => ({ id: i.id, text: i.text })) } : null,
+    suppList: active.map((x) => ({ id: x.id, name: x.name, taken: taken.has(x.id) })),
+    todoList: items.slice(0, 30).map((i) => ({ id: i.todo.id, title: i.todo.title, done: i.done, overdue: i.overdue })),
+    eventList: [
+      ...eventsOn(mine, today).map((e) => ({ title: `${e.emoji ?? ''} ${e.title}`.trim(), when: e.time ? formatTime(e.time) : t('All day'), past: Boolean(e.time && e.time < nowHm) })),
+      ...tomorrow.map((e) => ({ title: `${e.emoji ?? ''} ${e.title}`.trim(), when: `${t('Tomorrow')}${e.time ? ` ${formatTime(e.time)}` : ''}`, past: false })),
+    ].slice(0, 20),
+    reminders: reminderList,
+    billId: bill?.id ?? '',
+    categories: EXPENSE_CATEGORIES.map((c) => ({ id: c.id, label: `${c.emoji} ${t(c.id)}` })),
+    currency: cur,
+    nudges: partner && !hidden ? ['❤️ Thinking of you', '💧 Drink some water!', '🏋️ Time to train. You’ve got this!', '😴 Bedtime. Come sleep!', '🤲 Don’t forget to pray', '🍽️ Have you eaten?'].map((x) => t(x)) : [],
     week: { me: weekLine(myWeek.data), partner: hidden ? null : weekLine(theirWeek.data), initial: hidden ? '' : (partner?.name.slice(0, 1).toUpperCase() ?? '') },
   };
 }
@@ -279,6 +322,7 @@ export function QuickRunner() {
   const me = useSession((s) => s.user?.id);
   const qc = useQueryClient();
   const home = useHomeSettings();
+  const payBill = usePayBill();
   const viewing = usePartnerStore((s) => s.viewing);
   const [poke, setPoke] = useState(0);
   const busy = useRef(false);
@@ -322,7 +366,9 @@ export function QuickRunner() {
     let tasbih = q.islam.mine?.tasbih ?? 0;
     const prayers = { ...(q.islam.mine?.prayers ?? {}) };
     let islamChanged = false;
-    for (const tap of taps) {
+    let azkar = q.islam.mine?.azkar;
+    for (const t0 of taps) {
+      const tap = { ...t0, arg: t0.arg ?? '' };
       if (tap.what === 'water') ml += Number(tap.arg) || q.summary.waterStep;
       else if (tap.what === 'prayer' && !q.summary.excused && q.islam.canWrite) {
         const key = (PRAYERS.some((p) => p.key === tap.arg) ? tap.arg : q.prayer) as PrayerKey;
@@ -362,10 +408,62 @@ export function QuickRunner() {
         } else if (td && !all('todo_done').some((d) => d.todo_id === td.id && d.date === q.today)) todoDone.put({ todo_id: td.id, date: q.today });
       } else if (tap.what === 'item' && tap.arg) {
         online.push(setItemDone(tap.arg, true));
+      } else if (tap.what === 'habit-toggle' && tap.arg) {
+        const h = all('habits').find((x) => x.id === tap.arg);
+        const on = all('habit_logs').some((l) => l.habit_id === tap.arg && l.date === q.today);
+        if (h) toggleHabit(h, q.today, on);
+      } else if (tap.what === 'supp-toggle' && tap.arg) {
+        const match = (l: { supplement_id: string; date: string }) => l.supplement_id === tap.arg && l.date === q.today;
+        if (all('supplement_logs').some(match)) remove('supplement_logs', match);
+        else upsert('supplement_logs', { supplement_id: tap.arg, date: q.today, taken_at: new Date().toISOString() }, match);
+        void qc.invalidateQueries();
+      } else if (tap.what === 'todo-toggle' && tap.arg) {
+        const td = all('todos').find((x) => x.id === tap.arg);
+        if (td?.repeat === 'none') todoRows.patch(td.id, { done_at: td.done_at ? null : new Date().toISOString() });
+        else if (td) {
+          if (all('todo_done').some((d) => d.todo_id === td.id && d.date === q.today)) todoDone.remove(`${td.id}|${q.today}`);
+          else todoDone.put({ todo_id: td.id, date: q.today });
+        }
+      } else if (tap.what === 'addtodo' && tap.arg.trim()) {
+        todoRows.insert({ id: uid(), title: tap.arg.trim(), date: q.today, repeat: 'none', done_at: null, note: '', created_at: new Date().toISOString() });
+        sendActivity('todo', { title: tap.arg.trim() });
+      } else if (tap.what === 'additem' && tap.arg.trim()) {
+        const text = tap.arg.trim();
+        const listId = q.summary.grocery?.id;
+        online.push((listId ? addItem(listId, text) : createList(t('Groceries')).then((l) => addItem(l.id, text))).then(() => sendActivity('list', { item: text, list: q.summary.grocery?.name ?? t('Groceries') })));
+      } else if (tap.what === 'addreminder' && tap.arg && supabase) {
+        try {
+          const r = JSON.parse(tap.arg) as { title: string; time: string; daily?: boolean; date?: string };
+          if (r.title?.trim() && /^\d\d:\d\d$/.test(r.time)) {
+            const start = r.date && r.date >= q.today ? r.date : q.today;
+            const opts: CustomOpts = { repeat: r.daily ? 'daily' : 'once', every: 1, start, emoji: '🔔' };
+            const tzName = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+            online.push(
+              Promise.resolve(
+                supabase
+                  .from('reminders')
+                  .upsert({ kind: 'custom', title: r.title.trim(), times: [r.time], days: [], enabled: true, smart: false, tz: tzName, opts, updated_at: new Date().toISOString() }, { onConflict: 'user_id,kind,title' }),
+              ).then(() => qc.invalidateQueries({ queryKey: ['reminders'] })),
+            );
+          }
+        } catch {
+          /* not a reminder */
+        }
+      } else if (tap.what === 'paybill' && tap.arg) {
+        const b = all('bills').find((x) => x.id === tap.arg);
+        if (b) payBill(b);
+      } else if (tap.what === 'nudge' && tap.arg.trim()) {
+        online.push(sendNudge(tap.arg.trim()));
+      } else if (tap.what === 'azkar-done' && q.islam.canWrite) {
+        const which = tap.arg === 'evening' ? 'evening' : 'morning';
+        if (!azkar?.[which]) {
+          azkar = { ...(azkar ?? {}), [which]: true };
+          islamChanged = true;
+        }
       }
     }
     if (ml !== q.ml) q.setWater.mutate(ml);
-    if (islamChanged) q.islam.update({ prayers, tasbih });
+    if (islamChanged) q.islam.update({ prayers, tasbih, ...(azkar ? { azkar } : {}) });
     return online;
   }
   return null;
@@ -404,6 +502,7 @@ export function QuickAction() {
       workout: '/train',
       grocery: '/life/lists',
       week: '/us/review',
+      reminders: '/settings/reminders',
       tasbih: '/islam',
       azkar: `/islam/azkar/${q.summary.azkar}`,
       partner: '/us',

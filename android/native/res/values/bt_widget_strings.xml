@@ -9,12 +9,14 @@
     <string name="bt_widget_mood_description">Today’s mood in one tap</string>
     <string name="bt_widget_tasbih_description">A tasbih counter: every tap is +1, saved to today</string>
     <string name="bt_widget_money_description">Today’s and this month’s spending; one tap adds a usual spend again</string>
-    <string name="bt_widget_supp_description">Your next supplement; tap when you’ve taken it</string>
-    <string name="bt_widget_todo_description">Your next to-do today; tap when it’s done</string>
-    <string name="bt_widget_event_description">What’s next on your calendar today or tomorrow</string>
+    <string name="bt_widget_supp_description">Today’s supplements; tap when taken</string>
+    <string name="bt_widget_todo_description">To-dos today; tap to tick, ＋ to add one</string>
+    <string name="bt_widget_event_description">Today and tomorrow on your calendar</string>
     <string name="bt_widget_sleep_description">Last night’s sleep</string>
     <string name="bt_widget_bill_description">The next bill or subscription due</string>
     <string name="bt_widget_workout_description">Today’s workout in your split</string>
-    <string name="bt_widget_grocery_description">What’s still to get; tap an item to tick it off</string>
+    <string name="bt_widget_grocery_description">What’s still to get; tap to tick, ＋ to add</string>
     <string name="bt_widget_week_description">Your week side by side: habits, water, workouts, sleep</string>
+    <string name="bt_widget_habits_description">All of today’s habits; tap one to tick it</string>
+    <string name="bt_widget_reminders_description">What’s coming up; ＋ adds a reminder right from the home screen</string>
 </resources>

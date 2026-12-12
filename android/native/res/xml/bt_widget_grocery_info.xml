@@ -4,9 +4,9 @@
     android:initialLayout="@layout/bt_prev_grocery"
     android:previewLayout="@layout/bt_prev_grocery"
     android:minWidth="180dp"
-    android:minHeight="110dp"
+    android:minHeight="180dp"
     android:targetCellWidth="3"
-    android:targetCellHeight="2"
+    android:targetCellHeight="3"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="3600000"
     android:widgetCategory="home_screen" />

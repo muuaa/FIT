@@ -357,5 +357,26 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/bt_widget_week_info" />
         </receiver>
+        <receiver android:name=".HabitsListWidget" android:exported="false" android:label="Habits">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/bt_widget_habits_info" />
+        </receiver>
+        <receiver android:name=".RemindersWidget" android:exported="false" android:label="Reminders">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/bt_widget_reminders_info" />
+        </receiver>
+        <service android:name=".ListWidgetService" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
+        <activity
+            android:name=".QuickInputActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity="io.github.muuaa.bettertogether.quick"
+            android:theme="@style/BtQuickInput"
+            android:windowSoftInputMode="adjustResize|stateVisible" />
     </application>
 </manifest>

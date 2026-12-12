@@ -32,6 +32,7 @@ public class QuickWidget extends AppWidgetProvider {
             HabitWidget.class, MoodWidget.class, TasbihWidget.class,
             MoneyWidget.class, SupplementWidget.class, TodoWidget.class, EventWidget.class, SleepWidget.class,
             BillWidget.class, WorkoutWidget.class, GroceryWidget.class, WeekWidget.class,
+            HabitsListWidget.class, RemindersWidget.class,
     };
 
     private static final String[] MOODS = {"😞", "😕", "😐", "🙂", "😄"};
@@ -63,8 +64,13 @@ public class QuickWidget extends AppWidgetProvider {
         AppWidgetManager m = AppWidgetManager.getInstance(ctx);
         for (Class<?> k : KINDS) {
             int[] ids = m.getAppWidgetIds(new ComponentName(ctx, k));
-            for (int id : ids) m.updateAppWidget(id, draw(ctx, k));
+            for (int id : ids) m.updateAppWidget(id, draw(ctx, k, id));
+            if (listOf(k) != null && ids.length > 0) m.notifyAppWidgetViewDataChanged(ids, R.id.bt_l_list);
         }
+    }
+
+    static JSONObject summaryFor(Context ctx) {
+        return summary(ctx);
     }
 
     private static JSONObject summary(Context ctx) {
@@ -108,7 +114,7 @@ public class QuickWidget extends AppWidgetProvider {
     }
 
     /** Show a tap on the widgets straight away (the app's own numbers replace these in a moment). */
-    private static void showTap(Context ctx, String what, String arg) {
+    static void showTap(Context ctx, String what, String arg) {
         JSONObject s = summary(ctx);
         try {
             switch (what) {
@@ -165,13 +171,61 @@ public class QuickWidget extends AppWidgetProvider {
                     JSONArray items = g == null ? null : g.optJSONArray("items");
                     for (int i = 0; items != null && i < items.length(); i++) {
                         JSONObject it = items.optJSONObject(i);
-                        if (it != null && arg.equals(it.optString("id")) && !it.optBoolean("ticked", false)) {
-                            it.put("ticked", true);
+                        if (it != null && arg.equals(it.optString("id"))) {
+                            items.remove(i);
                             g.put("left", Math.max(0, g.optInt("left", 1) - 1));
+                            break;
                         }
                     }
                     break;
                 }
+                case "habit-toggle": {
+                    JSONObject h = flip(s.optJSONArray("habitList"), arg, "done");
+                    if (h != null) {
+                        int done = s.optInt("habitsDone", 0) + (h.optBoolean("done") ? 1 : -1);
+                        s.put("habitsDone", done);
+                        s.put("habits", done + "/" + s.optInt("habitsDue", 0));
+                    }
+                    break;
+                }
+                case "todo-toggle":
+                    flip(s.optJSONArray("todoList"), arg, "done");
+                    break;
+                case "supp-toggle":
+                    flip(s.optJSONArray("suppList"), arg, "taken");
+                    break;
+                case "addtodo": {
+                    JSONArray l = s.optJSONArray("todoList");
+                    if (l == null) s.put("todoList", l = new JSONArray());
+                    l.put(new JSONObject().put("id", "").put("title", arg).put("done", false));
+                    break;
+                }
+                case "additem": {
+                    JSONObject g = s.optJSONObject("grocery");
+                    if (g == null) s.put("grocery", g = new JSONObject().put("name", "Groceries").put("left", 0).put("items", new JSONArray()));
+                    JSONArray items = g.optJSONArray("items");
+                    if (items == null) g.put("items", items = new JSONArray());
+                    items.put(new JSONObject().put("id", "").put("text", arg));
+                    g.put("left", g.optInt("left", 0) + 1);
+                    break;
+                }
+                case "addreminder": {
+                    JSONArray l = s.optJSONArray("reminders");
+                    if (l == null) s.put("reminders", l = new JSONArray());
+                    JSONObject r = new JSONObject(arg);
+                    l.put(new JSONObject().put("title", "🔔 " + r.optString("title")).put("when", r.optString("time") + " · saving…"));
+                    break;
+                }
+                case "azkar-done":
+                    s.put("azkarDone", true);
+                    break;
+                case "paybill": {
+                    JSONObject b = s.optJSONObject("bill");
+                    if (b != null) b.put("when", "Paid ✓ (updating…)");
+                    break;
+                }
+                case "nudge":
+                    break;
                 case "tasbih":
                     s.put("tasbih", s.optInt("tasbih", 0) + 1);
                     break;
@@ -185,12 +239,41 @@ public class QuickWidget extends AppWidgetProvider {
         }
     }
 
+    /** Flip a true/false field on the row with this id; returns the row. */
+    private static JSONObject flip(JSONArray list, String id, String field) throws org.json.JSONException {
+        for (int i = 0; list != null && i < list.length(); i++) {
+            JSONObject r = list.optJSONObject(i);
+            if (r != null && id.equals(r.optString("id"))) {
+                r.put(field, !r.optBoolean(field, false));
+                return r;
+            }
+        }
+        return null;
+    }
+
+    static final String ACTION_RUN = "io.github.muuaa.bettertogether.WIDGET_RUN";
+
+    /** Widgets that are scrollable lists, and which list each one shows. */
+    static String listOf(Class<?> kind) {
+        if (kind == HabitsListWidget.class) return "habits";
+        if (kind == TodoWidget.class) return "todos";
+        if (kind == GroceryWidget.class) return "grocery";
+        if (kind == SupplementWidget.class) return "supps";
+        if (kind == RemindersWidget.class) return "reminders";
+        if (kind == EventWidget.class) return "events";
+        return null;
+    }
+
     @Override
     public void onReceive(Context ctx, Intent intent) {
+        if (ACTION_RUN.equals(intent.getAction())) {
+            QuickRunner.run(ctx, goAsync());
+            return;
+        }
         if (ACTION_TAP.equals(intent.getAction())) {
             String what = intent.getStringExtra("what");
             String arg = intent.getStringExtra("arg");
-            if (what == null) return;
+            if (what == null || what.isEmpty()) return;
             if (arg == null) arg = "";
             enqueue(ctx, what, arg);
             showTap(ctx, what, arg);
@@ -202,7 +285,8 @@ public class QuickWidget extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context ctx, AppWidgetManager m, int[] ids) {
-        for (int id : ids) m.updateAppWidget(id, draw(ctx, getClass()));
+        for (int id : ids) m.updateAppWidget(id, draw(ctx, getClass(), id));
+        if (listOf(getClass()) != null) m.notifyAppWidgetViewDataChanged(ids, R.id.bt_l_list);
         // Hourly (and when a widget is placed): get fresh numbers from the app, unseen, if they're old.
         long age = System.currentTimeMillis() - prefs(ctx).getLong("saved", 0);
         if (age > 45 * 60_000L || !today().equals(prefs(ctx).getString("day", ""))) QuickRunner.refresh(ctx, goAsync());
@@ -214,9 +298,11 @@ public class QuickWidget extends AppWidgetProvider {
         return String.format(Locale.US, "%.1f / %.1f L", ml / 1000.0, target / 1000.0);
     }
 
-    private static RemoteViews draw(Context ctx, Class<?> kind) {
+    private static RemoteViews draw(Context ctx, Class<?> kind, int widgetId) {
         JSONObject s = summary(ctx);
         boolean empty = s.length() == 0;
+        String list = listOf(kind);
+        if (list != null) return listView(ctx, kind, list, s, widgetId);
         if (kind == WaterWidget.class)
             return one(ctx, "💧", s.optString("water", "—"), "+" + s.optInt("waterStep", 250) + " ml", tap(ctx, "water", "", 11));
         if (kind == PrayerWidget.class) {
@@ -230,7 +316,7 @@ public class QuickWidget extends AppWidgetProvider {
         if (kind == AzkarWidget.class) {
             boolean morning = !"evening".equals(s.optString("azkar", "morning"));
             return one(ctx, morning ? "🌅" : "🌇", morning ? "Morning" : "Evening",
-                    s.optBoolean("azkarDone", false) ? "azkar ✓" : "azkar", open(ctx, "azkar", 13));
+                    s.optBoolean("azkarDone", false) ? "azkar ✓" : "azkar", ask(ctx, "azkar", morning ? "morning" : "evening", 13));
         }
         if (kind == PartnerWidget.class) return partner(ctx, s);
         if (kind == HabitWidget.class) {
@@ -280,7 +366,8 @@ public class QuickWidget extends AppWidgetProvider {
             JSONObject b = s.optJSONObject("bill");
             if (b == null) return one(ctx, "🧾", empty ? "Bills" : "No bills", empty ? "—" : "add them in Life", open(ctx, "bill", 35));
             String amount = b.optString("amount", "");
-            return one(ctx, b.optBoolean("late", false) ? "⚠️" : "🧾", b.optString("title") + (amount.isEmpty() ? "" : " · " + amount), b.optString("when"), open(ctx, "bill", 35));
+            return one(ctx, b.optBoolean("late", false) ? "⚠️" : "🧾", b.optString("title") + (amount.isEmpty() ? "" : " · " + amount), b.optString("when") + " · tap when paid",
+                    s.optString("billId", "").isEmpty() ? open(ctx, "bill", 35) : ask(ctx, "bill", s.optString("billId"), 35));
         }
         if (kind == WorkoutWidget.class) {
             JSONObject w = s.optJSONObject("workout");
@@ -303,6 +390,89 @@ public class QuickWidget extends AppWidgetProvider {
             return v;
         }
         return three(ctx, s);
+    }
+
+    /** A scrollable list widget: a header (with ＋ where you can add) and rows you tap to tick. */
+    private static RemoteViews listView(Context ctx, Class<?> kind, String list, JSONObject s, int widgetId) {
+        RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.bt_widget_list);
+        Intent svc = new Intent(ctx, ListWidgetService.class)
+                .putExtra("list", list)
+                .setData(Uri.parse("bt://list/" + list + "/" + widgetId));
+        v.setRemoteAdapter(R.id.bt_l_list, svc);
+        v.setEmptyView(R.id.bt_l_list, R.id.bt_l_empty);
+        Intent t = new Intent(ctx, QuickWidget.class).setAction(ACTION_TAP);
+        int mutable = android.os.Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0;
+        v.setPendingIntentTemplate(R.id.bt_l_list, PendingIntent.getBroadcast(ctx, 900 + list.hashCode() % 50, t, PendingIntent.FLAG_UPDATE_CURRENT | mutable));
+        String title;
+        String empty;
+        PendingIntent add = null;
+        PendingIntent header;
+        switch (list) {
+            case "habits":
+                title = "🎯 Habits " + s.optInt("habitsDone", 0) + "/" + s.optInt("habitsDue", 0);
+                empty = s.length() == 0 ? "Open the app once to start" : "No habits today";
+                header = open(ctx, "habits", 70);
+                break;
+            case "todos": {
+                JSONArray l = s.optJSONArray("todoList");
+                int left = 0;
+                for (int i = 0; l != null && i < l.length(); i++) if (!l.optJSONObject(i).optBoolean("done")) left++;
+                title = "☑️ To-dos · " + (left == 0 ? "all done" : left + " left");
+                empty = "Nothing to do today. ＋ to add";
+                add = ask(ctx, "todo", "", 71);
+                header = open(ctx, "todo", 72);
+                break;
+            }
+            case "grocery": {
+                JSONObject g = s.optJSONObject("grocery");
+                title = "🛒 " + (g == null ? "Groceries" : g.optString("name") + " · " + (g.optInt("left", 0) == 0 ? "all got ✓" : g.optInt("left", 0) + " to get"));
+                empty = "Nothing to get. ＋ to add";
+                add = ask(ctx, "item", "", 73);
+                header = open(ctx, "grocery", 74);
+                break;
+            }
+            case "supps": {
+                JSONArray l = s.optJSONArray("suppList");
+                int n = l == null ? 0 : l.length(), taken = 0;
+                for (int i = 0; i < n; i++) if (l.optJSONObject(i).optBoolean("taken")) taken++;
+                title = "💊 Supplements " + taken + "/" + n;
+                empty = "No supplements yet";
+                header = open(ctx, "supp", 75);
+                break;
+            }
+            case "reminders":
+                title = "🔔 Reminders";
+                empty = "Nothing more today. ＋ to add";
+                add = ask(ctx, "reminder", "", 76);
+                header = open(ctx, "reminders", 77);
+                break;
+            default:
+                title = "📅 Today & tomorrow";
+                empty = "Nothing planned";
+                header = open(ctx, "event", 78);
+        }
+        v.setTextViewText(R.id.bt_l_title, title);
+        v.setTextViewText(R.id.bt_l_empty, empty);
+        v.setOnClickPendingIntent(R.id.bt_l_title, header);
+        if (add != null) {
+            v.setViewVisibility(R.id.bt_l_add, android.view.View.VISIBLE);
+            v.setOnClickPendingIntent(R.id.bt_l_add, add);
+            v.setOnClickPendingIntent(R.id.bt_l_empty, add);
+        } else {
+            v.setViewVisibility(R.id.bt_l_add, android.view.View.GONE);
+            v.setOnClickPendingIntent(R.id.bt_l_empty, header);
+        }
+        return v;
+    }
+
+    /** The small pop-up box over the home screen (type an amount, add an item…): not the app. */
+    static PendingIntent ask(Context ctx, String mode, String arg, int code) {
+        Intent i = new Intent(ctx, QuickInputActivity.class)
+                .putExtra("mode", mode)
+                .putExtra("arg", arg)
+                .setData(Uri.parse("bt://ask/" + mode + "/" + code))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        return PendingIntent.getActivity(ctx, 500 + code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     private static RemoteViews groceryView(Context ctx, JSONObject s) {
@@ -347,8 +517,8 @@ public class QuickWidget extends AppWidgetProvider {
     private static RemoteViews moneyView(Context ctx, JSONObject s) {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.bt_widget_money);
         JSONObject mo = s.optJSONObject("money");
-        v.setOnClickPendingIntent(R.id.bt_mo_add, open(ctx, "money", 40));
-        v.setOnClickPendingIntent(R.id.bt_mo_root, open(ctx, "money", 40));
+        v.setOnClickPendingIntent(R.id.bt_mo_add, ask(ctx, "expense", "", 40));
+        v.setOnClickPendingIntent(R.id.bt_mo_root, ask(ctx, "expense", "", 40));
         if (mo == null) {
             v.setTextViewText(R.id.bt_mo_today, "Money");
             v.setTextViewText(R.id.bt_mo_month, "Open the app once to start");
@@ -390,8 +560,8 @@ public class QuickWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.bt_p_initial, p != null ? p.optString("initial", "?") : "💞");
         String last = p != null ? p.optString("last", "") : "";
         v.setTextViewText(R.id.bt_p_last, last.isEmpty() ? "Nothing yet today" : last);
-        v.setTextViewText(R.id.bt_p_sub, p == null ? "Open the app" : last.isEmpty() ? "" : p.optString("at", "") + " · " + p.optInt("count", 0) + " today");
-        v.setOnClickPendingIntent(R.id.bt_p_root, open(ctx, "partner", 14));
+        v.setTextViewText(R.id.bt_p_sub, p == null ? "Open the app" : (last.isEmpty() ? "" : p.optString("at", "") + " · " + p.optInt("count", 0) + " today · ") + "tap to nudge");
+        v.setOnClickPendingIntent(R.id.bt_p_root, p == null ? open(ctx, "partner", 14) : ask(ctx, "nudge", "", 14));
         return v;
     }
 

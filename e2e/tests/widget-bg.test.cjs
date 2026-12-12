@@ -87,3 +87,41 @@ test('widget taps are done in the background', async (browser, c) => {
   c.ok(!s.errors.length, s.errors.join(' ; '));
   await s.ctx.close();
 });
+
+test('list widgets tick, add and pay without the app', async (browser, c) => {
+  const db = richSeed();
+  const today = new Date().toISOString().slice(0, 10);
+  const day = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
+  const islam = () => db.household.find((r) => r.tbl === 'islam_days' && r.data.by === A && r.data.date === today)?.data;
+  const tasbih0 = islam()?.tasbih ?? 0;
+  const bill0 = db.household.find((r) => r.tbl === 'bills' && r.row_id === 'b1').data.next_due;
+  const taps = [
+    { what: 'habit-toggle', arg: 'h2', day },
+    { what: 'todo-toggle', arg: 't1', day },
+    { what: 'supp-toggle', arg: 'sup-Mustafa', day },
+    { what: 'addtodo', arg: 'Call the bank', day },
+    { what: 'paybill', arg: 'b1', day },
+    { what: 'azkar-done', arg: 'morning', day },
+    { what: 'tasbih', arg: '1', day },
+    { what: 'addreminder', arg: JSON.stringify({ title: 'Take out bins', time: '21:30', daily: false, date: today }), day },
+    { what: 'nudge', arg: 'Drink water 💧', day },
+  ];
+  const s = await open(browser, MUSTAFA, db, '/?bg=1', {}, { fn: fake.fn, arg: taps });
+  await s.page.waitForTimeout(7000);
+  c.ok((await s.page.evaluate(() => window.__done)) >= 1, 'the unseen run never said it was done');
+  c.ok(db.household.some((r) => r.tbl === 'habit_logs' && r.data.habit_id === 'h2' && r.data.date === today && r.data.by === A && !r.deleted), 'habit not toggled on');
+  c.ok(db.household.find((r) => r.tbl === 'todos' && r.row_id === 't1')?.data.done_at, 'to-do not toggled done');
+  c.ok(db.records.some((r) => r.user_id === A && r.tbl === 'supplement_logs' && r.data.supplement_id === 'sup-Mustafa' && r.data.date === today && !r.deleted), 'supplement not toggled on');
+  c.ok(db.household.some((r) => r.tbl === 'todos' && r.data.title === 'Call the bank' && r.data.date === today && !r.deleted), 'typed to-do not added');
+  c.ok(db.household.find((r) => r.tbl === 'bills' && r.row_id === 'b1').data.next_due > bill0, 'bill not paid');
+  c.ok(islam()?.azkar?.morning === true && islam()?.tasbih === tasbih0 + 1, `azkar/tasbih: ${JSON.stringify(islam())}`);
+  c.ok(db.writes.some((w) => w.table.startsWith('reminders') && /Take out bins/.test(w.body || '') && /21:30/.test(w.body || '')), 'reminder not saved');
+  const w = await s.page.evaluate(() => window.__widget.at(-1));
+  c.ok(w?.habitList?.some((h) => h.id === 'h2' && h.done), `habit list: ${JSON.stringify(w?.habitList)}`);
+  c.ok(Array.isArray(w?.todoList) && w.todoList.some((x) => /Call the bank/.test(x.title)), `todo list: ${JSON.stringify(w?.todoList)}`);
+  c.ok(w?.suppList?.some((x) => x.id === 'sup-Mustafa' && x.taken), `supp list: ${JSON.stringify(w?.suppList)}`);
+  c.ok(Array.isArray(w?.categories) && w.categories.length > 3 && w.currency, `categories: ${JSON.stringify([w?.categories, w?.currency])}`);
+  c.ok(Array.isArray(w?.nudges) && w.nudges.length > 0, `nudges: ${JSON.stringify(w?.nudges)}`);
+  c.ok(!s.errors.length, s.errors.join(' ; '));
+  await s.ctx.close();
+});
