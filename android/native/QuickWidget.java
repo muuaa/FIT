@@ -30,10 +30,12 @@ public class QuickWidget extends AppWidgetProvider {
     static final Class<?>[] KINDS = {
             QuickWidget.class, WaterWidget.class, PrayerWidget.class, AzkarWidget.class, PartnerWidget.class,
             HabitWidget.class, MoodWidget.class, TasbihWidget.class,
+            MoneyWidget.class, SupplementWidget.class, TodoWidget.class, EventWidget.class, SleepWidget.class,
     };
 
     private static final String[] MOODS = {"😞", "😕", "😐", "🙂", "😄"};
     private static final int[] MOOD_IDS = {R.id.bt_m_1, R.id.bt_m_2, R.id.bt_m_3, R.id.bt_m_4, R.id.bt_m_5};
+    private static final int[] SPEND_IDS = {R.id.bt_mo_c1, R.id.bt_mo_c2, R.id.bt_mo_c3};
 
     // ------------------------------------------------------------------ what the widgets show
 
@@ -133,6 +135,29 @@ public class QuickWidget extends AppWidgetProvider {
                 case "mood":
                     s.put("mood", Integer.parseInt(arg));
                     break;
+                case "expense": {
+                    JSONObject mo = s.optJSONObject("money");
+                    if (mo != null) mo.put("added", true);
+                    break;
+                }
+                case "supp": {
+                    JSONObject sp = s.optJSONObject("supp");
+                    JSONObject next = sp == null ? null : sp.optJSONObject("next");
+                    if (next != null && !next.optBoolean("ticked", false)) {
+                        next.put("ticked", true);
+                        sp.put("taken", sp.optInt("taken", 0) + 1);
+                    }
+                    break;
+                }
+                case "todo": {
+                    JSONObject td = s.optJSONObject("todo");
+                    JSONObject next = td == null ? null : td.optJSONObject("next");
+                    if (next != null && !next.optBoolean("ticked", false)) {
+                        next.put("ticked", true);
+                        td.put("left", Math.max(0, td.optInt("left", 1) - 1));
+                    }
+                    break;
+                }
                 case "tasbih":
                     s.put("tasbih", s.optInt("tasbih", 0) + 1);
                     break;
@@ -205,6 +230,38 @@ public class QuickWidget extends AppWidgetProvider {
             if (h.optBoolean("ticked", false)) return one(ctx, "✅", h.optString("name"), "done ✓ · " + count, open(ctx, "habits", 15));
             return one(ctx, h.optString("emoji", "✅"), h.optString("name"), count + " · tap when done", tap(ctx, "habit", h.optString("id"), 15));
         }
+        if (kind == MoneyWidget.class) return moneyView(ctx, s);
+        if (kind == SupplementWidget.class) {
+            JSONObject sp = s.optJSONObject("supp");
+            if (sp == null) return one(ctx, "💊", "Supplements", "—", open(ctx, "supp", 31));
+            JSONObject next = sp.optJSONObject("next");
+            String count = sp.optInt("taken", 0) + "/" + sp.optInt("of", 0) + " taken";
+            if (sp.optInt("of", 0) == 0) return one(ctx, "💊", "No supplements", "add them in Fuel", open(ctx, "supp", 31));
+            if (next == null) return one(ctx, "💊", "All taken", count + " ✓", open(ctx, "supp", 31));
+            if (next.optBoolean("ticked", false)) return one(ctx, "💊", next.optString("name"), "taken ✓ · " + count, open(ctx, "supp", 31));
+            return one(ctx, "💊", next.optString("name"), count + " · tap when taken", tap(ctx, "supp", next.optString("id"), 31));
+        }
+        if (kind == TodoWidget.class) {
+            JSONObject td = s.optJSONObject("todo");
+            if (td == null) return one(ctx, "☑️", "To-dos", "—", open(ctx, "todo", 32));
+            JSONObject next = td.optJSONObject("next");
+            int left = td.optInt("left", 0);
+            if (next == null) return one(ctx, "☑️", td.optInt("of", 0) == 0 ? "Nothing to do today" : "All done", td.optInt("of", 0) == 0 ? "" : td.optInt("of", 0) + " done today ✓", open(ctx, "todo", 32));
+            if (next.optBoolean("ticked", false)) return one(ctx, "✅", next.optString("title"), "done ✓ · " + left + " left", open(ctx, "todo", 32));
+            String sub = (next.optBoolean("overdue", false) ? "overdue · " : "") + left + " left today · tap when done";
+            return one(ctx, "☑️", next.optString("title"), sub, tap(ctx, "todo", next.optString("id"), 32));
+        }
+        if (kind == EventWidget.class) {
+            JSONObject ev = s.optJSONObject("event");
+            if (empty) return one(ctx, "📅", "Calendar", "—", open(ctx, "event", 33));
+            if (ev == null) return one(ctx, "📅", "Nothing planned", "today or tomorrow", open(ctx, "event", 33));
+            return one(ctx, "📅", ev.optString("title"), ev.optString("when"), open(ctx, "event", 33));
+        }
+        if (kind == SleepWidget.class) {
+            JSONObject sl = s.optJSONObject("sleep");
+            if (sl == null) return one(ctx, "😴", empty ? "Sleep" : "No sleep yet", empty ? "—" : "log last night", open(ctx, "sleep", 34));
+            return one(ctx, "😴", sl.optString("total"), sl.optString("range"), open(ctx, "sleep", 34));
+        }
         if (kind == TasbihWidget.class)
             return one(ctx, "📿", empty ? "—" : String.valueOf(s.optInt("tasbih", 0)), "tap +1", tap(ctx, "tasbih", "1", 16));
         if (kind == MoodWidget.class) {
@@ -218,6 +275,36 @@ public class QuickWidget extends AppWidgetProvider {
             return v;
         }
         return three(ctx, s);
+    }
+
+    private static RemoteViews moneyView(Context ctx, JSONObject s) {
+        RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.bt_widget_money);
+        JSONObject mo = s.optJSONObject("money");
+        v.setOnClickPendingIntent(R.id.bt_mo_add, open(ctx, "money", 40));
+        v.setOnClickPendingIntent(R.id.bt_mo_root, open(ctx, "money", 40));
+        if (mo == null) {
+            v.setTextViewText(R.id.bt_mo_today, "Money");
+            v.setTextViewText(R.id.bt_mo_month, "Open the app once to start");
+            for (int id : SPEND_IDS) v.setViewVisibility(id, android.view.View.INVISIBLE);
+            return v;
+        }
+        v.setTextViewText(R.id.bt_mo_today, "Today " + mo.optString("today"));
+        String budget = mo.optString("budget", "");
+        String line = mo.optBoolean("added", false) ? "Added ✓ (updating…)"
+                : "This month " + mo.optString("month") + (budget.isEmpty() ? "" : " of " + budget + " · " + mo.optString("left") + " left");
+        v.setTextViewText(R.id.bt_mo_month, line);
+        JSONArray usual = mo.optJSONArray("usual");
+        for (int i = 0; i < SPEND_IDS.length; i++) {
+            JSONObject u = usual == null ? null : usual.optJSONObject(i);
+            if (u == null) {
+                v.setViewVisibility(SPEND_IDS[i], android.view.View.INVISIBLE);
+                continue;
+            }
+            v.setViewVisibility(SPEND_IDS[i], android.view.View.VISIBLE);
+            v.setTextViewText(SPEND_IDS[i], u.optString("label") + "\n" + u.optString("amount"));
+            v.setOnClickPendingIntent(SPEND_IDS[i], tap(ctx, "expense", u.optString("arg"), 41 + i));
+        }
+        return v;
     }
 
     /** One tile: an emoji, a value and a line under it. */

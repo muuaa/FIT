@@ -28,6 +28,14 @@ import { usePartnerStore, viewMe } from '@/lib/partner';
 import { usePrivacy } from '@/lib/privacy';
 import { formatTime } from '@/components/ui/TimePicker';
 import { PRAYER_HABIT_IDS } from '@/lib/excused';
+import { useSession } from '@/features/auth/session';
+import { useHomeSettings } from '@/hooks/useHome';
+import { categoryEmoji, money, sleptMin, todosFor } from '@/lib/life';
+import { eventsOn } from '@/lib/plan';
+import { addDays } from '@/lib/date';
+import { sendActivity } from '@/lib/activity';
+import { uid, upsert } from '@/lib/localDb';
+import { useQueryClient } from '@tanstack/react-query';
 
 /** The prayer whose time has come most recently (falls back to the hour when no place is set). */
 function currentPrayerOf(times: Record<string, Date> | null): PrayerKey {
@@ -83,6 +91,7 @@ function useQuick() {
   const hidden = usePrivacy((st) => st.hidden);
   const act = useActivity(today, hasWidget() && !hidden);
   const latest = act.events.find((e) => !e.approx);
+  const everyday = useEveryday(today);
   return {
     today,
     loaded: Boolean(profile) && water.isSuccess,
@@ -118,7 +127,74 @@ function useQuick() {
               count: act.events.length,
             }
           : null,
+      ...everyday,
     },
+  };
+}
+
+/** A spend to add again with one tap (the widget sends it back as it was given). */
+export type Spend = { a: number; c: string; n: string };
+const hm = (m: number) => `${Math.floor(m / 60)}h ${String(Math.round(m % 60)).padStart(2, '0')}m`;
+
+/** Money, supplements, to-dos, the next event and last night's sleep, for the everyday widgets. */
+function useEveryday(today: string) {
+  const me = useSession((s) => s.user?.id);
+  const home = useHomeSettings();
+  const { data: expenses = [] } = useTable('expenses'); // only yours while quick hide is on
+  const { data: supps = [] } = useTable('supplements');
+  const { data: suppLogs = [] } = useTable('supplement_logs');
+  const { data: todos = [] } = useTable('todos');
+  const { data: todoDone = [] } = useTable('todo_done');
+  const { data: events = [] } = useTable('events');
+  const { data: sleeps = [] } = useTable('sleep_logs');
+  const hidden = usePrivacy((st) => st.hidden);
+  const cur = home.currency;
+  const month = today.slice(0, 7);
+  const sum = (xs: { amount: number }[]) => xs.reduce((a, x) => a + (Number(x.amount) || 0), 0);
+  const monthTotal = sum(expenses.filter((e) => e.date.startsWith(month)));
+  // Your usual spends, most often first: one tap adds the same again.
+  const since = addDays(today, -60);
+  const counts = new Map<string, { s: Spend; n: number; last: string }>();
+  for (const e of expenses) {
+    if (e.date < since || (e.by && e.by !== me)) continue;
+    const s: Spend = { a: Number(e.amount), c: e.category, n: e.note.trim() };
+    const k = JSON.stringify(s);
+    const c = counts.get(k) ?? { s, n: 0, last: '' };
+    c.n++;
+    if (e.created_at > c.last) c.last = e.created_at;
+    counts.set(k, c);
+  }
+  const usual = [...counts.values()].sort((x, y) => y.n - x.n || y.last.localeCompare(x.last)).slice(0, 3);
+
+  const active = supps.filter((x) => x.active).sort((a, b) => a.position - b.position);
+  const taken = new Set(suppLogs.filter((l) => l.date === today).map((l) => l.supplement_id));
+  const nextSupp = active.find((x) => !taken.has(x.id));
+
+  const doneKeys = new Set(todoDone.map((d) => `${d.todo_id}|${d.date}`));
+  const items = todosFor(todos, doneKeys, today, today);
+  const open = items.filter((i) => !i.done);
+
+  const mine = events.filter((e) => e.who === 'both' || e.who === me || (!hidden && e.who !== me));
+  const nowHm = new Date().toTimeString().slice(0, 5);
+  const todayLeft = eventsOn(mine, today).filter((e) => !e.time || e.time >= nowHm);
+  const tomorrow = eventsOn(mine, addDays(today, 1));
+  const ev = todayLeft[0] ?? tomorrow[0];
+  const night = sleeps.find((x) => x.date === today) ?? sleeps.find((x) => x.date === addDays(today, -1));
+
+  return {
+    money: {
+      today: money(sum(expenses.filter((e) => e.date === today)), cur),
+      month: money(monthTotal, cur),
+      budget: home.monthly_budget > 0 ? money(home.monthly_budget, cur) : '',
+      left: home.monthly_budget > 0 ? money(Math.max(0, home.monthly_budget - monthTotal), cur) : '',
+      usual: usual.map((u) => ({ label: `${categoryEmoji(u.s.c)} ${u.s.n || t(u.s.c)}`, amount: money(u.s.a, cur), arg: JSON.stringify(u.s) })),
+    },
+    supp: { next: nextSupp ? { id: nextSupp.id, name: nextSupp.name } : null, taken: active.filter((x) => taken.has(x.id)).length, of: active.length },
+    todo: { next: open[0] ? { id: open[0].todo.id, title: open[0].todo.title, overdue: open[0].overdue } : null, left: open.length, of: items.length },
+    event: ev
+      ? { title: `${ev.emoji ?? ''} ${ev.title}`.trim(), when: `${todayLeft[0] ? t('Today') : t('Tomorrow')}${ev.time ? ` · ${formatTime(ev.time)}` : ''}` }
+      : null,
+    sleep: night ? { total: hm(sleptMin(night)), range: `${formatTime(night.bed)} → ${formatTime(night.wake)}`, date: night.date } : null,
   };
 }
 
@@ -137,6 +213,12 @@ export function QuickRunner() {
   const q = useQuick();
   const toggleHabit = useToggleHabit();
   const checkins = useTableActions('checkins');
+  const expenses = useTableActions('expenses');
+  const todoDone = useTableActions('todo_done');
+  const todoRows = useTableActions('todos');
+  const me = useSession((s) => s.user?.id);
+  const qc = useQueryClient();
+  const home = useHomeSettings();
   const viewing = usePartnerStore((s) => s.viewing);
   const [poke, setPoke] = useState(0);
   const busy = useRef(false);
@@ -194,6 +276,25 @@ export function QuickRunner() {
         const mood = Math.max(1, Math.min(5, Number(tap.arg) || 0));
         const cur = all('checkins').find((c) => c.date === q.today);
         checkins.put({ ...{ date: q.today, mood: 0, energy: 0, stress: 0, note: '' }, ...cur, mood });
+      } else if (tap.what === 'expense' && tap.arg) {
+        try {
+          const sp = JSON.parse(tap.arg) as Spend;
+          if (sp.a > 0 && sp.a < 1_000_000) {
+            expenses.insert({ id: uid(), date: q.today, amount: sp.a, category: sp.c || 'Other', note: sp.n || '', by: me, created_at: new Date().toISOString() });
+            sendActivity('expense', { amount: money(sp.a, home.currency), what: sp.n || sp.c });
+          }
+        } catch {
+          /* not a spend */
+        }
+      } else if (tap.what === 'supp' && tap.arg) {
+        const match = (l: { supplement_id: string; date: string }) => l.supplement_id === tap.arg && l.date === q.today;
+        if (!all('supplement_logs').some(match)) upsert('supplement_logs', { supplement_id: tap.arg, date: q.today, taken_at: new Date().toISOString() }, match);
+        void qc.invalidateQueries();
+      } else if (tap.what === 'todo' && tap.arg) {
+        const td = all('todos').find((x) => x.id === tap.arg);
+        if (td && td.repeat === 'none') {
+          if (!td.done_at) todoRows.patch(td.id, { done_at: new Date().toISOString() });
+        } else if (td && !all('todo_done').some((d) => d.todo_id === td.id && d.date === q.today)) todoDone.put({ todo_id: td.id, date: q.today });
       }
     }
     if (ml !== q.ml) q.setWater.mutate(ml);
@@ -226,6 +327,11 @@ export function QuickAction() {
       prayer: '/islam',
       habits: '/life/habits',
       mood: '/life/mood',
+      money: '/life/money?add=1',
+      supp: '/fuel',
+      todo: '/plan',
+      event: '/plan',
+      sleep: '/life/sleep',
       tasbih: '/islam',
       azkar: `/islam/azkar/${q.summary.azkar}`,
       partner: '/us',

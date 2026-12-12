@@ -25,6 +25,18 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-12c',
+    title: 'Everyday widgets: money and more',
+    apk: { code: 31, version: '1.30' },
+    items: [
+      '💸 Money: what you spent today and this month (and what’s left of the budget). Your usual spends are one tap each, without opening the app; ＋ opens “Add expense”.',
+      '💊 Supplements: your next one; tap when you’ve taken it.',
+      '☑️ To-do: your next to-do today; tap when it’s done.',
+      '📅 Next event: what’s next on your calendar, today or tomorrow.',
+      '😴 Sleep: how long you slept last night.',
+    ],
+  },
+  {
     id: '2026-12-12b',
     title: 'Widgets that work without opening the app',
     apk: { code: 30, version: '1.29' },

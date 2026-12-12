@@ -34,6 +34,9 @@ test('widget taps are done in the background', async (browser, c) => {
     { what: 'tasbih', arg: '1', day },
     { what: 'tasbih', arg: '1', day },
     { what: 'prayer', arg: 'isha', day },
+    { what: 'expense', arg: JSON.stringify({ a: 3.5, c: 'Food', n: 'Coffee' }), day },
+    { what: 'supp', arg: 'sup-Mustafa', day },
+    { what: 'todo', arg: 't1', day },
     { what: 'water', arg: '', day: '2001-01-01' }, // a tap from another day is dropped
   ];
   let s = await open(browser, MUSTAFA, db, '/?bg=1', {}, { fn: fake.fn, arg: taps });
@@ -44,7 +47,13 @@ test('widget taps are done in the background', async (browser, c) => {
   c.ok(db.records.find((r) => r.user_id === A && r.tbl === 'checkins' && r.data.date === today)?.data.mood === 4, 'mood not saved');
   c.ok(islam()?.tasbih === tasbih0 + 3, `tasbih should be ${tasbih0 + 3}, is ${islam()?.tasbih}`);
   c.ok(islam()?.prayers?.isha === true, `isha not marked: ${JSON.stringify(islam()?.prayers)}`);
+  c.ok(db.household.some((r) => r.tbl === 'expenses' && r.data.amount === 3.5 && r.data.note === 'Coffee' && r.data.by === A && r.data.date === today), 'usual spend not added');
+  c.ok(db.records.some((r) => r.user_id === A && r.tbl === 'supplement_logs' && r.data.supplement_id === 'sup-Mustafa' && r.data.date === today && !r.deleted), 'supplement not taken');
+  c.ok(db.household.find((r) => r.tbl === 'todos' && r.row_id === 't1')?.data.done_at, 'to-do not done');
   const w = await s.page.evaluate(() => window.__widget.at(-1));
+  c.ok(w?.money && /15\.50/.test(w.money.today) && w.money.usual.some((u) => /Coffee/.test(u.label)), `money widget: ${JSON.stringify(w?.money)}`);
+  c.ok(w?.supp && w.supp.taken >= 1 && w?.todo && !w.todo.next?.title?.includes('Buy milk'), `supp/todo widget: ${JSON.stringify([w?.supp, w?.todo])}`);
+  c.ok(w && 'event' in w && w.sleep && /h \d\dm/.test(w.sleep.total), `event/sleep widget: ${JSON.stringify([w?.event, w?.sleep])}`);
   c.ok(w && w.ml === before + 500 && w.mood === 4 && w.tasbih === tasbih0 + 3, `widget not refreshed: ${JSON.stringify(w)}`);
   c.ok(w && w.nextHabit?.id !== 'h2', `next habit is still the ticked one: ${JSON.stringify(w?.nextHabit)}`);
   c.ok(!s.errors.length, s.errors.join(' ; '));
@@ -64,6 +73,13 @@ test('widget taps are done in the background', async (browser, c) => {
   c.ok(water(A) === mine + 250, `open app: water should be ${mine + 250}, is ${water(A)}`);
   c.ok(water(B) === banaWater, 'Bana’s water changed');
   c.ok(/Back to me/.test(await s.page.locator('body').innerText()) === false, 'still viewing Bana after a widget tap');
+  c.ok(!s.errors.length, s.errors.join(' ; '));
+  await s.ctx.close();
+
+  // The money widget's ＋ opens "Add expense".
+  s = await open(browser, MUSTAFA, db, '/quick/money', {}, { fn: fake.fn, arg: [] });
+  await s.page.waitForTimeout(1500);
+  c.ok(new URL(s.page.url()).pathname === '/life/money' && /Add expense/.test(await s.page.locator('body').innerText()), `＋ didn’t open Add expense: ${s.page.url()}`);
   c.ok(!s.errors.length, s.errors.join(' ; '));
   await s.ctx.close();
 });

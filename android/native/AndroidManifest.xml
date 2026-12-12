@@ -303,5 +303,35 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/bt_widget_tasbih_info" />
         </receiver>
+        <receiver android:name=".MoneyWidget" android:exported="false" android:label="Money">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/bt_widget_money_info" />
+        </receiver>
+        <receiver android:name=".SupplementWidget" android:exported="false" android:label="Supplements">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/bt_widget_supp_info" />
+        </receiver>
+        <receiver android:name=".TodoWidget" android:exported="false" android:label="To-do">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/bt_widget_todo_info" />
+        </receiver>
+        <receiver android:name=".EventWidget" android:exported="false" android:label="Next event">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/bt_widget_event_info" />
+        </receiver>
+        <receiver android:name=".SleepWidget" android:exported="false" android:label="Sleep">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/bt_widget_sleep_info" />
+        </receiver>
     </application>
 </manifest>

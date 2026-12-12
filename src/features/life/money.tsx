@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, Plus, Trash2, Wallet } from 'lucide-react';
 import { sendActivity } from '@/lib/activity';
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Button, IconButton } from '@/components/ui/Button';
 import { DateField } from '@/components/ui/DatePicker';
@@ -161,7 +161,13 @@ export function MoneyPage() {
   const home = useHomeSettings();
   const actions = useTableActions('expenses');
   const { me, partner, who } = usePeople();
-  const [open, setOpen] = useState(false);
+  // ?add=1 (the money widget's ＋): open straight on "Add expense".
+  const [params, setParams] = useSearchParams();
+  const [open, setOpenState] = useState(() => params.get('add') === '1');
+  const setOpen = (v: boolean) => {
+    setOpenState(v);
+    if (!v && params.has('add')) setParams({}, { replace: true });
+  };
   const currency = home.currency;
   const budget = home.monthly_budget;
   const list = useMemo(

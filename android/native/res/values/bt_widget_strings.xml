@@ -8,4 +8,9 @@
     <string name="bt_widget_habit_description">Your next habit today; tap when it’s done</string>
     <string name="bt_widget_mood_description">Today’s mood in one tap</string>
     <string name="bt_widget_tasbih_description">A tasbih counter: every tap is +1, saved to today</string>
+    <string name="bt_widget_money_description">Today’s and this month’s spending; one tap adds a usual spend again</string>
+    <string name="bt_widget_supp_description">Your next supplement; tap when you’ve taken it</string>
+    <string name="bt_widget_todo_description">Your next to-do today; tap when it’s done</string>
+    <string name="bt_widget_event_description">What’s next on your calendar today or tomorrow</string>
+    <string name="bt_widget_sleep_description">Last night’s sleep</string>
 </resources>
