@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/bt_widget_bg"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="8dp">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:ellipsize="end" android:text="🏋️" android:textColor="#F3F4F8" android:textSize="22sp" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:ellipsize="end" android:text="Push" android:textColor="#F3F4F8" android:textSize="15sp" android:textStyle="bold" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:ellipsize="end" android:text="tap to start · 2 this week" android:textColor="#9AA0B4" android:textSize="11sp" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="13dp" android:background="@drawable/bt_widget_bg" >
+    <LinearLayout  android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" >
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="🏋️" android:textColor="#F3F4F8" android:textSize="13sp" android:includeFontPadding="false" android:layout_marginEnd="6dp"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="Workout" android:textColor="#F7B46A" android:textSize="11sp" android:fontFamily="sans-serif-medium" android:textAllCaps="true" android:letterSpacing="0.06" android:includeFontPadding="false" />
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="Push day" android:textColor="#F3F4F8" android:textSize="20sp" android:fontFamily="sans-serif-medium" android:includeFontPadding="false" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="tap to start · 2 this week" android:textColor="#8E93A6" android:textSize="12sp" android:includeFontPadding="false" android:layout_marginTop="2dp"/>
+    <ProgressBar android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="10dp" android:max="100" android:progress="0" android:progressDrawable="@drawable/bt_progress" android:indeterminate="false" android:visibility="gone" style="?android:attr/progressBarStyleHorizontal"/>
 </LinearLayout>

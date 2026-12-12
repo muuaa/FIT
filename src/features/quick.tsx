@@ -32,7 +32,8 @@ import { useSession } from '@/features/auth/session';
 import { useHomeSettings } from '@/hooks/useHome';
 import { categoryEmoji, money, sleptMin, todosFor } from '@/lib/life';
 import { eventsOn } from '@/lib/plan';
-import { addDays } from '@/lib/date';
+import { addDays, weekdayShort } from '@/lib/date';
+import { useWidgetPins } from '@/lib/widgetPins';
 import { sendActivity } from '@/lib/activity';
 import { remove, uid, upsert } from '@/lib/localDb';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -236,6 +237,25 @@ function useEveryday(today: string) {
     }
   }
   remind.sort((a, b) => Number(a.time < nowHm) - Number(b.time < nowHm) || a.time.localeCompare(b.time));
+  // "My reminders" widget: the ones you pinned, or else all your custom ones, each with when it's next.
+  const pins = useWidgetPins();
+  const pinned = (reminders.data ?? []).filter((r) => pins.includes(r.id));
+  const mineSrc = pinned.length ? pinned : (reminders.data ?? []).filter((r) => r.kind === 'custom');
+  const tomorrowDay = addDays(today, 1);
+  const myReminders = mineSrc
+    .map((r) => {
+      const custom = r.kind === 'custom';
+      const next = custom
+        ? upcoming(r.opts, r.days ?? [], r.times ?? [], today, nowHm, 1)[0]
+        : upcoming(null, r.days ?? [], r.times ?? [], today, nowHm, 1)[0];
+      const title = custom ? `${r.opts?.emoji ?? '🔔'} ${r.title}` : t(PRESET[r.kind] ?? r.kind);
+      if (!next) return { title, when: t('Done'), key: '9', later: true };
+      const day = next.date === today ? '' : next.date === tomorrowDay ? `${t('Tomorrow')} ` : `${weekdayShort(new Date(`${next.date}T12:00:00`).getDay())} `;
+      return { title, when: `${day}${formatTime(next.time)}`, key: next.date + next.time, later: next.date !== today };
+    })
+    .sort((a, b) => a.key.localeCompare(b.key))
+    .slice(0, 30)
+    .map(({ title, when, later }) => ({ title, when, later }));
   const reminderList = remind.slice(0, 30).map((r) => ({ title: r.title, when: formatTime(r.time), past: r.time < nowHm }));
 
   // This week for both of you (only you while quick hide is on).
@@ -293,6 +313,8 @@ function useEveryday(today: string) {
       ...eventsOn(mine, today).map((e) => ({ title: `${e.emoji ?? ''} ${e.title}`.trim(), when: e.time ? formatTime(e.time) : t('All day'), past: Boolean(e.time && e.time < nowHm) })),
     ].slice(0, 30),
     reminders: reminderList,
+    myReminders,
+    myRemindersPinned: pinned.length > 0,
     billId: bill?.id ?? '',
     categories: EXPENSE_CATEGORIES.map((c) => ({ id: c.id, label: `${c.emoji} ${t(c.id)}` })),
     currency: cur,
@@ -503,6 +525,7 @@ export function QuickAction() {
       grocery: '/life/lists',
       week: '/us/review',
       reminders: '/settings/reminders',
+      myreminders: '/settings/reminders',
       tasbih: '/islam',
       azkar: `/islam/azkar/${q.summary.azkar}`,
       partner: '/us',

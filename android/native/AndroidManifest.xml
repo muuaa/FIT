@@ -369,6 +369,12 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/bt_widget_reminders_info" />
         </receiver>
+        <receiver android:name=".MyRemindersWidget" android:exported="false" android:label="My reminders">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/bt_widget_myreminders_info" />
+        </receiver>
         <service android:name=".ListWidgetService" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
         <activity
             android:name=".QuickInputActivity"

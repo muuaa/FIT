@@ -79,7 +79,7 @@ public class ListWidgetService extends RemoteViewsService {
                     for (int i = 0; l != null && i < l.length(); i++) {
                         JSONObject x = l.optJSONObject(i);
                         boolean taken = x.optBoolean("taken");
-                        add(taken ? "✅" : "⬜", "💊 " + x.optString("name"), taken ? "taken" : "", "supp-toggle", x.optString("id"), taken);
+                        add(taken ? "✅" : "⬜", x.optString("name"), taken ? "taken" : "", "supp-toggle", x.optString("id"), taken);
                     }
                     break;
                 }
@@ -88,6 +88,14 @@ public class ListWidgetService extends RemoteViewsService {
                     for (int i = 0; l != null && i < l.length(); i++) {
                         JSONObject x = l.optJSONObject(i);
                         add("", x.optString("title"), x.optString("when"), "", "", x.optBoolean("past"));
+                    }
+                    break;
+                }
+                case "mine": {
+                    JSONArray l = s.optJSONArray("myReminders");
+                    for (int i = 0; l != null && i < l.length(); i++) {
+                        JSONObject x = l.optJSONObject(i);
+                        add("", x.optString("title"), x.optString("when"), "", "", false);
                     }
                     break;
                 }
@@ -102,6 +110,8 @@ public class ListWidgetService extends RemoteViewsService {
         }
 
         private void add(String mark, String text, String side, String what, String arg, boolean dim) {
+            // Done things (ticked, taken, or a time that's gone by) leave the list: only what's still to do shows.
+            if ("✅".equals(mark) || dim) return;
             Row r = new Row();
             r.mark = mark;
             r.text = text.trim();
@@ -117,11 +127,19 @@ public class ListWidgetService extends RemoteViewsService {
             RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.bt_widget_row);
             if (position >= rows.size()) return v;
             Row r = rows.get(position);
-            v.setTextViewText(R.id.bt_r_mark, r.mark);
-            v.setViewVisibility(R.id.bt_r_mark, r.mark.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
+            boolean on = "✅".equals(r.mark);
+            if (r.mark.isEmpty()) v.setViewVisibility(R.id.bt_r_mark, android.view.View.GONE);
+            else {
+                // A round tick: filled in the list's colour when done, an empty ring when not.
+                v.setViewVisibility(R.id.bt_r_mark, android.view.View.VISIBLE);
+                v.setTextViewText(R.id.bt_r_mark, on ? "✓" : "");
+                v.setInt(R.id.bt_r_mark, "setBackgroundResource", on ? R.drawable.bt_check_on : R.drawable.bt_check_off);
+                QuickWidget.tint(v, R.id.bt_r_mark, "setBackgroundTintList", on ? QuickWidget.listColor(list) : QuickWidget.OFF);
+            }
             v.setTextViewText(R.id.bt_r_text, r.text);
-            v.setTextColor(R.id.bt_r_text, r.dim ? 0xFF7C8296 : 0xFFF3F4F8);
+            v.setTextColor(R.id.bt_r_text, r.dim ? QuickWidget.FAINT : QuickWidget.INK);
             v.setTextViewText(R.id.bt_r_side, r.side);
+            v.setTextColor(R.id.bt_r_side, r.dim ? QuickWidget.FAINT : QuickWidget.MUTED);
             v.setOnClickFillInIntent(R.id.bt_r_root, new Intent().putExtra("what", r.what).putExtra("arg", r.arg));
             return v;
         }

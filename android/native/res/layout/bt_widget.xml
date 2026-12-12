@@ -1,48 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/bt_w_root"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/bt_widget_bg"
-    android:orientation="horizontal"
-    android:padding="5dp">
-    <LinearLayout android:id="@+id/bt_w_water_tile"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:layout_margin="3dp"
-        android:background="@drawable/bt_widget_tile"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="6dp">
-        <TextView android:id="@+id/bt_w_water_emoji" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:ellipsize="end" android:text="💧" android:textColor="#F3F4F8" android:textSize="18sp" />
-        <TextView android:id="@+id/bt_w_water" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:ellipsize="end" android:text="—" android:textColor="#F3F4F8" android:textSize="14sp" android:textStyle="bold" />
-        <TextView android:id="@+id/bt_w_water_sub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:ellipsize="end" android:text="" android:textColor="#9AA0B4" android:textSize="11sp" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/bt_w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:padding="8dp" android:background="@drawable/bt_widget_bg" >
+    <LinearLayout  android:id="@+id/bt_w_water_tile" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:padding="10dp" android:background="@drawable/bt_widget_tile" >
+        <LinearLayout  android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" >
+            <TextView android:id="@+id/bt_w_water_emoji" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="💧" android:textColor="#F3F4F8" android:textSize="12sp" android:includeFontPadding="false" android:layout_marginEnd="4dp"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="Water" android:textColor="#63C9FF" android:textSize="10sp" android:fontFamily="sans-serif-medium" android:textAllCaps="true" android:letterSpacing="0.06" android:includeFontPadding="false" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+        <TextView android:id="@+id/bt_w_water" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="—" android:textColor="#F3F4F8" android:textSize="17sp" android:fontFamily="sans-serif-medium" android:includeFontPadding="false" />
+        <TextView android:id="@+id/bt_w_water_sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="" android:textColor="#8E93A6" android:textSize="11sp" android:includeFontPadding="false" />
     </LinearLayout>
-    <LinearLayout android:id="@+id/bt_w_prayer_tile"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:layout_margin="3dp"
-        android:background="@drawable/bt_widget_tile"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="6dp">
-        <TextView android:id="@+id/bt_w_prayer_emoji" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:ellipsize="end" android:text="🕌" android:textColor="#F3F4F8" android:textSize="18sp" />
-        <TextView android:id="@+id/bt_w_prayer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:ellipsize="end" android:text="—" android:textColor="#F3F4F8" android:textSize="14sp" android:textStyle="bold" />
-        <TextView android:id="@+id/bt_w_prayer_sub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:ellipsize="end" android:text="" android:textColor="#9AA0B4" android:textSize="11sp" />
+    <LinearLayout  android:id="@+id/bt_w_prayer_tile" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:padding="10dp" android:background="@drawable/bt_widget_tile" android:layout_marginStart="6dp">
+        <LinearLayout  android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" >
+            <TextView android:id="@+id/bt_w_prayer_emoji" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="🕌" android:textColor="#F3F4F8" android:textSize="12sp" android:includeFontPadding="false" android:layout_marginEnd="4dp"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="Prayer" android:textColor="#7AD9C0" android:textSize="10sp" android:fontFamily="sans-serif-medium" android:textAllCaps="true" android:letterSpacing="0.06" android:includeFontPadding="false" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+        <TextView android:id="@+id/bt_w_prayer" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="—" android:textColor="#F3F4F8" android:textSize="17sp" android:fontFamily="sans-serif-medium" android:includeFontPadding="false" />
+        <TextView android:id="@+id/bt_w_prayer_sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="" android:textColor="#8E93A6" android:textSize="11sp" android:includeFontPadding="false" />
     </LinearLayout>
-    <LinearLayout android:id="@+id/bt_w_habits_tile"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:layout_margin="3dp"
-        android:background="@drawable/bt_widget_tile"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="6dp">
-        <TextView android:id="@+id/bt_w_habits_emoji" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:ellipsize="end" android:text="✅" android:textColor="#F3F4F8" android:textSize="18sp" />
-        <TextView android:id="@+id/bt_w_habits" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:ellipsize="end" android:text="—" android:textColor="#F3F4F8" android:textSize="14sp" android:textStyle="bold" />
-        <TextView android:id="@+id/bt_w_habits_sub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:ellipsize="end" android:text="" android:textColor="#9AA0B4" android:textSize="11sp" />
+    <LinearLayout  android:id="@+id/bt_w_habits_tile" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:padding="10dp" android:background="@drawable/bt_widget_tile" android:layout_marginStart="6dp">
+        <LinearLayout  android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" >
+            <TextView android:id="@+id/bt_w_habits_emoji" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="🎯" android:textColor="#F3F4F8" android:textSize="12sp" android:includeFontPadding="false" android:layout_marginEnd="4dp"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="Habits" android:textColor="#B9E56F" android:textSize="10sp" android:fontFamily="sans-serif-medium" android:textAllCaps="true" android:letterSpacing="0.06" android:includeFontPadding="false" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+        <TextView android:id="@+id/bt_w_habits" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="—" android:textColor="#F3F4F8" android:textSize="17sp" android:fontFamily="sans-serif-medium" android:includeFontPadding="false" />
+        <TextView android:id="@+id/bt_w_habits_sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="" android:textColor="#8E93A6" android:textSize="11sp" android:includeFontPadding="false" />
     </LinearLayout>
 </LinearLayout>

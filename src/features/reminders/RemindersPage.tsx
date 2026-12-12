@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { PinToWidget } from './PinToWidget';
 import { useGoesToJumuah } from '@/features/islam/jumuah';
 import { useOwnData } from '@/lib/partner';
 import { Bell, BellOff, BellRing, HeartHandshake, MapPin, Moon, Plus, Send, X } from 'lucide-react';
@@ -129,6 +130,7 @@ function PresetRow({ preset, row }: { preset: (typeof PRESETS)[number]; row: Rem
           <div className="font-medium">{t(preset.label)}</div>
           {!on && <div className="tabular truncate text-xs text-ink-3">{(row?.times ?? preset.times).map(formatTime).join(' · ')}</div>}
         </div>
+        {on && <PinToWidget id={row?.id} label={t(preset.label)} />}
         <Toggle
           checked={on}
           label={t(preset.label)}

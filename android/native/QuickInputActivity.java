@@ -34,11 +34,11 @@ import java.util.Locale;
  * It doesn't open the app: what you enter is queued and done in the background (QuickRunner).
  */
 public class QuickInputActivity extends Activity {
-    private static final int BG = Color.parseColor("#151823");
-    private static final int TILE = Color.parseColor("#232736");
-    private static final int ACCENT = Color.parseColor("#B9A4FF");
+    private static final int BG = Color.parseColor("#11131B");
+    private static final int TILE = Color.parseColor("#1B1E2A");
+    private static final int ACCENT = Color.parseColor("#A89BFF");
     private static final int INK = Color.parseColor("#F3F4F8");
-    private static final int INK3 = Color.parseColor("#9AA0B4");
+    private static final int INK3 = Color.parseColor("#8E93A6");
 
     private LinearLayout box;
     private JSONObject s;
@@ -298,7 +298,7 @@ public class QuickInputActivity extends Activity {
     private TextView chip(String label, boolean on) {
         TextView c = text(label, 14, INK);
         c.setPadding(dp(14), dp(10), dp(14), dp(10));
-        c.setBackground(round(on ? Color.parseColor("#3A3358") : TILE, 14));
+        c.setBackground(round(on ? Color.parseColor("#2E2A4D") : TILE, 14));
         c.setGravity(Gravity.CENTER);
         return c;
     }
@@ -315,7 +315,7 @@ public class QuickInputActivity extends Activity {
             all.add(c);
             c.setOnClickListener(v -> {
                 picked[0] = o[0];
-                for (TextView x : all) x.setBackground(round(x == c ? Color.parseColor("#3A3358") : TILE, 14));
+                for (TextView x : all) x.setBackground(round(x == c ? Color.parseColor("#2E2A4D") : TILE, 14));
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.setMarginEnd(dp(6));

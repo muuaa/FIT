@@ -18,5 +18,6 @@
     <string name="bt_widget_grocery_description">What’s still to get; tap to tick, ＋ to add</string>
     <string name="bt_widget_week_description">Your week side by side: habits, water, workouts, sleep</string>
     <string name="bt_widget_habits_description">All of today’s habits; tap one to tick it</string>
+    <string name="bt_widget_myreminders_description">Only your own reminders, or the ones you pin with 📌, and when each is next</string>
     <string name="bt_widget_reminders_description">What’s coming up; ＋ adds a reminder right from the home screen</string>
 </resources>

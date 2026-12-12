@@ -25,6 +25,19 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-13',
+    title: 'A fresh look for every widget, plus My reminders',
+    apk: { code: 35, version: '1.34' },
+    items: [
+      '🎨 All widgets redone in the app’s style: dark, clean, each section in its own colour.',
+      '✅ Round ticks in the lists, and a thin bar showing how far you are (habits, to-dos, supplements, water, prayers).',
+      '💸 Money: today’s total up front, and your usual spends as neat chips you tap to add.',
+      '📐 Widgets adapt to their size. Shrink one to a single square and it switches to a compact look.',
+      '🧹 Done things leave the widgets: ticked habits, to-dos and supplements, and reminders or events that have passed. The header still shows your progress.',
+      '📌 New My reminders widget: just your custom reminders, or pin the ones you want with 📌 in Settings → Reminders.',
+    ],
+  },
+  {
     id: '2026-12-12f',
     title: 'Widgets: just today, any size',
     apk: { code: 34, version: '1.33' },

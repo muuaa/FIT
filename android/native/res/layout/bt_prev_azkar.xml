@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/bt_widget_bg"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="8dp">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:ellipsize="end" android:text="🌅" android:textColor="#F3F4F8" android:textSize="22sp" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:ellipsize="end" android:text="Morning" android:textColor="#F3F4F8" android:textSize="15sp" android:textStyle="bold" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:ellipsize="end" android:text="azkar" android:textColor="#9AA0B4" android:textSize="11sp" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:padding="8dp" android:background="@drawable/bt_widget_bg" >
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌅" android:textColor="#F3F4F8" android:textSize="20sp" android:includeFontPadding="false" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="Morning" android:textColor="#F3F4F8" android:textSize="17sp" android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:layout_marginTop="4dp"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="azkar" android:textColor="#8E93A6" android:textSize="11sp" android:includeFontPadding="false" android:layout_marginTop="2dp"/>
 </LinearLayout>

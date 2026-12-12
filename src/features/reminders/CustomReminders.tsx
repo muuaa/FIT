@@ -16,6 +16,7 @@ import { cn } from '@/lib/cn';
 import { addDays, calendarToday, parseISODate, weekdayShort } from '@/lib/date';
 import { t } from '@/lib/i18n';
 import { toast } from '@/stores/toastStore';
+import { PinToWidget } from './PinToWidget';
 import { timesOn, upcoming, type CustomOpts, type Repeat } from '../../../supabase/functions/send-reminders/schedule';
 
 export interface CustomRow {
@@ -429,6 +430,7 @@ export function CustomReminders({ rows, save, remove }: { rows: CustomRow[]; sav
               </span>
               <ChevronRight size={16} className="shrink-0 text-ink-3 rtl:rotate-180" />
             </button>
+            <PinToWidget id={r.id} label={r.title} />
             <Toggle checked={r.enabled} label={r.title} accent={ACCENT} onChange={(v) => void save({ kind: 'custom', enabled: v }, r.id)} />
           </div>
         );

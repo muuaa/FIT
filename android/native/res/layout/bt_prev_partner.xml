@@ -1,29 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-   
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/bt_widget_bg"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:padding="10dp">
-    <TextView
-       
-        android:layout_width="44dp"
-        android:layout_height="44dp"
-        android:background="@drawable/bt_widget_avatar"
-        android:gravity="center"
-        android:text="B"
-        android:textColor="#07080D"
-        android:textSize="18sp"
-        android:textStyle="bold" />
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
-        android:layout_weight="1"
-        android:orientation="vertical">
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="2" android:text="Prayed Asr" android:textColor="#F3F4F8" android:textSize="14sp" android:textStyle="bold" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:text="3:12 PM · 6 today" android:textColor="#9AA0B4" android:textSize="12sp" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:padding="14dp" android:background="@drawable/bt_widget_bg" >
+    <TextView android:layout_width="44dp" android:layout_height="44dp" android:gravity="center" android:background="@drawable/bt_widget_avatar" android:maxLines="1" android:ellipsize="end" android:text="B" android:textColor="#07080D" android:textSize="18sp" android:fontFamily="sans-serif-medium" android:includeFontPadding="false" />
+    <LinearLayout  android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="12dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="Your partner" android:textColor="#FF9EB5" android:textSize="11sp" android:fontFamily="sans-serif-medium" android:textAllCaps="true" android:letterSpacing="0.06" android:includeFontPadding="false" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="2" android:ellipsize="end" android:text="Drank water 💧" android:textColor="#F3F4F8" android:textSize="15sp" android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:layout_marginTop="2dp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="2:15 PM · 6 today · tap to nudge" android:textColor="#8E93A6" android:textSize="12sp" android:includeFontPadding="false" android:layout_marginTop="2dp"/>
     </LinearLayout>
 </LinearLayout>
