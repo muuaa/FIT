@@ -1,7 +1,9 @@
-import { BedDouble, BookOpen, CalendarCheck, ChevronRight, Dumbbell, Flame, HeartHandshake, House, LayoutGrid, Leaf, LineChart, ListChecks, Moon, Plus, Settings, Sparkles, StickyNote, Utensils, Wallet, type LucideIcon } from 'lucide-react';
+import { ArrowDown, ArrowUp, BedDouble, BookOpen, CalendarCheck, ChevronRight, Dumbbell, Flame, HeartHandshake, House, LayoutGrid, Leaf, LineChart, ListChecks, Moon, Plus, Settings, SlidersHorizontal, Sparkles, StickyNote, Utensils, Wallet, type LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Sheet } from '@/components/ui/Sheet';
+import { IconButton } from '@/components/ui/Button';
+import { useProfile, useUpdateProfile } from '@/hooks/useProfile';
 import { usePartnerStore } from '@/lib/partner';
 import { useQuickAddStore } from '@/stores/quickAddStore';
 import { cn } from '@/lib/cn';
@@ -51,13 +53,37 @@ export function tabFor(path: string): string {
 }
 
 /** The tabs on screen (Us is closed while things are hidden). */
-function useTabs() {
+function useAllTabs() {
   const hidden = usePrivacy((s) => s.hidden);
   return hidden ? TABS.filter((x) => x.to !== '/us') : TABS;
 }
 
-/** The phone tab bar: Home, Plan, ✚ (log anything), Islam, More (Health, Us, Life and the rest). */
-const BAR = ['/', '/plan', '+', '/islam', 'more'] as const;
+// Your own choices, kept while you look at your partner's side (their profile is loaded then).
+let own: { bar: string[] | null; hidden: string[] } = { bar: null, hidden: [] };
+
+/** Your bar and hidden tabs (your own, also while viewing your partner). */
+function useNavPrefs() {
+  const { data: profile } = useProfile();
+  const viewing = usePartnerStore((s) => s.viewing);
+  if (profile && !viewing) own = { bar: profile.nav_tabs ?? null, hidden: profile.hidden_tabs ?? [] };
+  return viewing || !profile ? own : { bar: profile.nav_tabs ?? null, hidden: profile.hidden_tabs ?? [] };
+}
+
+/** The tabs on screen: not closed by Hide (Us) and not hidden by you. */
+function useTabs() {
+  const all = useAllTabs();
+  const { hidden } = useNavPrefs();
+  return all.filter((x) => !hidden.includes(x.to));
+}
+
+export const DEFAULT_BAR = ['/', '/plan', '/islam'];
+
+/** The tabs you put in the bottom bar, in your order (only ones that exist and aren't hidden). */
+function useBarTabs(tabs: Tab[]): Tab[] {
+  const { bar } = useNavPrefs();
+  const out = (bar ?? DEFAULT_BAR).map((to) => tabs.find((x) => x.to === to)).filter((x): x is Tab => Boolean(x));
+  return out.length ? out : tabs.slice(0, 1);
+}
 
 export function BottomNav() {
   const { pathname } = useLocation();
@@ -66,17 +92,31 @@ export function BottomNav() {
   const viewing = usePartnerStore((s) => s.viewing);
   const openAdd = useQuickAddStore((s) => s.setOpen);
   const [more, setMore] = useState(false);
-  // "More" is lit while you're anywhere inside Health, Us or Life.
-  const inMore = current !== '' && !['/', '/plan', '/islam'].includes(current);
+  const [editing, setEditing] = useState(false);
+  const bar = useBarTabs(tabs);
+  const inBar = (to: string) => bar.some((x) => x.to === to);
+  // The ✚ sits in the middle; More is always last.
+  const slots: (Tab | '+' | 'more')[] = [...bar];
+  const tight = bar.length > 4;
+  slots.splice(Math.ceil(bar.length / 2), 0, '+');
+  slots.push('more');
+  // "More" is lit while you're on a tab that isn't in the bar.
+  const inMore = current !== '' && !inBar(current);
   useEffect(() => setMore(false), [pathname]);
+  useEffect(() => {
+    if (!more) setEditing(false);
+  }, [more]);
   return (
     <>
       <nav className="pb-safe pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 lg:hidden">
-        <ul className="glass-strong pointer-events-auto mx-auto mb-2 grid h-[66px] max-w-lg grid-cols-5 items-center rounded-[26px] px-1 md:mb-4 md:max-w-xl">
-          {BAR.map((slot) => {
+        <ul
+          className="glass-strong pointer-events-auto mx-auto mb-2 grid h-[66px] max-w-lg items-center rounded-[26px] px-1 md:mb-4 md:max-w-xl"
+          style={{ gridTemplateColumns: `repeat(${slots.length}, minmax(0, 1fr))` }}
+        >
+          {slots.map((slot) => {
             if (slot === '+')
               return (
-                <li key="add" className="grid place-items-center">
+                <li key="add" className="grid min-w-0 place-items-center">
                   {viewing ? (
                     <span className="size-12" />
                   ) : (
@@ -87,7 +127,7 @@ export function BottomNav() {
                         tick();
                         openAdd(true);
                       }}
-                      className="press grid size-[52px] place-items-center rounded-[18px] text-bg"
+                      className={cn('press grid place-items-center rounded-[18px] text-bg', tight ? 'size-11' : 'size-[52px]')}
                       style={{
                         background: 'linear-gradient(145deg, color-mix(in oklab, var(--color-accent) 75%, white), var(--color-accent) 55%, color-mix(in oklab, var(--color-us) 65%, var(--color-accent)))',
                         boxShadow: '0 10px 24px -8px color-mix(in oklab, var(--color-accent) 75%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.45)',
@@ -109,14 +149,14 @@ export function BottomNav() {
                     }}
                     aria-label={t('More')}
                     aria-expanded={more}
-                    className={cn('press flex h-full w-full flex-col items-center justify-center gap-1 text-[11px] font-semibold', inMore || more ? 'text-ink' : 'text-ink-3')}
+                    className={cn('press flex h-full w-full min-w-0 flex-col items-center justify-center gap-1 font-semibold', tight ? 'text-[10px]' : 'text-[11px]', inMore || more ? 'text-ink' : 'text-ink-3')}
                   >
-                    <NavIcon icon={LayoutGrid} active={inMore} accent={TABS.find((x) => x.to === current)?.accent ?? 'var(--color-accent)'} />
+                    <NavIcon icon={LayoutGrid} tight={tight} active={inMore} accent={TABS.find((x) => x.to === current)?.accent ?? 'var(--color-accent)'} />
                     {t('More')}
                   </button>
                 </li>
               );
-            const tab = TABS.find((x) => x.to === slot)!;
+            const tab = slot;
             const active = current === tab.to;
             return (
               <li key={tab.to} className="h-full">
@@ -125,27 +165,36 @@ export function BottomNav() {
                   onClick={() => tick()}
                   aria-label={t(tab.label)}
                   aria-current={active ? 'page' : undefined}
-                  className={cn('press flex h-full flex-col items-center justify-center gap-1 text-[11px] font-semibold', active ? 'text-ink' : 'text-ink-3')}
+                  className={cn('press flex h-full min-w-0 flex-col items-center justify-center gap-1 font-semibold', tight ? 'text-[10px]' : 'text-[11px]', active ? 'text-ink' : 'text-ink-3')}
                 >
-                  <NavIcon icon={tab.icon} active={active} accent={tab.accent} />
-                  {t(tab.label)}
+                  <NavIcon icon={tab.icon} tight={tight} active={active} accent={tab.accent} />
+                  <span className="max-w-full truncate">{t(tab.label)}</span>
                 </NavLink>
               </li>
             );
           })}
         </ul>
       </nav>
-      <Sheet open={more} onClose={() => setMore(false)} title={t('More')}>
-        <MoreMenu tabs={tabs.filter((x) => !['/', '/plan', '/islam'].includes(x.to))} current={current} />
+      <Sheet open={more} onClose={() => setMore(false)} title={editing ? t('Tab bar') : t('More')}>
+        {editing ? (
+          <>
+            <NavTabsEditor />
+            <button type="button" onClick={() => setEditing(false)} className="press mt-3 h-11 w-full rounded-2xl bg-white/[0.06] text-sm font-semibold">
+              {t('Done')}
+            </button>
+          </>
+        ) : (
+          <MoreMenu tabs={tabs.filter((x) => !inBar(x.to))} current={current} onEdit={viewing ? undefined : () => setEditing(true)} />
+        )}
       </Sheet>
     </>
   );
 }
 
-function NavIcon({ icon: Icon, active, accent }: { icon: LucideIcon; active: boolean; accent: string }) {
+function NavIcon({ icon: Icon, active, accent, tight }: { icon: LucideIcon; active: boolean; accent: string; tight?: boolean }) {
   return (
     <span
-      className="grid h-8 w-12 place-items-center rounded-full transition-all duration-300"
+      className={cn('grid h-8 place-items-center rounded-full transition-all duration-300', tight ? 'w-10' : 'w-12')}
       style={active ? { background: `color-mix(in oklab, ${accent} 20%, transparent)`, color: accent } : undefined}
     >
       <Icon size={21} strokeWidth={active ? 2.4 : 1.9} />
@@ -170,7 +219,7 @@ const SHORTCUTS: Record<string, { to: string; label: string; icon: LucideIcon }[
   ],
 };
 
-function MoreMenu({ tabs, current }: { tabs: Tab[]; current: string }) {
+function MoreMenu({ tabs, current, onEdit }: { tabs: Tab[]; current: string; onEdit?: () => void }) {
   return (
     <div className="space-y-2.5 pb-2">
       {tabs.map((tab, i) => {
@@ -208,6 +257,88 @@ function MoreMenu({ tabs, current }: { tabs: Tab[]; current: string }) {
         <span className="min-w-0 flex-1 text-[16px] font-semibold">{t('Settings')}</span>
         <ChevronRight size={18} className="text-ink-3 rtl:-scale-x-100" />
       </Link>
+      {onEdit && (
+        <button type="button" onClick={onEdit} className="press flex h-11 w-full items-center justify-center gap-2 rounded-2xl text-sm font-semibold text-accent">
+          <SlidersHorizontal size={16} /> {t('Edit tab bar')}
+        </button>
+      )}
+    </div>
+  );
+}
+
+type Place = 'bar' | 'more' | 'hide';
+
+/** Put each tab in the bar (in your order), under More, or hide it. */
+export function NavTabsEditor() {
+  const { data: profile } = useProfile();
+  const update = useUpdateProfile();
+  const all = useAllTabs();
+  if (!profile) return null;
+  const hidden = (profile.hidden_tabs ?? []).filter((to) => all.some((x) => x.to === to));
+  const bar = (profile.nav_tabs ?? DEFAULT_BAR).filter((to) => all.some((x) => x.to === to) && !hidden.includes(to));
+  const placeOf = (to: string): Place => (bar.includes(to) ? 'bar' : hidden.includes(to) ? 'hide' : 'more');
+  const set = (to: string, p: Place) => {
+    // Keep at least one tab in the bar.
+    if (placeOf(to) === 'bar' && p !== 'bar' && bar.length === 1) return;
+    update.mutate({
+      nav_tabs: p === 'bar' ? [...bar.filter((x) => x !== to), to] : bar.filter((x) => x !== to),
+      hidden_tabs: p === 'hide' ? [...hidden.filter((x) => x !== to), to] : hidden.filter((x) => x !== to),
+    });
+  };
+  const move = (i: number, d: -1 | 1) => {
+    const next = [...bar];
+    [next[i], next[i + d]] = [next[i + d], next[i]];
+    update.mutate({ nav_tabs: next });
+  };
+  const ordered = [...bar.map((to) => all.find((x) => x.to === to)!), ...all.filter((x) => !bar.includes(x.to))];
+  const places: { p: Place; label: string }[] = [
+    { p: 'bar', label: t('Bar') },
+    { p: 'more', label: t('More') },
+    { p: 'hide', label: t('Hide') },
+  ];
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-ink-2">{t('Put each tab in the bar, under More, or hide it. Bar tabs keep the order you set here.')}</p>
+      <ul className="space-y-1.5">
+        {ordered.map((tab) => {
+          const place = placeOf(tab.to);
+          const i = bar.indexOf(tab.to);
+          return (
+            <li key={tab.to} className={cn('rounded-2xl px-3 py-2', place === 'hide' ? 'bg-surface-2/50' : 'bg-surface-2')}>
+              <div className="flex items-center gap-2">
+                <tab.icon size={18} style={{ color: place === 'hide' ? undefined : tab.accent }} className={place === 'hide' ? 'text-ink-3' : undefined} aria-hidden />
+                <span className={cn('min-w-0 flex-1 truncate text-sm font-medium', place === 'hide' && 'text-ink-3 line-through')}>{t(tab.label)}</span>
+                {place === 'bar' && (
+                  <>
+                    <IconButton label={t('Move up')} disabled={i === 0} onClick={() => move(i, -1)}>
+                      <ArrowUp size={16} />
+                    </IconButton>
+                    <IconButton label={t('Move down')} disabled={i === bar.length - 1} onClick={() => move(i, 1)}>
+                      <ArrowDown size={16} />
+                    </IconButton>
+                  </>
+                )}
+              </div>
+              <div role="radiogroup" aria-label={t(tab.label)} className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-black/20 p-1">
+                {places.map((o) => (
+                  <button
+                    key={o.p}
+                    type="button"
+                    role="radio"
+                    aria-checked={place === o.p}
+                    aria-label={`${t(tab.label)}: ${o.label}`}
+                    onClick={() => set(tab.to, o.p)}
+                    className={cn('press h-8 rounded-lg text-[13px] font-semibold', place === o.p ? 'bg-surface-3 text-ink' : 'text-ink-3')}
+                  >
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      {bar.length > 5 && <p className="text-xs text-ink-3">{t('With many tabs the bar gets tight: names may be shortened.')}</p>}
     </div>
   );
 }
