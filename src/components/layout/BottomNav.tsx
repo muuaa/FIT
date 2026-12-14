@@ -69,7 +69,7 @@ export function BottomNav() {
                 aria-label={t(label)}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'press flex h-full flex-col items-center justify-center gap-1 text-[10.5px] font-semibold tracking-wide transition-colors',
+                  'press flex h-full flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors',
                   active ? 'text-ink' : 'text-ink-3',
                 )}
               >

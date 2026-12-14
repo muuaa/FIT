@@ -13,7 +13,7 @@
   --color-line: #262a38;
   --color-ink: #f3f4f8;
   --color-ink-2: #aab1c2;
-  --color-ink-3: #697083;
+  --color-ink-3: #858ca0; /* ≥ 4.5:1 on every surface up to surface-2 (small text) */
   --color-accent: #a89bff;   /* app accent — soft lavender */
 
   /* module accents — softened pastels that glow on dark */
