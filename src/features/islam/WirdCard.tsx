@@ -2,7 +2,7 @@
  * Daily wird & duaa: tap a zikr to count it (100 each), and choose how you did your part of the Quran.
  * When all four are done, "Wird & duaa" is done (and its habit ticks).
  */
-import { Check, Maximize2, RotateCcw, Undo2, X } from 'lucide-react';
+import { Check, HandHeart, Maximize2, RotateCcw, Undo2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { tick } from '@/lib/alerts';
@@ -79,7 +79,7 @@ export function WirdCard({
     )}
     <div className={cn('col-span-2 rounded-2xl p-3', all ? 'bg-islam/15 ring-1 ring-islam/60' : 'bg-white/[0.04]')}>
       <div className="flex items-center gap-2">
-        <span className="text-2xl">📿</span>
+        <span className="grid size-10 shrink-0 place-items-center rounded-[13px] bg-islam/15 text-islam"><HandHeart size={21} aria-hidden /></span>
         <div className="min-w-0 flex-1">
           <div className="text-sm font-semibold">{t('Wird & duaa')}</div>
           <div className="text-xs text-ink-3" lang="ar">
@@ -103,8 +103,7 @@ export function WirdCard({
                 aria-label={t('Count {name}: {n} of {of}', { name: t(z.title), n, of: WIRD_TIMES })}
                 className="press flex min-w-0 flex-1 items-center gap-3 p-3 text-start"
               >
-                <span className="text-xl">{z.emoji}</span>
-                <span className="min-w-0 flex-1">
+                                <span className="min-w-0 flex-1">
                   <span className="block font-quran text-[19px] leading-[1.7]" lang="ar">
                     {z.ar}
                   </span>
@@ -149,7 +148,7 @@ export function WirdCard({
 
         <div className={cn('rounded-xl p-3', itemOn('duaa') ? 'bg-islam/10' : 'bg-white/[0.04]')}>
           <div className="flex items-center gap-3">
-            <span className="text-xl">🤲</span>
+            <HandHeart size={20} className="shrink-0 text-islam" aria-hidden />
             <div className="min-w-0 flex-1">
               <div className="text-[15px] font-semibold">{t('Duaa')}</div>
               <div className="text-xs text-ink-3">{t('Tick each one once you’ve said it')}</div>
