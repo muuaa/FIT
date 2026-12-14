@@ -2,7 +2,9 @@
  * Daily wird & duaa: tap a zikr to count it (100 each), and choose how you did your part of the Quran.
  * When all four are done, "Wird & duaa" is done (and its habit ticks).
  */
-import { Check, RotateCcw } from 'lucide-react';
+import { Check, Maximize2, RotateCcw, Undo2, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { tick } from '@/lib/alerts';
 import { cn } from '@/lib/cn';
 import { language, t } from '@/lib/i18n';
@@ -25,6 +27,7 @@ export function WirdCard({
   canWrite: boolean;
   partnerName?: string;
 }) {
+  const [focus, setFocus] = useState<(typeof WIRD_ZIKR)[number]['key'] | null>(null);
   const done = wirdDoneCount(mine);
   const all = done === WIRD_KEYS.length;
   const legacyAll = Boolean(mine?.wird && !mine.wirdItems);
@@ -36,6 +39,7 @@ export function WirdCard({
     const n = Math.min(WIRD_TIMES, count(k) + 1);
     const counts = { ...(mine?.counts ?? {}), [wirdCountKey(k)]: n };
     tick();
+    if (n % 33 === 0 && n < WIRD_TIMES && navigator.vibrate) navigator.vibrate(25);
     if (n >= WIRD_TIMES) {
       if (navigator.vibrate) navigator.vibrate([30, 40, 60]);
       update(wirdSet(mine, k, true, { counts }));
@@ -48,13 +52,31 @@ export function WirdCard({
     const counts = k === 'quran' ? undefined : { ...(mine?.counts ?? {}), [wirdCountKey(k)]: on ? WIRD_TIMES : 0 };
     update(wirdSet(mine, k, on, counts ? { counts } : {}));
   };
+  const undo = (k: (typeof WIRD_ZIKR)[number]['key']) => {
+    if (!canWrite || itemOn(k) || count(k) === 0) return;
+    tick();
+    update({ counts: { ...(mine?.counts ?? {}), [wirdCountKey(k)]: count(k) - 1 } });
+  };
   const duaOn = (id: string) => legacyAll || Boolean(mine?.wirdDuas?.[id]) || (Boolean(mine?.wirdItems?.duaa) && !mine?.wirdDuas);
   const dua = (id: string) => {
     if (!canWrite) return;
     tick();
     update(wirdDua(mine, id, !duaOn(id)));
   };
+  const fz = focus ? WIRD_ZIKR.find((z) => z.key === focus) : undefined;
   return (
+    <>
+    {fz && (
+      <FocusCounter
+        ar={fz.ar}
+        title={t(fz.title)}
+        n={itemOn(fz.key) ? WIRD_TIMES : count(fz.key)}
+        done={itemOn(fz.key)}
+        onCount={() => add(fz.key)}
+        onUndo={() => undo(fz.key)}
+        onClose={() => setFocus(null)}
+      />
+    )}
     <div className={cn('col-span-2 rounded-2xl p-3', all ? 'bg-islam/15 ring-1 ring-islam/60' : 'bg-white/[0.04]')}>
       <div className="flex items-center gap-2">
         <span className="text-2xl">📿</span>
@@ -96,6 +118,16 @@ export function WirdCard({
                   <span className="text-ink-3">/{WIRD_TIMES}</span>
                 </span>
               </button>
+              {canWrite && !on && (
+                <button
+                  type="button"
+                  aria-label={t('Count {name} full screen', { name: t(z.title) })}
+                  onClick={() => setFocus(z.key)}
+                  className="press grid w-9 shrink-0 place-items-center text-ink-3"
+                >
+                  <Maximize2 size={16} />
+                </button>
+              )}
               {canWrite && (
                 <button
                   type="button"
@@ -164,5 +196,95 @@ export function WirdCard({
         </div>
       )}
     </div>
+    </>
+  );
+}
+
+/**
+ * Full-screen counter: the zikr large in Amiri, a ring for the count, and the whole screen is the
+ * button (a soft buzz at 33 and 66, a longer one at 100). Escape or ✕ closes; Undo takes one back.
+ */
+function FocusCounter({ ar, title, n, done, onCount, onUndo, onClose }: { ar: string; title: string; n: number; done: boolean; onCount: () => void; onUndo: () => void; onClose: () => void }) {
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      else if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        onCount();
+      }
+    };
+    window.addEventListener('keydown', key);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', key);
+      document.body.style.overflow = overflow;
+    };
+  }, [onClose, onCount]);
+  const r = 70;
+  const c = 2 * Math.PI * r;
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label={title} className="animate-fade fixed inset-0 z-[70] flex flex-col bg-bg">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{ background: 'radial-gradient(120% 55% at 50% -5%, color-mix(in oklab, var(--color-islam) 16%, transparent), transparent 65%)' }}
+      />
+      <div className="pt-safe relative flex h-16 items-center justify-between px-3">
+        <button type="button" onClick={onClose} aria-label={t('Close')} className="press grid size-11 place-items-center rounded-full text-ink-2">
+          <X size={22} />
+        </button>
+        <span className="text-[15px] font-semibold text-ink-2">{title}</span>
+        <span className="size-11" />
+      </div>
+      <button
+        type="button"
+        onClick={onCount}
+        disabled={done}
+        aria-label={t('Count {name}: {n} of {of}', { name: title, n, of: WIRD_TIMES })}
+        className="relative flex flex-1 select-none flex-col items-center justify-center gap-8 px-6 active:bg-white/[0.015]"
+      >
+        <p lang="ar" dir="rtl" className="text-center font-quran text-[38px] leading-[1.8] text-ink">
+          {ar}
+        </p>
+        <span className="relative grid size-44 place-items-center">
+          <svg viewBox="0 0 160 160" className="absolute inset-0 -rotate-90" aria-hidden>
+            <circle cx="80" cy="80" r={r} fill="none" stroke="rgb(255 255 255 / 0.08)" strokeWidth="8" />
+            <circle
+              cx="80"
+              cy="80"
+              r={r}
+              fill="none"
+              stroke="var(--color-islam)"
+              strokeWidth="8"
+              strokeLinecap="round"
+              strokeDasharray={c}
+              strokeDashoffset={c * (1 - n / WIRD_TIMES)}
+              className="transition-[stroke-dashoffset] duration-300 ease-[var(--ease-spring)]"
+            />
+          </svg>
+          <span className="text-center">
+            <span key={n} className="animate-pop tabular block text-[52px] font-bold leading-none tracking-[-0.02em]">
+              {done ? <Check size={52} strokeWidth={3} className="mx-auto text-islam" /> : n}
+            </span>
+            <span className="mt-1 block text-[13px] font-semibold text-ink-3">{done ? t('Done') : t('of {n}', { n: WIRD_TIMES })}</span>
+          </span>
+        </span>
+        <span className="text-[13.5px] text-ink-3">{done ? t('Done') : t('Tap anywhere to count')}</span>
+      </button>
+      <div className="relative flex min-h-11 justify-center gap-3 px-4 pt-2" style={{ paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom))' }}>
+        {!done && n > 0 && (
+          <button type="button" onClick={onUndo} className="press flex h-11 items-center gap-2 rounded-full bg-white/[0.06] px-5 text-sm font-semibold text-ink-2">
+            <Undo2 size={16} /> {t('Undo')}
+          </button>
+        )}
+        {done && (
+          <button type="button" onClick={onClose} className="press h-11 rounded-full bg-islam px-6 text-sm font-semibold text-bg">
+            {t('Close')}
+          </button>
+        )}
+      </div>
+    </div>,
+    document.body,
   );
 }
