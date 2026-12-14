@@ -350,7 +350,7 @@ export const AR: Record<string, string> = {
   "Next prayer": "الصلاة القادمة",
   "of {n}": "من {n}",
   "Tap anywhere to count": "اضغط في أي مكان للعدّ",
-  "Count {name} full screen": "عدّ {name} بملء الشاشة",
+  "Full screen: {name}": "ملء الشاشة: {name}",
   "in {in}": "بعد {in}",
   "Time for": "حان وقت",
   "{prayer} in {in}": "{prayer} بعد {in}",

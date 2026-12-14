@@ -121,7 +121,7 @@ export function WirdCard({
               {canWrite && !on && (
                 <button
                   type="button"
-                  aria-label={t('Count {name} full screen', { name: t(z.title) })}
+                  aria-label={t('Full screen: {name}', { name: t(z.title) })}
                   onClick={() => setFocus(z.key)}
                   className="press grid w-9 shrink-0 place-items-center text-ink-3"
                 >
