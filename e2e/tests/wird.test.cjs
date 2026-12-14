@@ -35,7 +35,7 @@ test('wird: count to 100, tick the rest, wird & duaa is done', async (browser, c
   // memorize An-Nas (6 verses), verse by verse: the tracker marks it memorized
   await s.page.getByRole('button', { name: /^🧠 ?Memorize/ }).click();
   await s.page.locator('select').selectOption('114');
-  for (let i = 0; i < 5; i++) await s.page.getByRole('button', { name: 'More' }).click();
+  for (let i = 0; i < 5; i++) await s.page.locator('main').getByRole('button', { name: 'More', exact: true }).click();
   await until(() => db.household.concat(db.records).some((r) => r.tbl === 'quran' && r.data.surah === 114 && r.data.status === 'memorized'));
   const nas = db.household.concat(db.records).find((r) => r.tbl === 'quran' && r.data.surah === 114 && (r.data.by === A || r.user_id === A))?.data;
   c.ok(nas?.status === 'memorized' && nas.ayahs === 6, `An-Nas in the tracker: ${JSON.stringify(nas)}`);

@@ -25,7 +25,7 @@ import { tick } from '@/lib/alerts';
 import { num, round1 } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { toast } from '@/stores/toastStore';
-import { useRestStore } from '@/stores/workoutStore';
+import { useQuickAddStore } from '@/stores/quickAddStore';
 
 const FoodEntrySheet = lazy(() => import('@/features/fuel/FoodEntrySheet').then((m) => ({ default: m.FoodEntrySheet })));
 const ExpenseSheet = lazy(() => import('@/features/life/money').then((m) => ({ default: m.ExpenseSheet })));
@@ -81,10 +81,9 @@ export function QuickAdd() {
   const { data: profile } = useProfile();
   const { data: ml = 0 } = useWater(today);
   const setWater = useSetWater(today);
-  const [open, setOpen] = useState(false);
+  const open = useQuickAddStore((s) => s.open);
+  const setOpen = useQuickAddStore((s) => s.setOpen);
   const [sheet, setSheet] = useState<Action | null>(null);
-  // Sit above the rest-timer bar when it's showing, so its buttons stay reachable.
-  const resting = useRestStore((s) => s.endsAt !== null);
 
   const pick = (a: Action) => {
     tick();
@@ -110,9 +109,8 @@ export function QuickAdd() {
           tick();
           setOpen(true);
         }}
-        className="press fixed end-4 z-40 grid size-14 place-items-center rounded-full text-bg transition-[bottom] duration-300 lg:end-8 lg:!bottom-8"
+        className="press fixed end-8 bottom-8 z-40 hidden size-14 place-items-center rounded-full text-bg lg:grid"
         style={{
-          bottom: `calc(${resting ? '10.4rem' : '5.9rem'} + env(safe-area-inset-bottom))`,
           background: 'linear-gradient(145deg, color-mix(in oklab, var(--color-accent) 80%, white), var(--color-accent) 55%, color-mix(in oklab, var(--color-us) 70%, var(--color-accent)))',
           boxShadow: '0 12px 30px -8px color-mix(in oklab, var(--color-accent) 70%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.4)',
         }}

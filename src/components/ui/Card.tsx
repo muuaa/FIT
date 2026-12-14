@@ -14,22 +14,18 @@ interface CardProps {
 
 export function Card({ title, icon: Icon, accent = 'var(--color-ink-2)', action, className, children }: CardProps) {
   return (
-    <section className={cn('glass animate-page rounded-[28px] p-4', className)}>
+    <section className={cn('glass animate-page rounded-[26px] p-4', className)}>
       {(title || action) && (
-        <header className="mb-3 flex min-h-8 items-center gap-2.5">
+        <header className="mb-3.5 flex min-h-9 items-center gap-3">
           {Icon && (
             <span
-              className="grid size-8 shrink-0 place-items-center rounded-[11px]"
-              style={{
-                background: `linear-gradient(145deg, color-mix(in oklab, ${accent} 30%, transparent), color-mix(in oklab, ${accent} 12%, transparent))`,
-                color: accent,
-                boxShadow: `inset 0 1px 0 rgb(255 255 255 / 0.08)`,
-              }}
+              className="grid size-9 shrink-0 place-items-center rounded-xl"
+              style={{ background: `color-mix(in oklab, ${accent} 16%, transparent)`, color: accent }}
             >
-              <Icon size={16} strokeWidth={2.3} />
+              <Icon size={18} strokeWidth={2.2} />
             </span>
           )}
-          {title && <h2 className="flex-1 text-[15px] font-semibold tracking-tight text-ink">{title}</h2>}
+          {title && <h2 className="min-w-0 flex-1 truncate text-[16.5px] font-semibold tracking-[-0.01em] text-ink">{title}</h2>}
           {action}
         </header>
       )}

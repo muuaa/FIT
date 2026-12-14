@@ -37,14 +37,14 @@ export function usePrayerTimes(day: string) {
   return { place, times, next: { ...next, inMin: Math.max(0, Math.round((next.at.getTime() - now.getTime()) / 60_000)) }, fajrEnds: tomorrow.fajr };
 }
 
-const inText = (min: number) => (min >= 60 ? t('{h}h {m}m', { h: Math.floor(min / 60), m: min % 60 }) : t('{m} min', { m: min }));
+export const inText = (min: number) => (min >= 60 ? t('{h}h {m}m', { h: Math.floor(min / 60), m: min % 60 }) : t('{m} min', { m: min }));
 
 /** One line under the prayers: the next prayer, or that it's still last night's prayers until Fajr. */
-export function NextPrayer({ day }: { day: string }) {
+export function NextPrayer({ day, noteOnly }: { day: string; /** Only the "still yesterday's prayers" note (the hero shows the next prayer). */ noteOnly?: boolean }) {
   const { next, place } = usePrayerTimes(day);
   const real = calendarToday();
   const stillYesterday = day !== real;
-  if (!place)
+  if (!place || noteOnly)
     return stillYesterday ? <p className="mt-2 text-center text-xs text-ink-3">{t('Still yesterday’s prayers until Fajr.')}</p> : null;
   return (
     <p className="mt-2 text-center text-xs text-ink-3">
