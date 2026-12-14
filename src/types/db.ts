@@ -50,6 +50,8 @@ export interface Profile {
   language: Language;
   /** Today screen cards, in order. Cards not listed are hidden. */
   today_cards: TodayCard[];
+  /** Tabs in the phone's bottom bar, in order (missing = Home, Plan, Islam). The rest are under More. */
+  nav_tabs?: string[];
   /** What counts in the "Your day" ring on Home (missing = everything). */
   day_items?: DayItemKind[];
   /** Partner activity notifications to receive (missing = on). */

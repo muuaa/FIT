@@ -467,6 +467,13 @@ export function HabitsPage() {
   const [detail, setDetail] = useState<Habit | null>(null);
   const archived = habits.filter((h) => h.archived);
   const habitsActions = useTableActions('habits');
+  // Swap with the neighbour and number them all 0, 1, 2… (habits that shared a position, e.g. after
+  // an import, wouldn't move with a plain swap).
+  const moveHabit = (i: number, d: -1 | 1) => {
+    const order = [...active];
+    [order[i], order[i + d]] = [order[i + d], order[i]];
+    order.forEach((h, n) => h.position !== n && habitsActions.patch(h.id, { position: n }));
+  };
 
   // Last 7 days strip for each habit.
   const week = Array.from({ length: 7 }, (_, i) => {
@@ -530,9 +537,7 @@ export function HabitsPage() {
                         disabled={i === 0}
                         className="grid h-6 w-8 place-items-center text-ink-3 disabled:opacity-20"
                         onClick={() => {
-                          const prev = active[i - 1];
-                          habitsActions.patch(h.id, { position: prev.position });
-                          habitsActions.patch(prev.id, { position: h.position });
+                          moveHabit(i, -1);
                         }}
                       >
                         <ChevronUp size={16} />
@@ -543,9 +548,7 @@ export function HabitsPage() {
                         disabled={i === active.length - 1}
                         className="grid h-6 w-8 place-items-center text-ink-3 disabled:opacity-20"
                         onClick={() => {
-                          const next = active[i + 1];
-                          habitsActions.patch(h.id, { position: next.position });
-                          habitsActions.patch(next.id, { position: h.position });
+                          moveHabit(i, 1);
                         }}
                       >
                         <ChevronDown size={16} />

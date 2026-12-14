@@ -1,7 +1,10 @@
-import { BedDouble, BookOpen, CalendarCheck, ChevronRight, Dumbbell, Flame, HeartHandshake, House, LayoutGrid, Leaf, LineChart, ListChecks, Moon, Plus, Settings, Sparkles, StickyNote, Utensils, Wallet, type LucideIcon } from 'lucide-react';
+import { ArrowDown, ArrowUp, BedDouble, BookOpen, CalendarCheck, ChevronRight, Dumbbell, Flame, HeartHandshake, House, LayoutGrid, Leaf, LineChart, ListChecks, Moon, Plus, Settings, SlidersHorizontal, Sparkles, StickyNote, Utensils, Wallet, type LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Sheet } from '@/components/ui/Sheet';
+import { IconButton } from '@/components/ui/Button';
+import { Toggle } from '@/components/ui/Toggle';
+import { useProfile, useUpdateProfile } from '@/hooks/useProfile';
 import { usePartnerStore } from '@/lib/partner';
 import { useQuickAddStore } from '@/stores/quickAddStore';
 import { cn } from '@/lib/cn';
@@ -56,8 +59,22 @@ function useTabs() {
   return hidden ? TABS.filter((x) => x.to !== '/us') : TABS;
 }
 
-/** The phone tab bar: Home, Plan, ✚ (log anything), Islam, More (Health, Us, Life and the rest). */
-const BAR = ['/', '/plan', '+', '/islam', 'more'] as const;
+export const DEFAULT_BAR = ['/', '/plan', '/islam'];
+/** Up to this many tabs in the bar (plus ✚ and More). */
+const MAX_BAR = 4;
+
+// Your own choice, kept while you look at your partner's side (their profile is loaded then).
+let ownBar: string[] | null = null;
+
+/** The tabs you put in the bottom bar, in your order (only ones that exist and are open). */
+function useBarTabs(tabs: Tab[]): Tab[] {
+  const { data: profile } = useProfile();
+  const viewing = usePartnerStore((s) => s.viewing);
+  if (profile && !viewing) ownBar = profile.nav_tabs ?? null;
+  const chosen = (viewing ? ownBar : profile?.nav_tabs ?? ownBar) ?? DEFAULT_BAR;
+  const out = chosen.map((to) => tabs.find((x) => x.to === to)).filter((x): x is Tab => Boolean(x)).slice(0, MAX_BAR);
+  return out.length ? out : tabs.filter((x) => DEFAULT_BAR.includes(x.to));
+}
 
 export function BottomNav() {
   const { pathname } = useLocation();
@@ -66,14 +83,27 @@ export function BottomNav() {
   const viewing = usePartnerStore((s) => s.viewing);
   const openAdd = useQuickAddStore((s) => s.setOpen);
   const [more, setMore] = useState(false);
-  // "More" is lit while you're anywhere inside Health, Us or Life.
-  const inMore = current !== '' && !['/', '/plan', '/islam'].includes(current);
+  const [editing, setEditing] = useState(false);
+  const bar = useBarTabs(tabs);
+  const inBar = (to: string) => bar.some((x) => x.to === to);
+  // The ✚ sits in the middle; More is always last.
+  const slots: (Tab | '+' | 'more')[] = [...bar];
+  slots.splice(Math.ceil(bar.length / 2), 0, '+');
+  slots.push('more');
+  // "More" is lit while you're on a tab that isn't in the bar.
+  const inMore = current !== '' && !inBar(current);
   useEffect(() => setMore(false), [pathname]);
+  useEffect(() => {
+    if (!more) setEditing(false);
+  }, [more]);
   return (
     <>
       <nav className="pb-safe pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 lg:hidden">
-        <ul className="glass-strong pointer-events-auto mx-auto mb-2 grid h-[66px] max-w-lg grid-cols-5 items-center rounded-[26px] px-1 md:mb-4 md:max-w-xl">
-          {BAR.map((slot) => {
+        <ul
+          className="glass-strong pointer-events-auto mx-auto mb-2 grid h-[66px] max-w-lg items-center rounded-[26px] px-1 md:mb-4 md:max-w-xl"
+          style={{ gridTemplateColumns: `repeat(${slots.length}, minmax(0, 1fr))` }}
+        >
+          {slots.map((slot) => {
             if (slot === '+')
               return (
                 <li key="add" className="grid place-items-center">
@@ -116,7 +146,7 @@ export function BottomNav() {
                   </button>
                 </li>
               );
-            const tab = TABS.find((x) => x.to === slot)!;
+            const tab = slot;
             const active = current === tab.to;
             return (
               <li key={tab.to} className="h-full">
@@ -135,8 +165,17 @@ export function BottomNav() {
           })}
         </ul>
       </nav>
-      <Sheet open={more} onClose={() => setMore(false)} title={t('More')}>
-        <MoreMenu tabs={tabs.filter((x) => !['/', '/plan', '/islam'].includes(x.to))} current={current} />
+      <Sheet open={more} onClose={() => setMore(false)} title={editing ? t('Tab bar') : t('More')}>
+        {editing ? (
+          <>
+            <NavTabsEditor />
+            <button type="button" onClick={() => setEditing(false)} className="press mt-3 h-11 w-full rounded-2xl bg-white/[0.06] text-sm font-semibold">
+              {t('Done')}
+            </button>
+          </>
+        ) : (
+          <MoreMenu tabs={tabs.filter((x) => !inBar(x.to))} current={current} onEdit={viewing ? undefined : () => setEditing(true)} />
+        )}
       </Sheet>
     </>
   );
@@ -170,7 +209,7 @@ const SHORTCUTS: Record<string, { to: string; label: string; icon: LucideIcon }[
   ],
 };
 
-function MoreMenu({ tabs, current }: { tabs: Tab[]; current: string }) {
+function MoreMenu({ tabs, current, onEdit }: { tabs: Tab[]; current: string; onEdit?: () => void }) {
   return (
     <div className="space-y-2.5 pb-2">
       {tabs.map((tab, i) => {
@@ -208,6 +247,66 @@ function MoreMenu({ tabs, current }: { tabs: Tab[]; current: string }) {
         <span className="min-w-0 flex-1 text-[16px] font-semibold">{t('Settings')}</span>
         <ChevronRight size={18} className="text-ink-3 rtl:-scale-x-100" />
       </Link>
+      {onEdit && (
+        <button type="button" onClick={onEdit} className="press flex h-11 w-full items-center justify-center gap-2 rounded-2xl text-sm font-semibold text-accent">
+          <SlidersHorizontal size={16} /> {t('Edit tab bar')}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Choose which tabs sit in the bottom bar (up to 4) and their order; the rest live under More. */
+export function NavTabsEditor() {
+  const { data: profile } = useProfile();
+  const update = useUpdateProfile();
+  const tabs = useTabs();
+  if (!profile) return null;
+  const shown = (profile.nav_tabs ?? DEFAULT_BAR).filter((to) => tabs.some((x) => x.to === to)).slice(0, MAX_BAR);
+  const hidden = tabs.filter((x) => !shown.includes(x.to));
+  const save = (next: string[]) => update.mutate({ nav_tabs: next });
+  const move = (i: number, d: -1 | 1) => {
+    const next = [...shown];
+    [next[i], next[i + d]] = [next[i + d], next[i]];
+    save(next);
+  };
+  const row = 'flex items-center gap-2 rounded-2xl bg-surface-2 py-1 ps-3 pe-1';
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-ink-2">{t('Up to {n} tabs in the bar, with ✚ in the middle. The rest are under More.', { n: MAX_BAR })}</p>
+      <ul className="space-y-1.5">
+        {shown.map((to, i) => {
+          const tab = tabs.find((x) => x.to === to)!;
+          return (
+            <li key={to} className={row}>
+              <tab.icon size={18} style={{ color: tab.accent }} aria-hidden />
+              <span className="min-w-0 flex-1 truncate text-sm font-medium">{t(tab.label)}</span>
+              <IconButton label={t('Move up')} disabled={i === 0} onClick={() => move(i, -1)}>
+                <ArrowUp size={16} />
+              </IconButton>
+              <IconButton label={t('Move down')} disabled={i === shown.length - 1} onClick={() => move(i, 1)}>
+                <ArrowDown size={16} />
+              </IconButton>
+              <Toggle checked label={t(tab.label)} accent={tab.accent} disabled={shown.length === 1} onChange={() => save(shown.filter((x) => x !== to))} />
+            </li>
+          );
+        })}
+      </ul>
+      {hidden.length > 0 && (
+        <div>
+          <div className="mb-1.5 text-xs font-medium uppercase tracking-wider text-ink-3">{t('Under More')}</div>
+          <ul className="space-y-1.5">
+            {hidden.map((tab) => (
+              <li key={tab.to} className={cn(row, 'bg-surface-2/60 py-2.5')}>
+                <tab.icon size={18} className="text-ink-3" aria-hidden />
+                <span className="min-w-0 flex-1 truncate text-sm text-ink-2">{t(tab.label)}</span>
+                <Toggle checked={false} label={t(tab.label)} disabled={shown.length >= MAX_BAR} onChange={() => save([...shown, tab.to])} />
+              </li>
+            ))}
+          </ul>
+          {shown.length >= MAX_BAR && <p className="mt-2 text-xs text-ink-3">{t('The bar is full: turn one off to add another.')}</p>}
+        </div>
+      )}
     </div>
   );
 }
