@@ -12,10 +12,9 @@ import {
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
-import { cn } from '@/lib/cn';
 import { Sheet } from '@/components/ui/Sheet';
 import { Stepper } from '@/components/ui/Stepper';
 import { useLogBodyweight } from '@/hooks/useBodyweight';
@@ -26,7 +25,7 @@ import { tick } from '@/lib/alerts';
 import { num, round1 } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { toast } from '@/stores/toastStore';
-import { useRestStore } from '@/stores/workoutStore';
+import { useQuickAddStore } from '@/stores/quickAddStore';
 
 const FoodEntrySheet = lazy(() => import('@/features/fuel/FoodEntrySheet').then((m) => ({ default: m.FoodEntrySheet })));
 const ExpenseSheet = lazy(() => import('@/features/life/money').then((m) => ({ default: m.ExpenseSheet })));
@@ -75,36 +74,16 @@ function WeightQuick({ onDone }: { onDone: () => void }) {
   );
 }
 
-/** True while the page is being scrolled down (the ✚ steps aside so it doesn't cover what you're reading). */
-function useScrollingDown(): boolean {
-  const [down, setDown] = useState(false);
-  useEffect(() => {
-    let last = window.scrollY;
-    const on = () => {
-      const y = window.scrollY;
-      if (Math.abs(y - last) < 8) return;
-      // Near the top, or scrolling up: show it. Past the first screen and moving down: tuck it away.
-      setDown(y > last && y > 160);
-      last = y;
-    };
-    window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
-  }, []);
-  return down;
-}
-
 /** Floating ✚ button: log anything from anywhere. */
 export function QuickAdd() {
-  const tucked = useScrollingDown();
   const navigate = useNavigate();
   const today = useToday();
   const { data: profile } = useProfile();
   const { data: ml = 0 } = useWater(today);
   const setWater = useSetWater(today);
-  const [open, setOpen] = useState(false);
+  const open = useQuickAddStore((s) => s.open);
+  const setOpen = useQuickAddStore((s) => s.setOpen);
   const [sheet, setSheet] = useState<Action | null>(null);
-  // Sit above the rest-timer bar when it's showing, so its buttons stay reachable.
-  const resting = useRestStore((s) => s.endsAt !== null);
 
   const pick = (a: Action) => {
     tick();
@@ -130,13 +109,8 @@ export function QuickAdd() {
           tick();
           setOpen(true);
         }}
-        tabIndex={tucked ? -1 : undefined}
-        className={cn(
-          'press fixed end-4 z-40 grid size-14 place-items-center rounded-full text-bg transition-[bottom,transform,opacity] duration-300 ease-[var(--ease-spring)] lg:end-8 lg:!bottom-8',
-          tucked && 'pointer-events-none translate-y-4 scale-75 opacity-0 lg:pointer-events-auto lg:translate-y-0 lg:scale-100 lg:opacity-100',
-        )}
+        className="press fixed end-8 bottom-8 z-40 hidden size-14 place-items-center rounded-full text-bg lg:grid"
         style={{
-          bottom: `calc(${resting ? '10.4rem' : '5.9rem'} + env(safe-area-inset-bottom))`,
           background: 'linear-gradient(145deg, color-mix(in oklab, var(--color-accent) 80%, white), var(--color-accent) 55%, color-mix(in oklab, var(--color-us) 70%, var(--color-accent)))',
           boxShadow: '0 12px 30px -8px color-mix(in oklab, var(--color-accent) 70%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.4)',
         }}
