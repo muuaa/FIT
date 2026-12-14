@@ -38,10 +38,13 @@ export function UsPage() {
     <>
       <PageHeader title={t('Us')} subtitle={t('Shared between you two')} />
       <div className="space-y-3">
-        <section className="glass animate-page relative overflow-hidden rounded-[28px] p-5">
+        <section
+          className="animate-page relative overflow-hidden rounded-[28px] border border-white/[0.09] p-5 shadow-[0_18px_40px_-24px_rgb(0_0_0/0.8)]"
+          style={{ background: 'linear-gradient(160deg, #3a1d36 0%, #2a1f4a 100%)' }}
+        >
           <div
-            className="pointer-events-none absolute -inset-10 opacity-60"
-            style={{ background: 'radial-gradient(60% 60% at 30% 20%, color-mix(in oklab, var(--color-us) 22%, transparent), transparent 70%)' }}
+            className="pointer-events-none absolute -inset-10"
+            style={{ background: 'radial-gradient(60% 60% at 30% 10%, color-mix(in oklab, var(--color-us) 30%, transparent), transparent 70%)' }}
           />
           <div className="relative flex items-center justify-center gap-3">
             {/* Whose day is on screen comes first. */}

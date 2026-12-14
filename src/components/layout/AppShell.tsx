@@ -11,6 +11,7 @@ import { dayLabel } from '@/lib/split';
 import { useActiveWorkout, useRestStore } from '@/stores/workoutStore';
 import { BottomNav, SideNav } from './BottomNav';
 import { QuickAdd } from './QuickAdd';
+import { TABS, tabFor } from './BottomNav';
 import { RestTimerBar } from './RestTimerBar';
 import { useAutoHealthSync } from '@/lib/health';
 import { QuickRunner, useWidgetSync } from '@/features/quick';
@@ -189,6 +190,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (hidden && (pathname.startsWith('/us') || pathname.startsWith('/life/lists'))) navigate('/', { replace: true });
   }, [hidden, pathname, navigate]);
   const viewing = usePartnerStore((s) => s.viewing);
+  // The glow at the top of the screen takes the colour of the tab you're on.
+  useEffect(() => {
+    const accent = TABS.find((x) => x.to === tabFor(pathname))?.accent;
+    document.documentElement.style.setProperty('--page-glow', accent ?? 'var(--color-accent)');
+  }, [pathname]);
   const resting = useRestStore((s) => s.endsAt !== null) && !viewing;
   return (
     <div className="min-h-full lg:ps-64">

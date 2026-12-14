@@ -348,6 +348,7 @@ export const AR: Record<string, string> = {
   "Islam": "الإسلام",
   "Prayers today": "صلوات اليوم",
   "Next prayer": "الصلاة القادمة",
+  "Spent today": "المصروف اليوم",
   "Tab bar": "شريط التبويبات",
   "Edit tab bar": "تعديل شريط التبويبات",
   "Under More": "ضمن المزيد",
