@@ -52,6 +52,8 @@ export interface Profile {
   today_cards: TodayCard[];
   /** Tabs in the phone's bottom bar, in order (missing = Home, Plan, Islam). The rest are under More. */
   nav_tabs?: string[];
+  /** Tabs you've hidden: not in the bar, not under More (missing = none). */
+  hidden_tabs?: string[];
   /** What counts in the "Your day" ring on Home (missing = everything). */
   day_items?: DayItemKind[];
   /** Partner activity notifications to receive (missing = on). */
