@@ -1,4 +1,10 @@
-import { Check, ChevronRight, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Check, ChevronRight, Moon, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { usePrayerTimes, clock, inText } from '@/features/islam/PrayerTimes';
+import { useGoesToJumuah } from '@/features/islam/jumuah';
+import { onPeriodOn } from '@/lib/cycle';
+import { PRAYERS } from '@/lib/islam';
+import { parseISODate } from '@/lib/date';
 import { sendActivity } from '@/lib/activity';
 import { useMemo, useState } from 'react';
 import { Sheet } from '@/components/ui/Sheet';
@@ -10,7 +16,7 @@ import { Ring } from '@/components/ui/Progress';
 import { useProfile } from '@/hooks/useProfile';
 import { useSupplementLogs, useSupplements } from '@/hooks/useSupplements';
 import { useTable, useTableActions } from '@/hooks/useTable';
-import { useToday } from '@/hooks/useToday';
+import { usePrayerDay, useToday } from '@/hooks/useToday';
 import { useHabitToIslam } from '@/hooks/useIslamHabitSync';
 import { useSetWater, useWater } from '@/hooks/useWater';
 import { useTodaySessions } from '@/hooks/useWorkouts';
@@ -176,7 +182,22 @@ function DayHeroSettings({ open, onClose }: { open: boolean; onClose: () => void
   );
 }
 
+/** The next prayer, for the hero's prayer line (none without prayer times, or on period days). */
+function useNextPrayer() {
+  const day = usePrayerDay();
+  const { next } = usePrayerTimes(day);
+  const { data: profile } = useProfile();
+  const { data: periods = [] } = useTable('period_days');
+  const { data: cycle = [] } = useTable('cycle_days');
+  const jumuah = useGoesToJumuah() && parseISODate(day).getDay() === 5;
+  if (!next) return null;
+  if (onPeriodOn(periods.map((r) => r.date), cycle.filter((c) => c.ended).map((c) => c.date), day, profile?.period_len)) return null;
+  const p = PRAYERS.find((x) => x.key === next.key);
+  return { ...next, label: jumuah && next.key === 'dhuhr' ? t('Jumu’ah') : t(p?.label ?? next.label) };
+}
+
 export function DayHero() {
+  const prayer = useNextPrayer();
   const items = useDayItems();
   const [settings, setSettings] = useState(false);
   const [showAll, setShowAll] = useState(false);
@@ -185,10 +206,13 @@ export function DayHero() {
   const left = items.filter((i) => !i.done);
   const next = showAll ? left : left.slice(0, 4);
   return (
-    <section className="glass animate-page relative overflow-hidden rounded-[30px] p-5">
+    <section
+      className="animate-page relative overflow-hidden rounded-[30px] border border-white/[0.09] p-5 shadow-[0_18px_40px_-24px_rgb(0_0_0/0.8)]"
+      style={{ background: 'linear-gradient(160deg, #221d45 0%, #1a1a33 100%)' }}
+    >
       <div
-        className="pointer-events-none absolute -inset-16 opacity-70"
-        style={{ background: 'radial-gradient(50% 50% at 20% 30%, color-mix(in oklab, var(--color-accent) 20%, transparent), transparent 70%)' }}
+        className="pointer-events-none absolute -inset-16"
+        style={{ background: 'radial-gradient(50% 50% at 20% 25%, color-mix(in oklab, var(--color-accent) 30%, transparent), transparent 70%)' }}
       />
       <button
         type="button"
@@ -199,12 +223,9 @@ export function DayHero() {
         <SlidersHorizontal size={17} />
       </button>
       <DayHeroSettings open={settings} onClose={() => setSettings(false)} />
-      <div className="relative flex items-center gap-5">
-        <Ring value={done} max={Math.max(1, items.length)} accent="var(--color-accent)" size={112} stroke={11}>
-          <div>
-            <div className="tabular text-[28px] font-bold leading-none tracking-tight">{pct}%</div>
-            <div className="mt-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-3">{t('of today')}</div>
-          </div>
+      <div className="relative flex items-center gap-4 pe-8">
+        <Ring value={done} max={Math.max(1, items.length)} accent="var(--color-accent)" size={84} stroke={9}>
+          <div className="tabular text-[22px] font-bold leading-none tracking-tight">{pct}%</div>
         </Ring>
         <div className="min-w-0 flex-1">
           <div className="text-[19px] font-semibold leading-tight tracking-tight">
@@ -214,7 +235,7 @@ export function DayHero() {
                 ? t('All done. Nice work!')
                 : t('{done} of {total} done', { done, total: items.length })}
           </div>
-          <p className="mt-1 text-[13px] text-ink-3">
+          <p className="mt-1 text-[13.5px] text-ink-2">
             {items.length === 0
               ? t('Add habits or routines and they’ll show up here.')
               : done === items.length
@@ -223,12 +244,23 @@ export function DayHero() {
           </p>
         </div>
       </div>
+      {prayer && (
+        <Link
+          to="/islam"
+          className="press relative mt-4 flex items-center gap-2.5 rounded-2xl bg-islam/[0.1] px-3 py-2.5 ring-1 ring-islam/25"
+        >
+          <Moon size={17} className="shrink-0 text-islam" aria-hidden />
+          <span className="min-w-0 flex-1 truncate text-[14.5px] font-semibold">{t('{prayer} in {in}', { prayer: prayer.label, in: inText(prayer.inMin) })}</span>
+          <span className="tabular shrink-0 text-[13px] text-ink-2">{clock(prayer.at)}</span>
+          <ChevronRight size={16} className="shrink-0 text-ink-3 rtl:-scale-x-100" />
+        </Link>
+      )}
       {next.length > 0 && (
         <div className="relative mt-4">
-          <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-3">
+          <div className="mb-0.5 flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">
             <Sparkles size={12} className="text-accent" /> {t('Next up')}
           </div>
-          <ul className="space-y-1.5">
+          <ul className="divide-y divide-white/[0.06]">
             {next.map((i) => (
               <li key={i.key}>
                 <button
@@ -237,12 +269,12 @@ export function DayHero() {
                     tick();
                     i.act();
                   }}
-                  className="press flex w-full items-center gap-3 rounded-2xl border border-white/[0.05] bg-white/[0.035] py-2.5 ps-3 pe-2 text-start"
+                  className="press flex min-h-12 w-full items-center gap-3 py-2 text-start"
                 >
                   <span className={cn('grid size-6 shrink-0 place-items-center rounded-full border-2')} style={{ borderColor: i.accent }}>
                     {i.done && <Check size={13} strokeWidth={3} />}
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-[14.5px]">{i.label}</span>
+                  <span className="min-w-0 flex-1 truncate text-[15.5px]">{i.label}</span>
                   <ChevronRight size={16} className="shrink-0 text-ink-3 rtl:-scale-x-100" />
                 </button>
               </li>

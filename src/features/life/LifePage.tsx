@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Card } from '@/components/ui/Card';
 import { Tile } from '@/components/ui/Tile';
+import { Hero } from '@/components/ui/Hero';
 import { useBillsSummary } from '@/features/admin/bills';
 import { useChoresSummary } from '@/features/admin/chores';
 import { useMealsSummary } from '@/features/admin/meals';
@@ -35,6 +36,7 @@ export function LifePage() {
     <>
       <PageHeader title={t('Life')} subtitle={t('Home · Money · Mind')} />
       <div className="space-y-3">
+        <LifeHero />
         <Tiles />
         <Card
           title={t('Habits today')}
@@ -50,5 +52,32 @@ export function LifePage() {
         </Card>
       </div>
     </>
+  );
+}
+
+/** Life at a glance: today's spending, habits and what's next at home. */
+function LifeHero() {
+  const spent = useMoneySummary();
+  const habits = useHabitsSummary();
+  const bills = useBillsSummary();
+  const chores = useChoresSummary();
+  const cells = [
+    { to: '/life/money', label: t('Spent today'), value: spent },
+    { to: '/life/habits', label: t('Habits'), value: habits },
+    { to: '/life/bills', label: t('Bills'), value: bills },
+    { to: '/life/chores', label: t('Chores'), value: chores },
+  ];
+  return (
+    <Hero from="#241a3e" to="#3a2a3a" glow="rgb(255 216 110 / 0.22)">
+      <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-white/65">{t('Today')}</div>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        {cells.map((c) => (
+          <Link key={c.to} to={c.to} className="press rounded-2xl bg-white/[0.07] px-3 py-2.5">
+            <div className="text-[11.5px] font-semibold text-white/65">{c.label}</div>
+            <div className="tabular truncate text-[19px] font-bold tracking-[-0.01em]">{c.value}</div>
+          </Link>
+        ))}
+      </div>
+    </Hero>
   );
 }

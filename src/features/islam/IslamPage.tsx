@@ -1,5 +1,5 @@
 /** Islam tracking for both of you: prayers, azkar done, Quran memorization and pages read, tasbih. */
-import { BookOpen, Check, ChevronRight, Minus, Plus, RotateCcw, Search, Sparkles } from 'lucide-react';
+import { BedDouble, BookOpen, Check, ChevronRight, HandHeart, Minus, MoonStar, Plus, RotateCcw, Search, Sparkles, Sun, Sunrise, Sunset, type LucideIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/AppShell';
@@ -17,7 +17,7 @@ import { usePartnerOnPeriod } from '@/features/health/cycle';
 import { usePrayerDay, useToday } from '@/hooks/useToday';
 import { addDays, parseISODate, todayISO } from '@/lib/date';
 import { sendActivity } from '@/lib/activity';
-import { clock, NextPrayer, PrayerSettings, usePrayerTimes } from './PrayerTimes';
+import { clock, inText, NextPrayer, PrayerSettings, usePrayerTimes } from './PrayerTimes';
 import { FridayCard, useFridayDate } from './FridayCard';
 import { useGoesToJumuah } from './jumuah';
 import { AZKAR_TEXTS, type ReadableSet } from '@/lib/azkarTexts';
@@ -38,6 +38,25 @@ import { WirdCard } from './WirdCard';
 const ACCENT = 'var(--color-islam)';
 
 /** How many azkar of a set are finished today (from the synced counts). */
+/** One line-icon per azkar set, tinted like the time of day it belongs to. */
+const SET_ICON: Record<'morning' | 'evening' | 'prayer' | 'sleep' | 'duha' | 'qiyam', { icon: LucideIcon; color: string }> = {
+  morning: { icon: Sunrise, color: '#ffc98a' },
+  evening: { icon: Sunset, color: '#ffa98a' },
+  prayer: { icon: HandHeart, color: 'var(--color-islam)' },
+  sleep: { icon: BedDouble, color: 'var(--color-sleep)' },
+  duha: { icon: Sun, color: '#ffd27a' },
+  qiyam: { icon: MoonStar, color: 'var(--color-sleep)' },
+};
+
+/** The prayers card takes on the sky of the hour (by the prayer whose time has come). */
+const SKY: Record<PrayerKey, { bg: string; glow: string; text: string }> = {
+  fajr: { bg: 'linear-gradient(160deg, #161c40 0%, #2b2b5c 55%, #5a3f66 100%)', glow: 'rgb(255 170 200 / 0.28)', text: '#ffc9dc' },
+  dhuhr: { bg: 'linear-gradient(160deg, #10263c 0%, #17405a 55%, #1f5a62 100%)', glow: 'rgb(140 220 255 / 0.25)', text: '#a8e6ff' },
+  asr: { bg: 'linear-gradient(160deg, #1d2238 0%, #3a3448 55%, #6a4a36 100%)', glow: 'rgb(255 200 120 / 0.28)', text: '#ffd9a0' },
+  maghrib: { bg: 'linear-gradient(160deg, #241f48 0%, #3a2a4c 50%, #5a3838 100%)', glow: 'rgb(255 150 110 / 0.32)', text: '#ffcfae' },
+  isha: { bg: 'linear-gradient(160deg, #0d1028 0%, #161a3c 55%, #231f4a 100%)', glow: 'rgb(168 155 255 / 0.25)', text: '#cbc3ff' },
+};
+
 function progressOf(counts: Record<string, number> | undefined, set: ReadableSet, prayer?: PrayerKey) {
   const list = AZKAR_TEXTS[set];
   const prefix = prayer ? `prayer-${prayer}` : set;
@@ -139,17 +158,53 @@ export function IslamPage() {
   const prayed = (d?: IslamDay) => PRAYERS.filter((p) => d?.prayers[p.key]).length;
   const period = usePeriodToday(today);
   const theirExcused = usePartnerOnPeriod(today) && !period.viewing;
+  // The hero: the next prayer and how long until it (when prayer times are set up and you're praying).
+  const nextP = pt.next && !period.on ? PRAYERS.find((p) => p.key === pt.next!.key) : undefined;
+  const label = (k: PrayerKey) => (jumuahToday && k === 'dhuhr' ? t('Jumu’ah') : t(PRAYERS.find((p) => p.key === k)!.label));
+  const nextUp =
+    pt.next && nextP
+      ? { label: label(nextP.key), ar: nextP.ar, at: pt.next.at, inMin: pt.next.inMin }
+      : null;
+  // Its time has come and it isn't ticked yet: the hero says so first ("Now: Isha"), with the next one beside it.
+  const nowP = pt.times && !period.on && pt.times[currentPrayer] <= new Date() && !mine?.prayers[currentPrayer] ? PRAYERS.find((p) => p.key === currentPrayer) : undefined;
   return (
     <>
       <PageHeader title={t('Islam')} subtitle={hijri()} />
       <div className="space-y-3">
         {/* prayers */}
-        <Card
-          title={t('Prayers today')}
-          icon={Sparkles}
-          accent={ACCENT}
-          action={<span className="tabular text-xs font-semibold text-ink-3">{period.on ? t('Excused') : `${prayed(mine)}/5`}</span>}
+        <section
+          aria-label={t('Prayers today')}
+          className="animate-page relative overflow-hidden rounded-[28px] border border-white/[0.08] p-4 shadow-[0_18px_40px_-24px_rgb(0_0_0/0.8)]"
+          style={{ background: SKY[currentPrayer].bg }}
         >
+          {/* the light of the hour: a soft sun / moon glow in the corner */}
+          <span aria-hidden className="pointer-events-none absolute -end-12 -top-16 size-52 rounded-full" style={{ background: `radial-gradient(circle, ${SKY[currentPrayer].glow}, transparent 70%)` }} />
+          <header className="relative mb-4 flex items-end gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-white/65">{nowP ? t('Time for') : nextUp ? t('Next prayer') : t('Prayers today')}</div>
+              {nowP || nextUp ? (
+                <div className="mt-0.5 flex min-w-0 items-baseline gap-2">
+                  <span className="truncate text-[30px] font-bold leading-tight tracking-[-0.02em]">{nowP ? label(nowP.key) : nextUp!.label}</span>
+                  <span className="font-quran text-[20px] leading-none text-white/75" lang="ar">
+                    {nowP ? nowP.ar : nextUp!.ar}
+                  </span>
+                </div>
+              ) : (
+                <div className="mt-0.5 text-[24px] font-bold leading-tight tracking-[-0.02em]">{period.on ? t('Excused') : t('{n} of {of}', { n: prayed(mine), of: 5 })}</div>
+              )}
+            </div>
+            {nextUp && (
+              <div className="shrink-0 text-end">
+                <div className="tabular text-[15px] font-semibold" style={{ color: SKY[currentPrayer].text }}>
+                  {nowP ? t('{prayer} in {in}', { prayer: nextUp.label, in: inText(nextUp.inMin) }) : t('in {in}', { in: inText(nextUp.inMin) })}
+                </div>
+                <div className="tabular text-xs font-medium text-white/65">
+                  {clock(nextUp.at)} · {prayed(mine)}/5
+                </div>
+              </div>
+            )}
+          </header>
+          <div className="relative">
           {period.on ? (
             <div className="rounded-2xl bg-[color-mix(in_oklab,var(--color-cardio)_14%,transparent)] p-4 text-center">
               <div className="text-3xl">🌸</div>
@@ -166,6 +221,8 @@ export function IslamPage() {
           <div className="grid grid-cols-5 gap-1.5">
             {PRAYERS.map((p) => {
               const on = Boolean(mine?.prayers[p.key]);
+              // The prayer the hero is about: the one due now if it isn't ticked, otherwise the next one today.
+              const isNext = nowP ? nowP.key === p.key : Boolean(pt.next && pt.times && pt.next.at.getTime() === pt.times[p.key].getTime());
               return (
                 <button
                   key={p.key}
@@ -176,14 +233,22 @@ export function IslamPage() {
                     tick();
                     update({ prayers: { ...(mine?.prayers ?? {}), [p.key]: !on } });
                   }}
-                  className={cn('press flex flex-col items-center gap-1 rounded-2xl py-2.5', on ? 'bg-islam/20 text-ink ring-1 ring-islam/60' : 'bg-white/[0.04] text-ink-2')}
+                  className={cn('press flex flex-col items-center gap-1 rounded-2xl py-2', isNext ? 'bg-white/[0.08]' : '', on ? 'text-ink' : 'text-ink-2')}
                 >
-                  <span className={cn('grid size-7 place-items-center rounded-full', on ? 'bg-islam text-bg' : 'border border-white/20')}>{on && <Check size={15} strokeWidth={3} />}</span>
-                  <span className="text-[11.5px] font-semibold">{jumuahToday && p.key === 'dhuhr' ? t('Jumu’ah') : t(p.label)}</span>
-                  <span className="text-[10px] text-ink-3" lang="ar">
+                  <span
+                    className={cn(
+                      'grid size-10 place-items-center rounded-full transition-colors duration-300',
+                      on ? 'bg-islam text-bg shadow-[0_6px_18px_-6px_var(--color-islam)]' : isNext ? 'border-2' : 'border-2 border-white/25',
+                    )}
+                    style={!on && isNext ? { borderColor: SKY[currentPrayer].text, boxShadow: `0 0 0 4px color-mix(in oklab, ${SKY[currentPrayer].text} 22%, transparent)` } : undefined}
+                  >
+                    {on && <Check size={18} strokeWidth={3} className="animate-pop" />}
+                  </span>
+                  <span className="text-[12px] font-semibold">{jumuahToday && p.key === 'dhuhr' ? t('Jumu’ah') : t(p.label)}</span>
+                  <span className="text-[10px] text-white/60" lang="ar">
                     {p.ar}
                   </span>
-                  {pt.times && <span className={cn('tabular text-[10px]', pt.next?.at.getTime() === pt.times[p.key].getTime() ? 'font-semibold text-islam' : 'text-ink-3')}>{clock(pt.times[p.key])}</span>}
+                  {pt.times && <span className={cn('tabular text-[10.5px]', isNext ? 'font-semibold text-ink' : 'text-white/60')}>{clock(pt.times[p.key])}</span>}
                   {on && <When row={mine} path={`prayers.${p.key}`} date={today} className="text-[9.5px] text-islam" />}
                 </button>
               );
@@ -206,7 +271,7 @@ export function IslamPage() {
                     tick();
                     update({ sunnah: { ...(mine?.sunnah ?? {}), [p.key]: !on } });
                   }}
-                  className={cn('press flex flex-col items-center gap-0.5 rounded-xl py-1.5', on ? 'bg-islam/12 text-ink ring-1 ring-islam/40' : 'bg-white/[0.03] text-ink-3')}
+                  className={cn('press flex flex-col items-center gap-0.5 rounded-xl py-1.5', on ? 'bg-islam/15 text-ink ring-1 ring-islam/50' : 'text-white/70 ring-1 ring-white/[0.12]')}
                 >
                   <span className="flex items-center gap-1 text-[10.5px] font-semibold">
                     <span className={cn('grid size-3.5 place-items-center rounded-full', on ? 'bg-islam text-bg' : 'border border-white/25')}>{on && <Check size={9} strokeWidth={3.5} />}</span>
@@ -215,7 +280,7 @@ export function IslamPage() {
                   {on && whenText(stampOf(mine, `sunnah.${p.key}`), today) ? (
                     <When row={mine} path={`sunnah.${p.key}`} date={today} className="text-[9.5px] text-islam" />
                   ) : (
-                    <span className="text-[9.5px] text-ink-3">{t(p.sunnah ?? '')}</span>
+                    <span className="text-[9.5px] text-white/60">{t(p.sunnah ?? '')}</span>
                   )}
                 </button>
               );
@@ -236,7 +301,7 @@ export function IslamPage() {
                     tick();
                     update({ afterAzkar: { ...(mine?.afterAzkar ?? {}), [p.key]: !on } });
                   }}
-                  className={cn('press flex flex-col items-center gap-0.5 rounded-xl py-1.5', on ? 'bg-islam/12 text-ink ring-1 ring-islam/40' : 'bg-white/[0.03] text-ink-3')}
+                  className={cn('press flex flex-col items-center gap-0.5 rounded-xl py-1.5', on ? 'bg-islam/15 text-ink ring-1 ring-islam/50' : 'text-white/70 ring-1 ring-white/[0.12]')}
                 >
                   <span className="flex items-center gap-1 text-[10.5px] font-semibold">
                     <span className={cn('grid size-3.5 place-items-center rounded-full', on ? 'bg-islam text-bg' : 'border border-white/25')}>{on && <Check size={9} strokeWidth={3.5} />}</span>
@@ -245,7 +310,7 @@ export function IslamPage() {
                   {on && whenText(stampOf(mine, `afterAzkar.${p.key}`), today) ? (
                     <When row={mine} path={`afterAzkar.${p.key}`} date={today} className="text-[9.5px] text-islam" />
                   ) : (
-                    <span className="text-[9.5px] text-ink-3" lang="ar">
+                    <span className="text-[9.5px] text-white/60" lang="ar">
                       بعد الصلاة
                     </span>
                   )}
@@ -262,11 +327,11 @@ export function IslamPage() {
               tick();
               update({ duha: !mine?.duha });
             }}
-            className={cn('press mt-2 flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-start', mine?.duha ? 'bg-islam/15 ring-1 ring-islam/60' : 'bg-white/[0.04]')}
+            className={cn('press mt-2 flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-start', mine?.duha ? 'bg-islam/15 ring-1 ring-islam/60' : 'bg-white/[0.07]')}
           >
-            <span className="text-lg">☀️</span>
+            <Sun size={19} className="shrink-0 text-[#ffd27a]" aria-hidden />
             <span className="min-w-0 flex-1 text-sm font-semibold">
-              {t('Duha')} <span className="ms-1 text-xs font-normal text-ink-3" lang="ar">صلاة الضحى</span>
+              {t('Duha')} <span className="ms-1 text-xs font-normal text-white/60" lang="ar">صلاة الضحى</span>
             </span>
             {mine?.duha && <When row={mine} path="duha" date={today} className="text-islam" />}
             <span className={cn('grid size-6 shrink-0 place-items-center rounded-full', mine?.duha ? 'bg-islam text-bg' : 'border border-white/20')}>{mine?.duha && <Check size={14} strokeWidth={3} />}</span>
@@ -281,15 +346,15 @@ export function IslamPage() {
                 tick();
                 update({ qiyam: !mine?.qiyam });
               }}
-              className={cn('press flex items-center gap-2 rounded-2xl px-3 py-2.5 text-start', mine?.qiyam ? 'bg-islam/15 ring-1 ring-islam/60' : 'bg-white/[0.04]')}
+              className={cn('press flex items-center gap-2 rounded-2xl px-3 py-2.5 text-start', mine?.qiyam ? 'bg-islam/15 ring-1 ring-islam/60' : 'bg-white/[0.07]')}
             >
-              <span className="text-lg">🌌</span>
+              <MoonStar size={19} className="shrink-0 text-sleep" aria-hidden />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold">{t('Qiyam')}</span>
                 {mine?.qiyam && whenText(stampOf(mine, 'qiyam'), today) ? (
                   <When row={mine} path="qiyam" date={today} className="block text-islam" />
                 ) : (
-                  <span className="block text-xs text-ink-3" lang="ar">
+                  <span className="block text-xs text-white/60" lang="ar">
                     قيام الليل
                   </span>
                 )}
@@ -298,7 +363,7 @@ export function IslamPage() {
                 {mine?.qiyam && <Check size={14} strokeWidth={3} />}
               </span>
             </button>
-            <div className={cn('rounded-2xl px-2 py-1.5', mine?.sunnah?.isha && mine?.witr ? 'bg-islam/15 ring-1 ring-islam/60' : 'bg-white/[0.04]')}>
+            <div className={cn('rounded-2xl px-2 py-1.5', mine?.sunnah?.isha && mine?.witr ? 'bg-islam/15 ring-1 ring-islam/60' : 'bg-white/[0.07]')}>
               {(
                 [
                   { k: 'isha', label: 'Isha sunnah', ar: 'سنة العشاء', on: Boolean(mine?.sunnah?.isha), set: () => update({ sunnah: { ...(mine?.sunnah ?? {}), isha: !mine?.sunnah?.isha } }) },
@@ -324,24 +389,24 @@ export function IslamPage() {
               ))}
             </div>
           </div>
-          <NextPrayer day={today} />
+          <NextPrayer day={today} noteOnly />
           {period.tracks && canWrite && (
-            <button type="button" onClick={period.start} className="press mt-2 flex w-full items-center justify-center gap-1.5 rounded-2xl bg-white/[0.03] py-2 text-xs font-semibold text-ink-3">
+            <button type="button" onClick={period.start} className="press mt-2 flex w-full items-center justify-center gap-1.5 rounded-2xl bg-white/[0.06] py-2 text-xs font-semibold text-white/60">
               🌸 {t('I’m on my period')}
             </button>
           )}
           </>
           )}
           {right && (
-            <div className="mt-3 space-y-1 rounded-2xl bg-white/[0.035] px-3 py-2">
+            <div className="mt-3 space-y-1 rounded-2xl bg-white/[0.07] px-3 py-2">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-ink-2">{right.name}</span>
                 {theirExcused ? (
-                  <span className="text-xs font-semibold text-ink-3">🌸 {t('Excused')}</span>
+                  <span className="text-xs font-semibold text-white/60">🌸 {t('Excused')}</span>
                 ) : (
                   <span className="flex items-center gap-2">
                     <Dots n={prayed(theirs)} of={5} accent="var(--color-us)" />
-                    <span className="tabular text-xs text-ink-3">{prayed(theirs)}/5</span>
+                    <span className="tabular text-xs text-white/60">{prayed(theirs)}/5</span>
                   </span>
                 )}
               </div>
@@ -353,14 +418,15 @@ export function IslamPage() {
                 </div>
               )}
               {!theirExcused && (
-              <div className="tabular text-xs text-ink-3">
+              <div className="tabular text-xs text-white/60">
                 {t('Sunnah {n}/{of}', { n: SUNNAH.filter((p) => theirs?.sunnah?.[p.key]).length, of: SUNNAH.length })} · {t('Azkar {n}/5', { n: PRAYERS.filter((p) => theirs?.afterAzkar?.[p.key]).length })} · {t('Duha')} {theirs?.duha ? <span className="text-us">✓</span> : '—'} · {t('Qiyam')} {theirs?.qiyam ? <span className="text-us">✓</span> : '—'} · {t('Witr')}{' '}
                 {theirs?.witr ? <span className="text-us">✓</span> : '—'}
               </div>
               )}
             </div>
           )}
-        </Card>
+          </div>
+        </section>
 
         {friday && <FridayCard friday={friday} />}
 
@@ -382,7 +448,14 @@ export function IslamPage() {
                   className={cn('press relative rounded-2xl p-3 text-start', on ? 'bg-islam/15 ring-1 ring-islam/60' : 'bg-white/[0.04]')}
                 >
                   <div className="flex items-start justify-between">
-                    <span className="text-2xl">{a.emoji}</span>
+                    {(() => {
+                      const { icon: Icon, color } = SET_ICON[s];
+                      return (
+                        <span className="grid size-10 place-items-center rounded-[13px]" style={{ background: `color-mix(in oklab, ${color} 16%, transparent)`, color }}>
+                          <Icon size={21} strokeWidth={2} aria-hidden />
+                        </span>
+                      );
+                    })()}
                     <button
                       type="button"
                       disabled={!canWrite}

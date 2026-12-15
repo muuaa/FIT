@@ -11,6 +11,9 @@ import { restoreLanguage } from './lib/i18n';
 import { requestPersistence } from './lib/localDb';
 import { handledViewOnly } from './lib/viewOnly';
 import { captureNativeLaunch } from './lib/push';
+// The Quran / azkar font ships with the app (Arabic glyphs only), so duas look right offline too.
+import '@fontsource/amiri/arabic-400.css';
+import '@fontsource/amiri/arabic-700.css';
 import './index.css';
 
 captureNativeLaunch();

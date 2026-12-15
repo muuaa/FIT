@@ -19,6 +19,7 @@ import { toast } from '@/stores/toastStore';
 import type { Language, Profile } from '@/types/db';
 import { Segmented } from '@/components/ui/Segmented';
 import { TodayCardsEditor } from '@/features/today/TodayPage';
+import { NavTabsEditor } from '@/components/layout/BottomNav';
 import { ARABIC_ENABLED, t } from '@/lib/i18n';
 import { Logo } from '@/components/Logo';
 import { BackupCard } from './BackupCard';
@@ -297,6 +298,9 @@ export function SettingsPage() {
             {dirty ? t('Save changes') : t('All changes saved')}
           </Button>
         </div>
+        <Card title={t('Tab bar')} icon={LayoutList}>
+          <NavTabsEditor />
+        </Card>
         <Card title={t('Today screen')} icon={LayoutList}>
           <TodayCardsEditor />
         </Card>

@@ -11,6 +11,7 @@ import { dayLabel } from '@/lib/split';
 import { useActiveWorkout, useRestStore } from '@/stores/workoutStore';
 import { BottomNav, SideNav } from './BottomNav';
 import { QuickAdd } from './QuickAdd';
+import { TABS, tabFor } from './BottomNav';
 import { RestTimerBar } from './RestTimerBar';
 import { useAutoHealthSync } from '@/lib/health';
 import { QuickRunner, useWidgetSync } from '@/features/quick';
@@ -189,6 +190,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (hidden && (pathname.startsWith('/us') || pathname.startsWith('/life/lists'))) navigate('/', { replace: true });
   }, [hidden, pathname, navigate]);
   const viewing = usePartnerStore((s) => s.viewing);
+  // The glow at the top of the screen takes the colour of the tab you're on.
+  useEffect(() => {
+    const accent = TABS.find((x) => x.to === tabFor(pathname))?.accent;
+    document.documentElement.style.setProperty('--page-glow', accent ?? 'var(--color-accent)');
+  }, [pathname]);
   const resting = useRestStore((s) => s.endsAt !== null) && !viewing;
   return (
     <div className="min-h-full lg:ps-64">
@@ -197,9 +203,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main
         className="mx-auto max-w-lg px-4 md:max-w-2xl md:px-6 lg:max-w-3xl lg:px-8"
         style={{
-          // Leave room for the bottom bar and the floating ✚ (it sits above the rest timer while resting),
+          // Leave room for the bottom bar (and the rest timer above it while resting),
           // so the end of every page can be scrolled clear of them.
-          paddingBottom: `calc(${viewing ? '11rem' : resting ? '15rem' : '10.5rem'} + env(safe-area-inset-bottom))`,
+          paddingBottom: `calc(${viewing ? '10rem' : resting ? '12rem' : '7rem'} + env(safe-area-inset-bottom))`,
         }}
       >
         {children}

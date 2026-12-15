@@ -5,11 +5,13 @@ export function Toggle({
   onChange,
   accent = 'var(--color-fuel)',
   label,
+  disabled,
 }: {
   checked: boolean;
   onChange: (v: boolean) => void;
   accent?: string;
   label: string;
+  disabled?: boolean;
 }) {
   return (
     <button
@@ -17,8 +19,9 @@ export function Toggle({
       role="switch"
       aria-checked={checked}
       aria-label={label}
+      disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={cn('relative h-7 w-12 shrink-0 rounded-full transition-colors', !checked && 'bg-surface-3')}
+      className={cn('relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-40', !checked && 'bg-surface-3')}
       style={checked ? { background: accent } : undefined}
     >
       <span
