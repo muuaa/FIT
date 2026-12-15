@@ -14,10 +14,10 @@ import { useHomeSettings } from '@/hooks/useHome';
 import { useTable, useTableActions } from '@/hooks/useTable';
 import { useToday } from '@/hooks/useToday';
 import { cn } from '@/lib/cn';
-import { addMonths, monthLabel, relativeDay } from '@/lib/date';
+import { addMonths, relativeDay } from '@/lib/date';
 import { num } from '@/lib/format';
 import { t } from '@/lib/i18n';
-import { categoryEmoji, daysInMonth, EXPENSE_CATEGORIES, money, monthOf, sumAmount } from '@/lib/life';
+import { categoryEmoji, cycleDayOf, cycleDays, cycleFirst, cycleLabel, cycleOf, EXPENSE_CATEGORIES, money, sumAmount } from '@/lib/life';
 import { uid } from '@/lib/localDb';
 import { usePeople, type Person } from '@/lib/people';
 import { toast } from '@/stores/toastStore';
@@ -115,13 +115,14 @@ export function MoneyToday() {
   const { data: all = [] } = useTable('expenses');
   const home = useHomeSettings();
   const [open, setOpen] = useState(false);
-  const month = monthOf(today);
+  const start = home.month_start ?? 15;
+  const month = cycleOf(today, start);
   const currency = home.currency;
   const spentToday = sumAmount(all.filter((e) => e.date === today));
-  const spentMonth = sumAmount(all.filter((e) => monthOf(e.date) === month));
+  const spentMonth = sumAmount(all.filter((e) => cycleOf(e.date, start) === month));
   const budget = home.monthly_budget;
   const { me, partner } = usePeople();
-  const monthRows = all.filter((e) => monthOf(e.date) === month);
+  const monthRows = all.filter((e) => cycleOf(e.date, start) === month);
   return (
     <div>
       <div className="mb-2 flex items-end justify-between gap-2">
@@ -156,9 +157,12 @@ export function MoneyToday() {
 
 export function MoneyPage() {
   const today = useToday();
-  const [month, setMonth] = useState(monthOf(today));
   const { data: all = [] } = useTable('expenses');
   const home = useHomeSettings();
+  const start = home.month_start ?? 15;
+  const cur0 = cycleOf(today, start);
+  const [picked, setMonth] = useState<string | null>(null);
+  const month = picked ?? cur0;
   const actions = useTableActions('expenses');
   const { me, partner, who } = usePeople();
   // ?add=1 (the money widget's ＋): open straight on "Add expense".
@@ -171,14 +175,14 @@ export function MoneyPage() {
   const currency = home.currency;
   const budget = home.monthly_budget;
   const list = useMemo(
-    () => all.filter((e) => monthOf(e.date) === month).sort((a, b) => b.date.localeCompare(a.date) || b.created_at.localeCompare(a.created_at)),
-    [all, month],
+    () => all.filter((e) => cycleOf(e.date, start) === month).sort((a, b) => b.date.localeCompare(a.date) || b.created_at.localeCompare(a.created_at)),
+    [all, month, start],
   );
   const total = sumAmount(list);
   const byCat = EXPENSE_CATEGORIES.map((c) => ({ ...c, total: sumAmount(list.filter((e) => e.category === c.id)) }))
     .filter((c) => c.total > 0)
     .sort((a, b) => b.total - a.total);
-  const days = month === monthOf(today) ? Number(today.slice(8)) : daysInMonth(month);
+  const days = month === cur0 ? cycleDayOf(today, start) : cycleDays(month, start);
   const groups = new Map<string, typeof list>();
   for (const e of list) groups.set(e.date, [...(groups.get(e.date) ?? []), e]);
   // You, your partner and the two of you together (not while Quick hide is on: then it's only you).
@@ -190,7 +194,7 @@ export function MoneyPage() {
         ]
       : [];
   const left = budget - total;
-  const daysLeft = daysInMonth(month) - days;
+  const daysLeft = cycleDays(month, start) - days;
 
   return (
     <>
@@ -207,8 +211,8 @@ export function MoneyPage() {
         <IconButton label={t('Previous month')} onClick={() => setMonth(addMonths(month, -1))}>
           <ChevronLeft size={20} className="rtl:-scale-x-100" />
         </IconButton>
-        <span className="text-sm font-semibold">{monthLabel(month)}</span>
-        <IconButton label={t('Next month')} disabled={month >= monthOf(today)} onClick={() => setMonth(addMonths(month, 1))}>
+        <span className="text-sm font-semibold">{cycleLabel(month, start)}</span>
+        <IconButton label={t('Next month')} disabled={month >= cur0} onClick={() => setMonth(addMonths(month, 1))}>
           <ChevronRight size={20} className="rtl:-scale-x-100" />
         </IconButton>
       </div>
@@ -221,7 +225,7 @@ export function MoneyPage() {
               <ProgressBar value={total} max={budget} accent={left < 0 ? 'var(--color-danger)' : ACCENT} className="mt-3" />
               <p className={`tabular mt-1.5 text-xs ${left < 0 ? 'text-danger' : 'text-ink-3'}`}>
                 {left >= 0
-                  ? month === monthOf(today) && daysLeft > 0
+                  ? month === cur0 && daysLeft > 0
                     ? t('{left} left · {perDay} a day for {days} more days', {
                         left: money(left, currency),
                         perDay: money(Math.floor((left / daysLeft) * 100) / 100, currency),
@@ -315,7 +319,7 @@ export function MoneyPage() {
           )}
         </Card>
       </div>
-      <ExpenseSheet open={open} onClose={() => setOpen(false)} date={month === monthOf(today) ? today : `${month}-01`} />
+      <ExpenseSheet open={open} onClose={() => setOpen(false)} date={month === cur0 ? today : cycleFirst(month, start)} />
     </>
   );
 }

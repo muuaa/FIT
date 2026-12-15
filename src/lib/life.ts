@@ -1,6 +1,7 @@
 /** Pure helpers for the Life modules (no storage, easy to reason about). */
 import type { Expense, Habit, Repeat, Todo } from '@/types/db';
-import { addDays, parseISODate } from './date';
+import { addDays, addMonths, monthLabel, parseISODate } from './date';
+import { locale } from './i18n';
 
 // ---------------------------------------------------------------- habits
 
@@ -165,6 +166,42 @@ export function categoryEmoji(id: string): string {
 
 export function monthOf(date: string): string {
   return date.slice(0, 7);
+}
+
+/** Money months can start on any day (say the 15th, payday): 15 Dec – 14 Jan is the "2026-12" cycle. */
+export const DEFAULT_MONTH_START = 15;
+export function clampStart(start: number | undefined): number {
+  const n = Math.round(Number(start ?? DEFAULT_MONTH_START));
+  return Number.isFinite(n) ? Math.min(28, Math.max(1, n)) : DEFAULT_MONTH_START;
+}
+/** The cycle a date belongs to, named by the month it starts in (YYYY-MM). */
+export function cycleOf(date: string, start: number): string {
+  const m = date.slice(0, 7);
+  return Number(date.slice(8, 10)) >= start ? m : addMonths(m, -1);
+}
+export function cycleFirst(cycle: string, start: number): string {
+  return `${cycle}-${String(start).padStart(2, '0')}`;
+}
+export function cycleLast(cycle: string, start: number): string {
+  return addDays(cycleFirst(addMonths(cycle, 1), start), -1);
+}
+function dayDiff(a: string, b: string): number {
+  return Math.round((Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8, 10)) - Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10))) / 864e5);
+}
+/** Days in the cycle, and which day of it a date is (1-based). */
+export function cycleDays(cycle: string, start: number): number {
+  return dayDiff(cycleFirst(cycle, start), cycleLast(cycle, start)) + 1;
+}
+export function cycleDayOf(date: string, start: number): number {
+  return dayDiff(cycleFirst(cycleOf(date, start), start), date) + 1;
+}
+export function cycleLabel(cycle: string, start: number): string {
+  if (start === 1) return monthLabel(cycle);
+  const f = (iso: string, year: boolean) =>
+    parseISODate(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short', ...(year ? { year: 'numeric' } : {}) });
+  const a = cycleFirst(cycle, start);
+  const b = cycleLast(cycle, start);
+  return `${f(a, a.slice(0, 4) !== b.slice(0, 4))} – ${f(b, true)}`;
 }
 
 export function sumAmount(list: Expense[]): number {

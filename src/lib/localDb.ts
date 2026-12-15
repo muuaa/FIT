@@ -58,6 +58,8 @@ export interface HomeSettings {
   id: 'main';
   monthly_budget: number;
   currency: string;
+  /** Day of the month the money month starts on (1–28). */
+  month_start?: number;
 }
 
 export interface SupplementLog {

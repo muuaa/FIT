@@ -256,6 +256,17 @@ export function SettingsPage() {
               options={['USD', 'JOD', 'EUR', 'GBP', 'SAR', 'AED', 'KWD', 'QAR', 'EGP', 'TRY'].map((c) => ({ value: c, label: c }))}
             />
           </div>
+          <div className="mt-3">
+            <Select
+              showLabel
+              label={t('Money month starts on')}
+              value={home.month_start ?? 15}
+              accent="var(--color-life)"
+              onChange={(d) => home.save({ month_start: d })}
+              options={Array.from({ length: 28 }, (_, i) => ({ value: i + 1, label: i === 0 ? t('The 1st (calendar month)') : t('Day {n}', { n: i + 1 }) }))}
+            />
+          </div>
+          <p className="mt-1.5 text-xs text-ink-3">{t('Spending and the budget count from this day to the day before it next month, for every expense, old and new.')}</p>
         </Card>
 
         <SplitEditor />

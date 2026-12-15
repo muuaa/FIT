@@ -30,7 +30,7 @@ import { formatTime } from '@/components/ui/TimePicker';
 import { PRAYER_HABIT_IDS } from '@/lib/excused';
 import { useSession } from '@/features/auth/session';
 import { useHomeSettings } from '@/hooks/useHome';
-import { categoryEmoji, money, sleptMin, todosFor } from '@/lib/life';
+import { categoryEmoji, cycleOf, money, sleptMin, todosFor } from '@/lib/life';
 import { eventsOn } from '@/lib/plan';
 import { addDays, weekdayShort } from '@/lib/date';
 import { useWidgetPins } from '@/lib/widgetPins';
@@ -174,9 +174,10 @@ function useEveryday(today: string) {
   const { data: sleeps = [] } = useTable('sleep_logs');
   const hidden = usePrivacy((st) => st.hidden);
   const cur = home.currency;
-  const month = today.slice(0, 7);
+  const mStart = home.month_start ?? 15;
+  const month = cycleOf(today, mStart);
   const sum = (xs: { amount: number }[]) => xs.reduce((a, x) => a + (Number(x.amount) || 0), 0);
-  const monthTotal = sum(expenses.filter((e) => e.date.startsWith(month)));
+  const monthTotal = sum(expenses.filter((e) => cycleOf(e.date, mStart) === month));
   // Your usual spends, most often first: one tap adds the same again.
   const since = addDays(today, -60);
   const counts = new Map<string, { s: Spend; n: number; last: string }>();

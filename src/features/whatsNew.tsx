@@ -25,6 +25,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-15',
+    title: 'Money month from the 15th',
+    items: [
+      '💸 Spending now counts from the 15th to the 14th of the next month, on the Money page, on Today and on the money widget.',
+      '🗂️ Every past expense is regrouped the same way, so old months line up too.',
+      '⚙️ You can pick a different start day in Settings, next to the monthly budget.',
+    ],
+  },
+  {
     id: '2026-12-13c',
     title: 'Istighfar & salawat widgets, Quran in detail',
     apk: { code: 36, version: '1.35' },

@@ -1212,4 +1212,7 @@ export const AR: Record<string, string> = {
   "Show on the My reminders widget": "إظهار في أداة تذكيراتي",
   "Duaa": "الدعاء",
   "Tick each one once you’ve said it": "علّم على كل دعاء بعد قوله",
+  "Money month starts on": "يبدأ الشهر المالي يوم",
+  "The 1st (calendar month)": "الأول (الشهر الميلادي)",
+  "Spending and the budget count from this day to the day before it next month, for every expense, old and new.": "يُحسب الصرف والميزانية من هذا اليوم حتى اليوم الذي يسبقه في الشهر التالي، لكل المصاريف القديمة والجديدة.",
 };
