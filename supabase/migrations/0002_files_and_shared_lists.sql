@@ -1,4 +1,4 @@
--- Replete: private file storage (journal attachments, handwriting, progress photos)
+-- Better: private file storage (journal attachments, handwriting, progress photos)
 -- and lists shared between people (groceries, chores).
 -- Paste into Supabase → SQL Editor → New query → Run. Safe to run more than once.
 

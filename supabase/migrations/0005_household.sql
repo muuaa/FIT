@@ -1,4 +1,4 @@
--- Replete for two: lock the app to two accounts, let them read each other's data, and keep joint
+-- Better: lock the app to two accounts, let them read each other's data, and keep joint
 -- data (to-dos, money) in one shared space both can edit.
 
 -- ---------------------------------------------------------------- only two accounts

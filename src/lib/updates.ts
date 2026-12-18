@@ -9,7 +9,7 @@ import { useEffect } from 'react';
 import { create } from 'zustand';
 import { nativeAppVersion } from './push';
 
-export const APK_URL = 'https://muuaa.github.io/BetterTogether.apk';
+export const APK_URL = 'https://muuaa.github.io/Better.apk';
 export const VERSION_URL = 'https://muuaa.github.io/app-version.json';
 const DISMISS_KEY = 'fit.update.dismissed';
 

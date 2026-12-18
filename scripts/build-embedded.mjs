@@ -17,7 +17,7 @@ const script = readFileSync(join(dir, 'assets', js[0]), 'utf8').replace(/<\/scri
 const style = css.map((f) => readFileSync(join(dir, 'assets', f), 'utf8')).join('\n').replace(/<\/style/gi, '<\\/style');
 const favicon = readFileSync('public/favicon.svg', 'utf8');
 
-const html = `<title>Better Together</title>
+const html = `<title>Better</title>
 <meta name="theme-color" content="#07080d">
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(favicon)}">
 <style>

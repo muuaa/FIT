@@ -1,4 +1,4 @@
--- Replete: push notification reminders.
+-- Better: push notification reminders.
 -- Each phone that allows notifications stores a push subscription; reminders are checked every
 -- minute by the `send-reminders` edge function (scheduled with pg_cron + pg_net).
 

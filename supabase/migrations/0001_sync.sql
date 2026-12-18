@@ -1,4 +1,4 @@
--- Replete cloud sync: one row per synced record, private to its owner.
+-- Better cloud sync: one row per synced record, private to its owner.
 -- Paste into Supabase → SQL Editor → New query → Run. Safe to run more than once.
 
 create table if not exists public.records (

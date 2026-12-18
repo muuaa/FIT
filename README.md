@@ -1,104 +1,78 @@
-# Better Together
+# Better
 
-<img src="public/favicon.svg" width="96" alt="Better Together logo">
+<img src="public/favicon.svg" width="96" alt="Better logo">
 
-**Everything, together.**
+**Better is a private app for two people.** It holds your days, prayers, health, money and home in one place. Everything is shared between the two of you and labelled with whose it is.
 
-A mobile-first, installable PWA for lifting, nutrition, hydration, supplements, bodyweight and cardio.
+- **Web app:** https://muuaa.github.io/FIT/ (installable, works offline)
+- **Android app:** https://muuaa.github.io/Better.apk (the web app plus home-screen widgets, notifications and Health Connect)
 
-**For two people.** Better Together is set up for exactly two accounts (a database rule blocks a third sign-up). To-dos, money (expenses, budget, currency) and shared lists are one joint copy you both edit. Everything else is personal: each of you logs your own, and the switch at the top of every screen shows the other person's data, view-only.
-
-**Storage: your private account, offline-first.** Each person signs in with their own email and password (Supabase Auth). Everything is saved on the phone first, so the app works offline, and syncs to a private account when there's internet. Sign in on another phone or tablet to see the same data. The data you and your partner keep is completely separate, except for lists you choose to share. Data that was on a phone before accounts existed moves into the account at first sign-in.
-
-**Stack:** React 19 · TypeScript · Vite · Tailwind CSS 4 · TanStack Query · Zustand · Recharts · Lucide · Supabase (free plan). Hosted free on GitHub Pages. English and Arabic (right-to-left).
+The repository is still called `FIT` because the app's address (`/FIT/`) is built into the installed Android app and its widgets.
 
 ---
 
-## Features
+## What's in it
 
 | Tab | What it does |
 |---|---|
-| **Today** | Today's workout or rest status with one-tap start, calories remaining with macro bars, tap-to-fill water bottles, morning weigh-in with a 7-day sparkline, supplement checklist, and quick cardio logging (Run / Jump rope). |
-| **Train** | PPL·UL ⇄ UL·PPL split switch, the week's schedule (Thu, Fri, Sat, Mon, Tue), exercises for each day type (add, edit, reorder, delete), live workout timer, previous session's weight × reps shown for every exercise and set, auto rest timer after each logged set (60/90/120/180 s or custom) with sound and vibration, a progress bar for the session, the screen kept awake during a workout, and workout history (tap a workout to see every set, or delete it). |
-| **Fuel** | Look back at any day. Log calories and macros (kcal can be calculated from macros), a saved-meals library (tap a meal to log it, edit or delete meals), hydration, and the supplement shelf (turn items on or off, add custom items with dosage, edit, delete). |
-| **Life** | Habits (tap to tick, streaks, a monthly calendar to fix past days, choose the weekdays), to-dos (today's plan, future days, repeating chores, a Someday list, overdue items carried to today), sleep (bedtime, wake time, quality, naps, weekly chart against your goal), mood / energy / stress check-ins (2-week trend), steps (typed in, with goal and 7-day chart), body measurements and private progress photos, money (expenses in USD or another currency, categories, monthly budget with a daily allowance), a journal (3 gratitude lines, notes that save as you type, photos, files and a handwriting page that supports Apple Pencil pressure and ignores a resting palm), and shared lists (create a list, share its 8-character code, both people can add and tick items). |
-| **Progress** | Bodyweight chart with daily weigh-ins and a 7-day rolling average (7/30/90 days), latest / average / weekly-change stats, a table of all entries, strength progress per exercise (estimated 1RM and top set), and cardio history with pace. |
-| **Settings** (⚙ in the header) | Account (sync status, sync now, sign out), name and **language (English / العربية)**, calorie and macro targets, water goal, bottle size and +/− amount, steps and sleep goals, monthly budget and currency, split, default rest time, which cards Today shows and their order, install-to-home-screen help, and your data (backup copy/download, restore from file or pasted text, erase everything). |
+| **Home** | Your day at a glance: the cards you choose, in your order (habits, to-dos, water, money, sleep, prayers and more). One tap to tick, add or log. |
+| **Plan** | To-dos and a Google-style calendar (day, 3 days, week, month), two-way synced with Google Calendar. Reminders, events and repeating chores. |
+| **Health** | Training (split, workouts, rest timer, history), nutrition, water, supplements, sleep (with Health Connect), steps, weight, mood and the cycle tracker. |
+| **Us** | Each other's day with times, the weekly review, goals, wishlist, date ideas, memories, random pics, and shared lists. |
+| **Islam** | The five prayers (Fajr to Fajr), azkar to read and count (morning, evening, after each prayer, waking up, before sleep, Duha, Qiyam), the daily wird (istighfar and salawat ×100, duas, a part of the Quran) and Quran memorization. |
+| **Life** | Habits, money (expenses, budget, a money month that runs from the 15th to the 14th), bills, meals, chores, journal, notes, learning and insights. |
 
-**Today** can be customized: choose any of 13 cards (workout, calories, water, weigh-in, supplements, cardio, habits, to-dos, sleep, mood, steps, money, journal) and put them in your order. Deleting a meal, set, workout, weigh-in, cardio session, expense or to-do shows an **Undo** button for a few seconds. Sheets close with a swipe down. Units are **kg** and **km**. Exercise templates and saved meals start empty. The seven default supplements are created on first launch, all switched **off**. On first launch you can choose **Try sample data** (clearly labelled, removed with one tap) or **Start fresh**.
+**Quick hide** hides private things on a shared screen in one tap. **Notifications never show names**, and the partner widget shows only an initial.
+
+### Android widgets
+
+Better (a home tile you set up), water, prayer, azkar, tasbih, istighfar, salawat, habits, next habit, to-do, reminders, my reminders, next event, this week, money, bills, supplements, sleep, mood, workout, grocery list and partner. Widgets can be resized, and they work without opening the app: taps are saved straight away and sync in the background.
 
 ---
+
+## How it works
+
+- **Stack:** React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query, Zustand, Supabase. English and Arabic (right to left).
+- **Offline first:** everything is saved on the phone first (`src/lib/localDb.ts`), then synced to Supabase (`src/lib/sync.ts`) on open, on return to the app, when the connection comes back, and every 2 minutes. The last write to reach the server wins.
+- **Two accounts only:** a database rule blocks a third sign-up (`supabase/migrations/0005_household.sql`). Shared tables are one joint copy you both edit; personal tables are yours, and the other person sees them labelled with your name.
+- **Server:** Supabase edge functions in `supabase/functions/` send reminders and notifications (`send-reminders`), connect Google Calendar (`google`, `calendar`) and preview links (`linkpreview`).
+- **Android:** `android/` holds the Trusted Web Activity wrapper and the native widgets, notifications and Health Connect code (`android/native/`). Widget layouts are generated by `android/native/tools/gen_widgets.py`.
 
 ## Project structure
 
 ```
 FIT/
-├── index.html                  # mobile meta tags, iOS PWA tags
-├── vite.config.ts              # React, Tailwind, PWA manifest + service worker
-├── vercel.json                 # SPA rewrites
-├── public/                     # favicon.svg + generated PNG icons
-├── scripts/generate-icons.mjs  # re-renders PNG icons from favicon.svg (npm run icons)
-├── scripts/build-embedded.mjs  # single-file build for previews (npm run build:embedded)
-├── supabase/migrations/
-│   └── 0001_init.sql           # optional future cloud sync: schema + RLS (not used yet)
+├── index.html, vite.config.ts  # PWA manifest, service worker
+├── public/                     # icons
+├── scripts/                    # icon generation, single-file build
+├── supabase/                   # migrations and edge functions
+├── android/                    # Android app: wrapper and native widgets
+├── e2e/                        # end-to-end tests (Playwright, fake two-person backend)
 └── src/
-    ├── main.tsx                # QueryClient (global error toasts), router
-    ├── App.tsx                 # lazy-loaded routes
-    ├── index.css               # design tokens (dark theme, module accent colours)
-    ├── types/db.ts             # row types
-    ├── lib/                    # localDb (on-device store + backup), sample data, dates, split logic, formatting, alerts
-    ├── stores/                 # zustand: active workout + rest timer (persisted), toasts
-    ├── hooks/                  # data layer: one React Query module per domain
-    ├── components/ui/          # Card, Button, Sheet, Field, Stepper, Segmented, Toggle, Progress, …
-    ├── components/layout/      # AppShell, PageHeader, BottomNav, global RestTimerBar
-    └── features/
-        ├── onboarding/         # first-run card, sample data, storage warning
-        ├── today/              # dashboard
-        ├── train/              # split switcher, templates, active workout, rest presets, history
-        ├── fuel/               # calories, saved meals, water, supplements
-        ├── progress/           # bodyweight + strength charts
-        ├── cardio/             # running / jump rope logging
-        └── settings/
+    ├── lib/                    # local store, sync, dates, prayer times, azkar, wird, money, i18n
+    ├── hooks/                  # data layer, one module per area
+    ├── components/             # UI kit and layout (tab bar, quick add)
+    └── features/               # today, plan, health, train, fuel, us, islam, life, settings, …
 ```
-
-## Data and sync
-
-`src/lib/localDb.ts` keeps one JSON array per table in `localStorage` (per signed-in user: `fit.v1.u.<userId>.<table>`). Every write is recorded as a row change; `src/lib/sync.ts` queues changes in a persistent outbox, pushes them to the Supabase `records` table and pulls changes from other devices (on open, when the app comes back to the foreground, when the connection returns and every 2 minutes). The server timestamps every write, and the last write to reach it wins per row.
-
-Photos, files and handwriting are stored in a private Supabase Storage bucket under the user's own folder; shared lists live in their own tables, readable only by the list's members.
-
-### One-time Supabase setup
-
-1. Create a free project at supabase.com.
-2. In **SQL Editor**, run `supabase/migrations/0001_sync.sql`, then `supabase/migrations/0002_files_and_shared_lists.sql`, `0003_reminders.sql`, `0004_reminders_schedule.sql` and `0005_household.sql`. Deploy `supabase/functions/send-reminders` and set its secrets (VAPID keys, CRON_SECRET).
-3. **Authentication → URL Configuration:** set Site URL to the app's address (e.g. `https://muuaa.github.io/FIT/`) and add it with `**` to Redirect URLs.
-4. Optional: turn off **Confirm email** (Authentication → Sign In / Providers) so sign-up is instant.
-5. Put the project URL and publishable key in `src/lib/supabase.ts` (or set `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY`). Both are public by design; Row Level Security keeps each person's data private.
-
-`VITE_CLOUD=0 npm run build` (and the single-file `build:embedded`) produce a version without accounts that stores everything in the browser only.
-
-## Install on your phone
-
-The app is hosted free on **GitHub Pages** at **https://muuaa.github.io/FIT/**. Every push to `main` rebuilds and redeploys it (`.github/workflows/deploy.yml`).
-
-- **iPhone:** open the link in **Safari** → Share → **Add to Home Screen** → Add.
-- **Android:** open the link in **Chrome** → ⋮ → **Install app** (or **Add to Home screen**).
-
-It then opens full-screen from its own icon and works offline. Sign in once in the installed app; your data comes with your account.
-
-One-time setup: in the repo go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
 
 ## Develop
 
 ```bash
 npm install
-npm run dev          # http://localhost:5173
-npm run build        # dist/ (PWA with offline service worker; BASE_PATH=/FIT/ for Pages)
+npm run dev
 ```
 
-`npm run build:embedded` builds the whole app as a single HTML file (`dist-embedded/fit.html`) for hosts that can't serve multiple files.
+```bash
+npm run build
+```
 
-## Notes
-- **Timers** are based on timestamps and saved locally, so a workout or rest timer keeps running after a reload or when you switch apps. Browsers pause JavaScript in background tabs, so if the phone is locked when a rest ends, the alert plays as soon as you return to the app. iOS Safari doesn't support vibration, so on iPhone you only get the sound.
-- **Previous-session values** come from the most recent other workout that included the exercise (matched by ID, or by name for older history). The next set is pre-filled with today's working weight and last session's reps for that set.
-- `npm run build` runs a type check and produces `dist/` with a service worker that caches the app shell.
+```bash
+npm run test:e2e -- --all
+```
+
+- `npm run dev` serves the app at http://localhost:5173.
+- `npm run build` type-checks and builds `dist/` (with `BASE_PATH=/FIT/` for GitHub Pages).
+- `npm run test:e2e -- --all` runs every end-to-end test against the built app.
+- `npm run build:embedded` builds the whole app as one HTML file (`dist-embedded/fit.html`).
+
+Every push to `main` runs the tests and redeploys the site (`.github/workflows/deploy.yml`).
