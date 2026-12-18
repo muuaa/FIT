@@ -25,6 +25,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-18',
+    title: 'Azkar updated',
+    items: [
+      '📿 Morning and evening azkar follow the order you read them in, with the Quls one by one and new ones: «اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ», «اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ» four times, and seeking refuge from worry, grief, laziness and debt.',
+      '🕌 After prayer: the three Quls each on their own, ten times «يُحْيِي وَيُمِيتُ» after Fajr and Maghrib, and the dua for beneficial knowledge after Fajr.',
+      '🌙 Before sleep and waking up: more azkar, including «الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا» and what to say if you wake in the night.',
+    ],
+  },
+  {
     id: '2026-12-15',
     title: 'Money month from the 15th',
     items: [
