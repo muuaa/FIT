@@ -160,8 +160,8 @@ const AFTER_PRAYER: Zikr[] = [
   { id: 'p2', ar: 'اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ', en: 'O Allah, You are Peace and from You is peace. Blessed are You, O Owner of majesty and honour.', count: 1, source: 'Muslim' },
   {
     id: 'p3',
-    ar: `${TAHLIL}، اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ`,
-    en: 'There is no god but Allah alone… O Allah, none can withhold what You give or give what You withhold, and no one’s wealth avails them against You.',
+    ar: 'اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ',
+    en: 'O Allah, none can withhold what You give or give what You withhold, and no one’s wealth avails them against You.',
     count: 1,
     source: 'Al-Bukhari, Muslim',
   },
@@ -185,7 +185,7 @@ const AFTER_PRAYER: Zikr[] = [
 ];
 
 const SLEEP: Zikr[] = [
-  { id: 's1', ar: KURSI, en: 'Ayat al-Kursi (al-Baqarah 2:255).', count: 1, source: 'Al-Bukhari', virtue: 'A guardian from Allah stays with you, and no devil comes near you until morning.', quran: true },
+  { id: 's1', ar: KURSI, en: 'Ayat al-Kursi (al-Baqarah 2:255). Read it with al-Ikhlas and the two Muʿawwidhat, blow into your hands and wipe your face, head and as much of your body as you can.', count: 3, source: 'Al-Bukhari', virtue: 'A guardian from Allah stays with you, and no devil comes near you until morning.', quran: true },
   { id: 's2', ar: B(IKHLAS), en: 'Al-Ikhlas: cup your hands, blow into them, recite the three surahs and wipe over as much of your body as you can, starting with your head and face.', count: 3, source: 'Al-Bukhari', quran: true },
   { id: 's3', ar: B(FALAQ), en: 'Al-Falaq, the same way.', count: 3, source: 'Al-Bukhari', quran: true },
   { id: 's4', ar: B(NAS), en: 'An-Nas, the same way.', count: 3, source: 'Al-Bukhari', quran: true },
