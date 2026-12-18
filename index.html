@@ -23,10 +23,10 @@
       #root { transition: opacity 0.38s ease; }
       #intro {
         position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #07080d;
-        transition: opacity 0.42s ease;
+        transition: opacity 0.46s cubic-bezier(0.45, 0, 0.55, 1);
       }
       #intro.out { opacity: 0; pointer-events: none; }
-      #intro .mark { width: 168px; height: 168px; overflow: visible; transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s ease; }
+      #intro .mark { width: 168px; height: 168px; overflow: visible; transition: transform 0.5s cubic-bezier(0.45, 0, 0.2, 1), opacity 0.4s cubic-bezier(0.45, 0, 0.55, 1); }
       #intro.out .mark { transform: scale(1.18); opacity: 0; }
       /* No tile: the ring is drawn straight onto the background by two glowing dots that set off from
          the top, meet at the bottom with a soft ripple, then the spark spins in and the glow breathes. */
@@ -59,7 +59,7 @@
         <defs>
           <radialGradient id="ihalo"><stop offset="0" stop-color="#a89bff" stop-opacity="0.16" /><stop offset="0.5" stop-color="#a89bff" stop-opacity="0.07" /><stop offset="1" stop-color="#a89bff" stop-opacity="0" /></radialGradient>
           <linearGradient id="iring" gradientUnits="userSpaceOnUse" x1="106" y1="106" x2="406" y2="406"><stop offset="0" stop-color="#d9ceff" /><stop offset="0.55" stop-color="#a89bff" /><stop offset="1" stop-color="#ff9eb5" /></linearGradient>
-          <filter id="idot" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="9" /></filter>
+          <radialGradient id="idot"><stop offset="0" stop-color="#fff" stop-opacity="0.95" /><stop offset="0.35" stop-color="#fff" stop-opacity="0.6" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></radialGradient>
         </defs>
         <circle class="halo" cx="256" cy="256" r="260" fill="url(#ihalo)" />
         <circle class="track" cx="256" cy="256" r="150" fill="none" stroke="#ffffff" stroke-opacity="0.05" stroke-width="40" />
@@ -67,8 +67,8 @@
         <path class="arc" d="M256 106 A150 150 0 0 1 256 406" fill="none" stroke="url(#iring)" stroke-width="40" stroke-linecap="round" />
         <path class="arc" d="M256 106 A150 150 0 0 0 256 406" fill="none" stroke="url(#iring)" stroke-width="40" stroke-linecap="round" />
         <g class="dot">
-          <circle r="26" fill="#fff" opacity="0.55" filter="url(#idot)"><animateMotion dur="0.62s" begin="0.08s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.65 0 0.35 1" path="M256 106 A150 150 0 0 1 256 406" /></circle>
-          <circle r="26" fill="#fff" opacity="0.55" filter="url(#idot)"><animateMotion dur="0.62s" begin="0.08s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.65 0 0.35 1" path="M256 106 A150 150 0 0 0 256 406" /></circle>
+          <circle r="40" fill="url(#idot)" opacity="0.8"><animateMotion dur="0.62s" begin="0.08s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.65 0 0.35 1" path="M256 106 A150 150 0 0 1 256 406" /></circle>
+          <circle r="40" fill="url(#idot)" opacity="0.8"><animateMotion dur="0.62s" begin="0.08s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.65 0 0.35 1" path="M256 106 A150 150 0 0 0 256 406" /></circle>
         </g>
         <path class="spark" d="M256 186c7 44 26 63 70 70-44 7-63 26-70 70-7-44-26-63-70-70 44-7 63-26 70-70z" fill="#fff" />
       </svg>
