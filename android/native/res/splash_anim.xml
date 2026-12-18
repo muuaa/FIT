@@ -1,22 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Android 12+ launch animation (about 1.5 s, played natively so it stays smooth):
-     the tile springs in, two glowing dots set off from the top in opposite directions and draw the
+     the logo springs in (no square behind it), two glowing dots set off from the top in opposite directions and draw the
      ring between them, meet at the bottom with a ripple, then the spark spins in and the glow breathes. -->
 <animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt">
     <aapt:attr name="android:drawable">
         <vector android:width="288dp" android:height="288dp" android:viewportWidth="288" android:viewportHeight="288">
           <group android:translateY="9">
-           <group android:name="tile" android:pivotX="144" android:pivotY="144" android:scaleX="0.72" android:scaleY="0.72">
-            <path android:name="tileBg" android:fillAlpha="0"
-                android:pathData="M109,80 H179 A29,29 0 0 1 208,109 V179 A29,29 0 0 1 179,208 H109 A29,29 0 0 1 80,179 V109 A29,29 0 0 1 109,80 Z">
-                <aapt:attr name="android:fillColor">
-                    <gradient android:type="linear" android:startX="80" android:startY="80" android:endX="131.2" android:endY="208"
-                        android:startColor="#FF1D1936" android:endColor="#FF07070D" />
-                </aapt:attr>
-            </path>
+           <group android:name="logo" android:pivotX="144" android:pivotY="144" android:scaleX="0.72" android:scaleY="0.72">
             <path android:name="glow" android:fillAlpha="0"
-                android:pathData="M109,80 H179 A29,29 0 0 1 208,109 V179 A29,29 0 0 1 179,208 H109 A29,29 0 0 1 80,179 V109 A29,29 0 0 1 109,80 Z">
+                android:pathData="M73.6,137.6 a70.4,70.4 0 1 0 140.8,0 a70.4,70.4 0 1 0 -140.8,0 z">
                 <aapt:attr name="android:fillColor">
                     <gradient android:type="radial" android:centerX="144" android:centerY="137.6" android:gradientRadius="70.4"
                         android:startColor="#7AA89BFF" android:endColor="#00A89BFF" />
@@ -74,18 +67,13 @@
         </vector>
     </aapt:attr>
 
-    <!-- 0–420 ms: the tile springs in -->
-    <target android:name="tile">
+    <!-- 0–480 ms: the logo springs in (no tile behind it, just the ring on the dark screen) -->
+    <target android:name="logo">
         <aapt:attr name="android:animation">
             <set>
                 <objectAnimator android:propertyName="scaleX" android:valueFrom="0.72" android:valueTo="1" android:duration="480" android:interpolator="@android:interpolator/overshoot" />
                 <objectAnimator android:propertyName="scaleY" android:valueFrom="0.72" android:valueTo="1" android:duration="480" android:interpolator="@android:interpolator/overshoot" />
             </set>
-        </aapt:attr>
-    </target>
-    <target android:name="tileBg">
-        <aapt:attr name="android:animation">
-            <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0" android:valueTo="1" android:duration="260" />
         </aapt:attr>
     </target>
     <target android:name="track">

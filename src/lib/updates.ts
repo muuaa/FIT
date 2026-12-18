@@ -19,6 +19,11 @@ export interface LatestApp {
   /** Lowest app version that still works; older ones must update. */
   min?: number;
   notes?: string;
+  /**
+   * Apps below this version were signed with an older key, so Android won't install the new one over
+   * them: they have to uninstall first, then install (a one-time reinstall).
+   */
+  reinstallBelow?: number;
 }
 
 interface UpdateState {
@@ -49,6 +54,11 @@ export function appUpdate(s: UpdateState): 'none' | 'available' | 'required' {
   return s.dismissed >= s.latest.code ? 'none' : 'available';
 }
 
+/** The new app can't install over this one: uninstall first, then install. */
+export function needsReinstall(s: Pick<UpdateState, 'installed' | 'latest'>): boolean {
+  return Boolean(s.installed && s.latest?.reinstallBelow && s.installed < s.latest.reinstallBelow);
+}
+
 export function dismissUpdate(): void {
   const code = useUpdates.getState().latest?.code ?? 0;
   try {
@@ -71,12 +81,13 @@ async function check() {
   const installed = nativeAppVersion();
   if (!installed) return; // only the Android app has an installed version
   if (Date.now() - lastCheck < 30 * 60_000) return;
-  lastCheck = Date.now();
   try {
     const r = await fetch(`${VERSION_URL}?t=${Date.now()}`, { cache: 'no-store' });
     if (!r.ok) return;
     const latest = (await r.json()) as LatestApp;
-    if (typeof latest.code === 'number') useUpdates.setState({ installed, latest });
+    if (typeof latest.code !== 'number') return;
+    lastCheck = Date.now(); // only a check that worked waits half an hour; offline tries again on the next open
+    useUpdates.setState({ installed, latest });
   } catch {
     /* offline: try again later */
   }

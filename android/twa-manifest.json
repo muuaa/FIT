@@ -18,8 +18,8 @@
   "monochromeIconUrl": "https://muuaa.github.io/FIT/badge-96.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
-    "path": "/root/apkbuild/keys/better-together.keystore",
-    "alias": "better-together"
+    "path": "/root/keys/better.keystore",
+    "alias": "better"
   },
   "appVersionCode": 1,
   "shortcuts": [],

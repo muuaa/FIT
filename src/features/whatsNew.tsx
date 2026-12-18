@@ -25,6 +25,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-18b',
+    title: 'A cleaner opening',
+    items: [
+      '✨ The app opens without the square behind the logo: just the two dots drawing the ring on the dark screen, the ripple and the spark, then it opens into the app.',
+      '📲 This app version needs a one-time reinstall (uninstall, then install). Everything you’ve saved stays in your account; just sign in again and add your widgets back.',
+    ],
+    apk: { code: 37, version: '1.36' },
+  },
+  {
     id: '2026-12-18',
     title: 'Azkar updated',
     items: [

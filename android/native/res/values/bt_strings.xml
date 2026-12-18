@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The notification channel the app's own pushes use (no names in them). -->
+    <string name="pushChannelName">Reminders &amp; updates</string>
+    <string name="pushChannelDescription">Reminders, messages and updates</string>
+</resources>

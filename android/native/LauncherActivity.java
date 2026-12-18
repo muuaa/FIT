@@ -275,7 +275,6 @@ public class LauncherActivity extends Activity {
         private final android.graphics.Path star = new android.graphics.Path();
         private final android.graphics.Path unit = new android.graphics.Path();
         private final android.graphics.Paint bg = new android.graphics.Paint();
-        private final android.graphics.Paint tile = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         private final android.graphics.Paint glowPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         private final android.graphics.Paint track = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         private final android.graphics.Paint ring = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
@@ -328,7 +327,7 @@ public class LauncherActivity extends Activity {
             canvas.save();
             canvas.clipOutPath(star);
             canvas.drawRect(0, 0, w, h, bg);
-            // Tile and ring rush outward and dissolve.
+            // Glow and ring rush outward and dissolve.
             float logo = Math.max(0f, 1f - p * 2.4f);
             if (logo > 0) {
                 float z = 1 + p * 1.6f;
@@ -339,15 +338,10 @@ public class LauncherActivity extends Activity {
                     haloPaint.setAlpha((int) (255 * haloAlpha * logo));
                     canvas.drawCircle(cx, cy, hr, haloPaint);
                 }
-                float half = 64 * u * z, r = 29 * u * z;
-                tile.setShader(new android.graphics.LinearGradient(cx - half, cy - half, cx - half + 51.2f * u * z, cy + half,
-                        Color.parseColor("#1D1936"), Color.parseColor("#07070D"), android.graphics.Shader.TileMode.CLAMP));
-                tile.setAlpha((int) (255 * logo));
-                canvas.drawRoundRect(cx - half, cy - half, cx + half, cy + half, r, r, tile);
                 glowPaint.setShader(new android.graphics.RadialGradient(cx, cy - 6.4f * u * z, 70.4f * u * z,
                         Color.argb(73, 168, 155, 255), Color.argb(0, 168, 155, 255), android.graphics.Shader.TileMode.CLAMP));
                 glowPaint.setAlpha((int) (255 * logo));
-                canvas.drawRoundRect(cx - half, cy - half, cx + half, cy + half, r, r, glowPaint);
+                canvas.drawCircle(cx, cy - 6.4f * u * z, 70.4f * u * z, glowPaint);
                 float rr = 37.5f * u * z;
                 track.setStrokeWidth(11 * u * z);
                 track.setAlpha((int) (20 * logo));
