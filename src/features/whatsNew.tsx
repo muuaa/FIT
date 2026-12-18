@@ -31,6 +31,7 @@ export const RELEASES: Release[] = [
       '📿 Morning and evening azkar follow the order you read them in, with the Quls one by one and new ones: «اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ», «اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ» four times, and seeking refuge from worry, grief, laziness and debt.',
       '🕌 After prayer: the three Quls each on their own, ten times «يُحْيِي وَيُمِيتُ» after Fajr and Maghrib, and the dua for beneficial knowledge after Fajr.',
       '🌙 Before sleep and waking up: more azkar, including «الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا» and what to say if you wake in the night.',
+      '✅ After Dhuhr, Asr and Isha you’re only asked for the azkar of those prayers; the Fajr and Maghrib ones show only after Fajr and Maghrib.',
     ],
   },
   {

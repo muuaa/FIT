@@ -20,7 +20,7 @@ import { sendActivity } from '@/lib/activity';
 import { clock, inText, NextPrayer, PrayerSettings, usePrayerTimes } from './PrayerTimes';
 import { FridayCard, useFridayDate } from './FridayCard';
 import { useGoesToJumuah } from './jumuah';
-import { AZKAR_TEXTS, type ReadableSet } from '@/lib/azkarTexts';
+import { azkarFor, type ReadableSet } from '@/lib/azkarTexts';
 import type { PrayerKey } from '@/lib/islam';
 import { tick } from '@/lib/alerts';
 import { cn } from '@/lib/cn';
@@ -58,7 +58,7 @@ const SKY: Record<PrayerKey, { bg: string; glow: string; text: string }> = {
 };
 
 function progressOf(counts: Record<string, number> | undefined, set: ReadableSet, prayer?: PrayerKey) {
-  const list = AZKAR_TEXTS[set];
+  const list = azkarFor(set, prayer);
   const prefix = prayer ? `prayer-${prayer}` : set;
   return { done: list.filter((z) => (counts?.[`${prefix}.${z.id}`] ?? 0) >= z.count).length, of: list.length };
 }

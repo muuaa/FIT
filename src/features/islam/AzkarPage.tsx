@@ -11,7 +11,7 @@ import { PageHeader } from '@/components/layout/AppShell';
 import { Button, IconButton } from '@/components/ui/Button';
 import { usePrayerDay } from '@/hooks/useToday';
 import { tick } from '@/lib/alerts';
-import { AZKAR_TEXTS, isReadable, type ReadableSet, type Zikr } from '@/lib/azkarTexts';
+import { azkarFor, isReadable, type ReadableSet, type Zikr } from '@/lib/azkarTexts';
 import { cn } from '@/lib/cn';
 import { t } from '@/lib/i18n';
 import { AZKAR, PRAYERS, type PrayerKey } from '@/lib/islam';
@@ -46,7 +46,7 @@ export function AzkarPage() {
 function Reader({ set, prayer }: { set: ReadableSet; prayer: PrayerKey | null }) {
   const day = usePrayerDay();
   const { mine, update, canWrite } = useIslamDay(day);
-  const list = AZKAR_TEXTS[set];
+  const list = azkarFor(set, prayer);
   const prefix = prayer ? `prayer-${prayer}` : set;
   const counts = mine?.counts ?? {};
   const countOf = (z: Zikr) => Math.min(z.count, counts[`${prefix}.${z.id}`] ?? 0);

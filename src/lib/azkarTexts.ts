@@ -3,7 +3,7 @@
  * narrations. Each has how many times to say it, its source, and a short meaning in English.
  * Morning and evening share most azkar; `m` / `e` hold the wording that differs.
  */
-import type { AzkarSet } from './islam';
+import type { AzkarSet, PrayerKey } from './islam';
 
 export interface Zikr {
   id: string;
@@ -16,6 +16,8 @@ export interface Zikr {
   virtue?: string;
   /** Quran (shown with the basmala style) vs. dua. */
   quran?: boolean;
+  /** After-prayer azkar said only after these prayers (left out after the others). */
+  only?: PrayerKey[];
 }
 
 const BASMALA = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
@@ -30,8 +32,12 @@ const BAQARAH_END =
 
 const B = (s: string) => `${BASMALA}\n${s}`;
 const TAHLIL_HAYY = 'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، يُحْيِي وَيُمِيتُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ';
+/** Waking up (wording as at-Tirmidhi / Ibn Majah). */
+const WAKE_TAHLIL =
+  'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَٰهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ، رَبِّ اغْفِرْ لِي';
+/** Waking in the night (al-Bukhari 1154). */
 const TAARRA =
-  'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، الْحَمْدُ لِلَّهِ، وَسُبْحَانَ اللَّهِ، وَلَا إِلَٰهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ، رَبِّ اغْفِرْ لِي';
+  'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، الْحَمْدُ لِلَّهِ، وَسُبْحَانَ اللَّهِ، وَلَا إِلَٰهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ، اللَّهُمَّ اغْفِرْ لِي';
 
 /** Morning (m) and evening (e) azkar, in the order you read them; `m` / `e` hold the wording that differs. */
 function morningEvening(when: 'm' | 'e'): Zikr[] {
@@ -151,7 +157,7 @@ function morningEvening(when: 'm' | 'e'): Zikr[] {
 
 const WAKEUP: Zikr[] = [
   { id: 'wake1', ar: 'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا، وَإِلَيْهِ النُّشُورُ', en: 'Praise be to Allah who gave us life after causing us to die, and to Him is the resurrection.', count: 1, source: 'Al-Bukhari' },
-  { id: 'wake3', ar: TAARRA, en: 'There is no god but Allah alone… Glory be to Allah, praise be to Allah, there is no god but Allah, Allah is the Greatest, and there is no power or might except with Allah. My Lord, forgive me.', count: 1, source: 'Al-Bukhari', virtue: 'Whoever wakes at night and says it, then asks forgiveness or makes dua, is answered; if they make wudu and pray, the prayer is accepted.' },
+  { id: 'wake3', ar: WAKE_TAHLIL, en: 'There is no god but Allah alone… Glory be to Allah, praise be to Allah, there is no god but Allah, Allah is the Greatest, and there is no power or might except with Allah, the Most High, the Most Great. My Lord, forgive me.', count: 1, source: 'Al-Bukhari, at-Tirmidhi', virtue: 'Whoever wakes at night and says it, then asks forgiveness or makes dua, is answered; if they make wudu and pray, the prayer is accepted.' },
   { id: 'wake2', ar: 'الْحَمْدُ لِلَّهِ الَّذِي عَافَانِي فِي جَسَدِي، وَرَدَّ عَلَيَّ رُوحِي، وَأَذِنَ لِي بِذِكْرِهِ', en: 'Praise be to Allah who restored my body to health, returned my soul to me and allowed me to remember Him.', count: 1, source: 'At-Tirmidhi' },
 ];
 
@@ -180,8 +186,8 @@ const AFTER_PRAYER: Zikr[] = [
   { id: 'p10', ar: B(IKHLAS), en: 'Surat al-Ikhlas.', count: 1, source: 'Abu Dawud, at-Tirmidhi', quran: true },
   { id: 'p11', ar: B(FALAQ), en: 'Surat al-Falaq.', count: 1, source: 'Abu Dawud, at-Tirmidhi', quran: true },
   { id: 'p12', ar: B(NAS), en: 'Surat an-Nas.', count: 1, source: 'Abu Dawud, at-Tirmidhi', quran: true },
-  { id: 'p13', ar: TAHLIL_HAYY, en: 'After Fajr and Maghrib: there is no god but Allah alone… He gives life and causes death, and He is able to do all things.', count: 10, source: 'At-Tirmidhi, Ahmad' },
-  { id: 'p14', ar: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا', en: 'Once after Fajr: O Allah, I ask You for beneficial knowledge, good provision and accepted deeds.', count: 1, source: 'Ibn Majah' },
+  { id: 'p13', ar: TAHLIL_HAYY, en: 'After Fajr and Maghrib: there is no god but Allah alone… He gives life and causes death, and He is able to do all things.', count: 10, source: 'At-Tirmidhi, Ahmad', only: ['fajr', 'maghrib'] },
+  { id: 'p14', ar: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا', en: 'Once after Fajr: O Allah, I ask You for beneficial knowledge, good provision and accepted deeds.', count: 1, source: 'Ibn Majah', only: ['fajr'] },
 ];
 
 const SLEEP: Zikr[] = [
@@ -211,7 +217,7 @@ const SLEEP: Zikr[] = [
   },
   { id: 's12', ar: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا', en: 'In Your name, O Allah, I die and I live.', count: 1, source: 'Al-Bukhari' },
   { id: 's13', ar: 'الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا، وَكَفَانَا وَآوَانَا، فَكَمْ مِمَّنْ لَا كَافِيَ لَهُ وَلَا مُؤْوِيَ', en: 'Praise be to Allah who fed us and gave us drink, sufficed us and sheltered us; how many have no one to suffice them or shelter them.', count: 1, source: 'Muslim' },
-  { id: 's14', ar: TAARRA, en: 'If you wake in the night: there is no god but Allah alone… Glory be to Allah, praise be to Allah, Allah is the Greatest, there is no power or might except with Allah. My Lord, forgive me.', count: 1, source: 'Al-Bukhari', virtue: 'Then ask forgiveness or make dua and you are answered; if you make wudu and pray, the prayer is accepted.' },
+  { id: 's14', ar: TAARRA, en: 'If you wake in the night: there is no god but Allah alone… Glory be to Allah, praise be to Allah, Allah is the Greatest, there is no power or might except with Allah. O Allah, forgive me.', count: 1, source: 'Al-Bukhari', virtue: 'Then ask forgiveness or make dua and you are answered; if you make wudu and pray, the prayer is accepted.' },
   { id: 's15', ar: 'اللَّهُمَّ خَلَقْتَ نَفْسِي وَأَنْتَ تَوَفَّاهَا، لَكَ مَمَاتُهَا وَمَحْيَاهَا، إِنْ أَحْيَيْتَهَا فَاحْفَظْهَا، وَإِنْ أَمَتَّهَا فَاغْفِرْ لَهَا، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَافِيَةَ', en: 'O Allah, You created my soul and You take it; its death and its life are Yours. If You keep it alive, protect it; if You cause it to die, forgive it. O Allah, I ask You for well-being.', count: 1, source: 'Muslim' },
 ];
 
@@ -278,3 +284,9 @@ export const AZKAR_TEXTS: Record<Exclude<AzkarSet, 'wakeup'>, Zikr[]> = {
 };
 export type ReadableSet = keyof typeof AZKAR_TEXTS;
 export const isReadable = (s: string): s is ReadableSet => s in AZKAR_TEXTS;
+
+/** The azkar to read for a set; after a prayer, without the ones meant only for other prayers. */
+export function azkarFor(set: ReadableSet, prayer?: PrayerKey | null): Zikr[] {
+  const list = AZKAR_TEXTS[set];
+  return prayer ? list.filter((z) => !z.only || z.only.includes(prayer)) : list;
+}
