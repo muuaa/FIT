@@ -174,7 +174,7 @@ function useEveryday(today: string) {
   const { data: sleeps = [] } = useTable('sleep_logs');
   const hidden = usePrivacy((st) => st.hidden);
   const cur = home.currency;
-  const mStart = home.month_start ?? 15;
+  const mStart = home.month_start;
   const month = cycleOf(today, mStart);
   const sum = (xs: { amount: number }[]) => xs.reduce((a, x) => a + (Number(x.amount) || 0), 0);
   const monthTotal = sum(expenses.filter((e) => cycleOf(e.date, mStart) === month));
