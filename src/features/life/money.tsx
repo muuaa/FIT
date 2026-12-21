@@ -115,7 +115,7 @@ export function MoneyToday() {
   const { data: all = [] } = useTable('expenses');
   const home = useHomeSettings();
   const [open, setOpen] = useState(false);
-  const start = home.month_start ?? 15;
+  const start = home.month_start;
   const month = cycleOf(today, start);
   const currency = home.currency;
   const spentToday = sumAmount(all.filter((e) => e.date === today));
@@ -159,7 +159,7 @@ export function MoneyPage() {
   const today = useToday();
   const { data: all = [] } = useTable('expenses');
   const home = useHomeSettings();
-  const start = home.month_start ?? 15;
+  const start = home.month_start;
   const cur0 = cycleOf(today, start);
   const [picked, setMonth] = useState<string | null>(null);
   const month = picked ?? cur0;

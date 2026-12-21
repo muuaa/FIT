@@ -1,4 +1,4 @@
-import { Dumbbell, Utensils, type LucideIcon } from 'lucide-react';
+import { Dumbbell, Utensils, Wallet, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { TABS, useTabs } from '@/components/layout/BottomNav';
 import { useIslamDay, usePeriodToday } from '@/features/islam/IslamPage';
@@ -34,10 +34,11 @@ function useNotes(): Record<string, string> {
     '/life': t('{habits} habits · {spent}', { habits, spent }),
     '/train': t('Workouts'),
     '/fuel': t('Meals · Water'),
+    '/life/money': t('{spent} today', { spent }),
   };
 }
 
-/** Home's shortcuts: one tap to every section of the app (the tabs you haven't hidden, plus Train and Food). */
+/** Home's shortcuts: one tap to every section of the app (the tabs you haven't hidden, plus Train, Food and Expenses). */
 export function QuickAccess() {
   const tabs = useTabs();
   const notes = useNotes();
@@ -45,18 +46,25 @@ export function QuickAccess() {
     ...tabs.filter((x) => x.to !== '/').map((x) => ({ to: x.to, label: t(x.label), icon: x.icon, accent: x.accent, note: notes[x.to] ?? '' })),
     { to: '/train', label: t('Train'), icon: Dumbbell, accent: 'var(--color-lift)', note: notes['/train'] },
     { to: '/fuel', label: t('Food'), icon: Utensils, accent: 'var(--color-fuel)', note: notes['/fuel'] },
+    { to: '/life/money', label: t('Expenses'), icon: Wallet, accent: 'var(--color-money)', note: notes['/life/money'] },
   ];
-  // Keep the tab order of the app, whatever order the bar is in.
+  // Shortcuts inside a tab go when you hide that tab (Train and Food are in Health, Expenses in Life).
+  const shown = new Set(tabs.map((x) => x.to));
+  const inside: Record<string, string> = { '/train': '/health', '/fuel': '/health', '/life/money': '/life' };
+  const visible = items.filter((x) => !inside[x.to] || shown.has(inside[x.to]));
+  // Keep the tab order of the app, whatever order the bar is in (Expenses sits right after Life).
   const rank = (to: string) => {
+    if (to === '/life/money') return TABS.findIndex((x) => x.to === '/life') + 0.5;
     const i = TABS.findIndex((x) => x.to === to);
     return i < 0 ? TABS.length : i;
   };
-  items.sort((a, b) => rank(a.to) - rank(b.to));
+  visible.sort((a, b) => rank(a.to) - rank(b.to));
+  if (!visible.length) return null;
   return (
     <section aria-label={t('Quick access')}>
       <div className="mb-2 px-1 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">{t('Quick access')}</div>
       <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3">
-        {items.map(({ to, label, icon: Icon, accent, note }) => (
+        {visible.map(({ to, label, icon: Icon, accent, note }) => (
           <Link
             key={to}
             to={to}

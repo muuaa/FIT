@@ -58,7 +58,7 @@ export interface HomeSettings {
   id: 'main';
   monthly_budget: number;
   currency: string;
-  /** Day of the month the money month starts on (1–28). */
+  /** Old shared money month start: no longer used (each person has their own, in their profile). */
   month_start?: number;
 }
 

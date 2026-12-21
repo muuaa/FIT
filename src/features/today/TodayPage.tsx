@@ -254,8 +254,8 @@ export function normalizeCards(cards: string[]): TodayCard[] {
   return [...new Set(out)];
 }
 
-/** Cards under Home's shortcuts. Home is quick access first, then Expenses unless you change it. */
-export const DEFAULT_HOME_CARDS: TodayCard[] = ['money'];
+/** Cards under Home's shortcuts. Home is quick access only unless you add cards (missing = none). */
+export const DEFAULT_HOME_CARDS: TodayCard[] = [];
 export function homeCards(profile: Profile): TodayCard[] {
   return normalizeCards(profile.home_cards ?? DEFAULT_HOME_CARDS);
 }
