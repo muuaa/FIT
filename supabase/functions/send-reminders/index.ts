@@ -1,5 +1,5 @@
 // Better: sends due reminders as web push notifications.
-// Called every minute by pg_cron (header x-cron-secret), or by a signed-in user with {"test": true}
+// Called every minute by pg_cron (header x-cron-secret); every 5 minutes it also sends "update ready" notices, or by a signed-in user with {"test": true}
 // to send themselves a test notification.
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import webpush from 'npm:web-push@3.6.7';
@@ -469,12 +469,112 @@ async function runDue() {
   return sent;
 }
 
+// ---------------------------------------------------------------- "Update ready" notifications
+
+interface LatestApk {
+  version: string;
+  code: number;
+  min?: number;
+  notes?: string;
+  reinstallBelow?: number;
+}
+interface SiteBuild {
+  build?: string;
+  news?: { id: string; title: string };
+}
+
+async function fetchJson<T>(url: string): Promise<T | null> {
+  try {
+    const r = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' });
+    return r.ok ? ((await r.json()) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Sent already? Each notice is logged once per person in nudge_log as `update:…`. */
+async function claimUpdate(userId: string, key: string): Promise<boolean> {
+  const { data } = await db.from('nudge_log').select('id').eq('from_user', userId).eq('text', key).limit(1);
+  if (data?.length) return false;
+  const { error } = await db.from('nudge_log').insert({ from_user: userId, text: key });
+  if (error) console.error('log update notice failed', error.message);
+  return !error;
+}
+
+/** Between 23:00 and 08:00 where this person is (from their reminders' time zone): wait for morning. */
+async function quietHours(userId: string): Promise<boolean> {
+  const { data } = await db.from('reminders').select('tz').eq('user_id', userId).limit(1);
+  const tz = data?.[0]?.tz;
+  if (!tz) return false;
+  const h = Number(localNow(tz).time.slice(0, 2));
+  return h >= 23 || h < 8;
+}
+
+/**
+ * Tell each phone still on an older version that a new one is out:
+ *  - a new Android app (app-version.json): "ready to install", or daily while their version is below `min`
+ *    ("required");
+ *  - a website update that came with a new "What's new" release (build.json → news): "open the app to get
+ *    it". Smaller deploys without a release don't notify.
+ * Runs every 5 minutes from the cron call.
+ */
+async function runUpdates(): Promise<number> {
+  const [apk, site] = await Promise.all([fetchJson<LatestApk>(`${SITE_ORIGIN}/app-version.json`), fetchJson<SiteBuild>(`${SITE_ORIGIN}/FIT/build.json`)]);
+  if (!apk && !site?.news) return 0;
+  const { data: users } = await db.auth.admin.listUsers({ perPage: 10 });
+  const ids = (users?.users ?? []).map((u) => u.id);
+  if (!ids.length) return 0;
+  const { data: profs } = await db.from('records').select('user_id,data').eq('tbl', 'profile').eq('deleted', false).in('user_id', ids);
+  let sent = 0;
+  for (const row of profs ?? []) {
+    const p = (row.data ?? {}) as { app_code?: number; app_news?: string; update_push?: boolean };
+    if (p.update_push === false) continue;
+    const code = Number(p.app_code ?? 0);
+    const apkBehind = Boolean(apk && typeof apk.code === 'number' && code > 0 && code < apk.code);
+    const webBehind = Boolean(site?.news && p.app_news && p.app_news < site.news.id);
+    if (!apkBehind && !webBehind) continue;
+    if (await quietHours(row.user_id)) continue;
+    if (apkBehind && apk) {
+      const required = Boolean(apk.min && code < apk.min);
+      const key = required ? `update:apk-required:${apk.code}:${localNow('UTC').date}` : `update:apk:${apk.code}`;
+      if (!(await claimUpdate(row.user_id, key))) continue;
+      const reinstall = Boolean(apk.reinstallBelow && code < apk.reinstallBelow);
+      sent += await sendTo(row.user_id, {
+        title: required ? '⚠️ Update Better' : `📲 Better ${apk.version} is ready`,
+        body: required
+          ? `This version is too old to keep everything working. Open Better and tap Download update.`
+          : `${apk.notes ? `${apk.notes}. ` : ''}Open Better and tap Update to install it.${reinstall ? ' This one is a one-time reinstall.' : ''}`,
+        tag: 'better-update',
+        url: '/FIT/',
+      });
+      continue; // one notice at a time: the app update also brings the newest website
+    }
+    if (webBehind && site?.news) {
+      if (!(await claimUpdate(row.user_id, `update:web:${site.news.id}`))) continue;
+      sent += await sendTo(row.user_id, {
+        title: `✨ New in Better: ${site.news.title}`,
+        body: 'Tap to open the app and get the update.',
+        tag: 'better-update',
+        url: '/FIT/?update=1',
+      });
+    }
+  }
+  return sent;
+}
+
 Deno.serve(async (req) => {
   const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, content-type, apikey, x-client-info' };
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
   try {
     if (req.headers.get('x-cron-secret') === CRON_SECRET) {
-      const sent = await runDue();
+      let sent = await runDue();
+      if (new Date().getUTCMinutes() % 5 === 0) {
+        try {
+          sent += await runUpdates();
+        } catch (e) {
+          console.error('update notices failed', (e as Error).message);
+        }
+      }
       return Response.json({ ok: true, sent });
     }
     // A signed-in user: a test notification, or a nudge to their partner.
@@ -524,6 +624,7 @@ Deno.serve(async (req) => {
         .from('nudge_log')
         .select('id')
         .eq('from_user', data.user.id)
+        .not('text', 'like', 'update:%') // "update ready" notices are logged here too
         .gt('created_at', new Date(Date.now() - 15_000).toISOString())
         .limit(1);
       if (recent?.length) return Response.json({ error: 'slow down' }, { status: 429, headers: cors });

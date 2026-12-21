@@ -4,6 +4,7 @@
  */
 import { getProfile, isViewingPartner, setProfile } from './localDb';
 import { nativeAppVersion } from './push';
+import { RELEASES } from './releases';
 
 export const BUILD: string = import.meta.env.VITE_BUILD ?? '';
 
@@ -11,11 +12,12 @@ export const BUILD: string = import.meta.env.VITE_BUILD ?? '';
 export function reportVersion(): void {
   if (!BUILD || isViewingPartner()) return;
   const code = nativeAppVersion() || undefined;
+  const news = RELEASES[0]?.id;
   const p = getProfile();
-  if (p.app_build === BUILD && p.app_code === code) return;
+  if (p.app_build === BUILD && p.app_code === code && p.app_news === news) return;
   // Never step back: an old copy of the app (another tab, another phone) shouldn't hide a newer one.
   if (p.app_build && p.app_build > BUILD && (p.app_code ?? 0) >= (code ?? 0)) return;
-  setProfile({ app_build: BUILD, ...(code ? { app_code: code } : {}) });
+  setProfile({ app_build: BUILD, ...(code ? { app_code: code } : {}), ...(news ? { app_news: news } : {}) });
 }
 
 /** The newest website build on the site, or null offline. */

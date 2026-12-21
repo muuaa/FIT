@@ -11,6 +11,8 @@ export const AR: Record<string, string> = {
   "Adds to a shared list": "يضيف إلى قائمة مشتركة",
   "When {name}…": "عندما {name}…",
   "Partner activity": "نشاط الشريك",
+  "App updates": "تحديثات التطبيق",
+  "Get a notification when a new version of Better is ready, so you can open it and get the update.": "احصل على إشعار عندما يصبح إصدار جديد من Better جاهزًا، لتفتحه وتحصل على التحديث.",
   "Get a notification when your partner does these. Switch off anything you don’t want.": "احصل على إشعار عندما يقوم شريكك بهذه الأشياء. أوقف ما لا تريده.",
   "Last 7 days": "آخر 7 أيام",
   "vs week before": "مقارنة بالأسبوع السابق",

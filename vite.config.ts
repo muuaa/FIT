@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import path from 'node:path';
+import { RELEASES } from './src/lib/releases';
 
 // VITE_EMBEDDED=1 builds one self-contained file (no service worker, no code splitting)
 // for previews such as a claude.ai artifact. See scripts/build-embedded.mjs.
@@ -21,8 +22,15 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
-    // build.json: the newest website build (fetched fresh, never cached by the service worker).
-    { name: 'build-id', generateBundle() { this.emitFile({ type: 'asset', fileName: 'build.json', source: JSON.stringify({ build: BUILD }) }); } },
+    // build.json: the newest website build (fetched fresh, never cached by the service worker), and its
+    // newest "What's new" release: the server sends an "update ready" notification to phones on an older build.
+    {
+      name: 'build-id',
+      generateBundle() {
+        const news = RELEASES[0] ? { id: RELEASES[0].id, title: RELEASES[0].title } : undefined;
+        this.emitFile({ type: 'asset', fileName: 'build.json', source: JSON.stringify({ build: BUILD, news }) });
+      },
+    },
     !embedded &&
     VitePWA({
       registerType: 'autoUpdate',

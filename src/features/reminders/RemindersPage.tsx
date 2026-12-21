@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { PinToWidget } from './PinToWidget';
 import { useGoesToJumuah } from '@/features/islam/jumuah';
 import { useOwnData } from '@/lib/partner';
-import { Bell, BellOff, BellRing, HeartHandshake, MapPin, Moon, Plus, Send, X } from 'lucide-react';
+import { Bell, BellOff, BellRing, HeartHandshake, MapPin, Moon, Plus, Send, Sparkles, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { CustomReminders } from './CustomReminders';
 import { useProfile, useUpdateProfile } from '@/hooks/useProfile';
@@ -501,6 +501,21 @@ function PartnerActivity() {
   );
 }
 
+/** "Update ready" notifications: when a new app or website version with something new is out. */
+function UpdateNotices() {
+  const { data: profile } = useProfile();
+  const update = useUpdateProfile();
+  const on = profile?.update_push !== false;
+  return (
+    <Card title={t('App updates')} icon={Sparkles} accent="var(--color-life)">
+      <div className="flex items-center gap-3">
+        <p className="min-w-0 flex-1 text-xs text-ink-3">{t('Get a notification when a new version of Better is ready, so you can open it and get the update.')}</p>
+        <Toggle checked={on} label={t('App updates')} accent="var(--color-life)" onChange={(v) => update.mutate({ update_push: v })} />
+      </div>
+    </Card>
+  );
+}
+
 export function RemindersPage() {
   useOwnData();
   const { data, isLoading, error } = useReminders();
@@ -538,6 +553,7 @@ export function RemindersPage() {
         </Card>
         <IslamReminders rows={rows} loading={isLoading} />
         <PartnerActivity />
+        <UpdateNotices />
       </div>
     </>
   );
