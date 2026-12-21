@@ -301,7 +301,7 @@ export function SettingsPage() {
         <Card title={t('Tab bar')} icon={LayoutList}>
           <NavTabsEditor />
         </Card>
-        <Card title={t('Today screen')} icon={LayoutList}>
+        <Card title={t('Home screen')} icon={LayoutList}>
           <TodayCardsEditor />
         </Card>
         <InstallCard />

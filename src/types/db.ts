@@ -50,6 +50,8 @@ export interface Profile {
   language: Language;
   /** Today screen cards, in order. Cards not listed are hidden. */
   today_cards: TodayCard[];
+  /** Cards on Home under the shortcuts, in order (missing = none: Home is quick access only). */
+  home_cards?: TodayCard[];
   /** Tabs in the phone's bottom bar, in order (missing = Home, Plan, Islam). The rest are under More. */
   nav_tabs?: string[];
   /** Tabs you've hidden: not in the bar, not under More (missing = none). */

@@ -70,7 +70,7 @@ function useNavPrefs() {
 }
 
 /** The tabs on screen: not closed by Hide (Us) and not hidden by you. */
-function useTabs() {
+export function useTabs() {
   const all = useAllTabs();
   const { hidden } = useNavPrefs();
   return all.filter((x) => !hidden.includes(x.to));
