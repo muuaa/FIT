@@ -243,7 +243,7 @@ export const CARD_LABEL: Record<TodayCard, string> = {
   routines: 'Routines',
   sleep: 'Sleep',
   checkin: 'Mood & energy',
-  money: 'Money',
+  money: 'Expenses',
   journal: 'Journal',
 };
 export const ALL_CARDS = Object.keys(CARD_LABEL) as TodayCard[];
@@ -254,9 +254,10 @@ export function normalizeCards(cards: string[]): TodayCard[] {
   return [...new Set(out)];
 }
 
-/** Cards under Home's shortcuts. Home is quick access first: none unless you add them (missing = none). */
+/** Cards under Home's shortcuts. Home is quick access first, then Expenses unless you change it. */
+export const DEFAULT_HOME_CARDS: TodayCard[] = ['money'];
 export function homeCards(profile: Profile): TodayCard[] {
-  return normalizeCards(profile.home_cards ?? []);
+  return normalizeCards(profile.home_cards ?? DEFAULT_HOME_CARDS);
 }
 
 /** Choose which cards Today shows, and their order. Used here and in Settings. */
@@ -377,7 +378,7 @@ export function TodayPage() {
       </Card>
     ),
     money: () => (
-      <Card title={t('Money')} icon={Wallet} accent="var(--color-money)" action={<MoreLink to="/life/money" />}>
+      <Card title={t('Expenses')} icon={Wallet} accent="var(--color-money)" action={<MoreLink to="/life/money" />}>
         <MoneyToday />
       </Card>
     ),
