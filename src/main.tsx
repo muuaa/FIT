@@ -24,10 +24,11 @@ window.addEventListener('error', (ev) => viewOnly(ev.error) && ev.preventDefault
 window.addEventListener('unhandledrejection', (ev) => viewOnly(ev.reason) && ev.preventDefault());
 requestPersistence();
 
-// Installed apps keep an offline copy. Check for a new version whenever the app is opened or brought
-// back to the front. The new version is used from the next time the app is opened: the page is never
-// reloaded under you (in the Android app a reload while you were in another app could show Chrome's
-// own screen when you came back).
+// Installed apps keep an offline copy. Check for a new version right when the app is opened or brought
+// back to the front. If the new version is ready within the first seconds, while the app is on screen and
+// you haven't started typing, switch to it straight away, so opening the app shows the latest version.
+// Later than that it waits (a "The app was updated · Refresh" banner shows): the page is never reloaded
+// while you're in another app (in the Android app that could show Chrome's own screen when you came back).
 if ('serviceWorker' in navigator && !import.meta.env.VITE_EMBEDDED) {
   let reloaded = false;
   const reloadNow = () => {
@@ -48,7 +49,21 @@ if ('serviceWorker' in navigator && !import.meta.env.VITE_EMBEDDED) {
     reloadNow();
   });
   const check = () => void navigator.serviceWorker.getRegistration().then((r) => r?.update()).catch(() => undefined);
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && check());
+  // The few seconds after opening or coming back in which a new version is switched to at once.
+  const FRESH_MS = 12_000;
+  let freshUntil = Date.now() + FRESH_MS;
+  const opened = () => {
+    freshUntil = Date.now() + FRESH_MS;
+    check();
+  };
+  const hadController = Boolean(navigator.serviceWorker.controller); // the very first install isn't an update
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController && document.visibilityState === 'visible' && Date.now() < freshUntil) reloadNow();
+  });
+  // Typing something: don't throw it away by switching versions.
+  document.addEventListener('input', () => (freshUntil = 0), true);
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && opened());
+  window.addEventListener('btresume', opened);
   // Opened from an "update ready" notification: switch to the new version as soon as it's downloaded
   // (the app is in front, so reloading now is safe), instead of waiting for the next time it's opened.
   if (new URLSearchParams(window.location.search).has('update')) {
@@ -59,8 +74,8 @@ if ('serviceWorker' in navigator && !import.meta.env.VITE_EMBEDDED) {
       navigator.serviceWorker.addEventListener('controllerchange', reloadNow);
       window.setTimeout(() => navigator.serviceWorker.removeEventListener('controllerchange', reloadNow), 30_000);
     }
-    check();
-  } else window.setTimeout(check, 3000);
+  }
+  check();
 }
 restoreLanguage();
 
