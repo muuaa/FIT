@@ -49,7 +49,18 @@ if ('serviceWorker' in navigator && !import.meta.env.VITE_EMBEDDED) {
   });
   const check = () => void navigator.serviceWorker.getRegistration().then((r) => r?.update()).catch(() => undefined);
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && check());
-  window.setTimeout(check, 3000);
+  // Opened from an "update ready" notification: switch to the new version as soon as it's downloaded
+  // (the app is in front, so reloading now is safe), instead of waiting for the next time it's opened.
+  if (new URLSearchParams(window.location.search).has('update')) {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('update');
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    if (navigator.serviceWorker.controller) {
+      navigator.serviceWorker.addEventListener('controllerchange', reloadNow);
+      window.setTimeout(() => navigator.serviceWorker.removeEventListener('controllerchange', reloadNow), 30_000);
+    }
+    check();
+  } else window.setTimeout(check, 3000);
 }
 restoreLanguage();
 

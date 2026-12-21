@@ -80,6 +80,10 @@ export interface Profile {
   /** The website build this person's app last ran (ISO time it was built), and the Android app version. */
   app_build?: string;
   app_code?: number;
+  /** The newest "What's new" release in the build this person runs (the server compares it with the site's). */
+  app_news?: string;
+  /** "Update ready" notifications when a new version is out (missing = on). */
+  update_push?: boolean;
 }
 
 export interface Exercise {
