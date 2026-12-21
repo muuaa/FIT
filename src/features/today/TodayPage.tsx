@@ -35,6 +35,7 @@ import { SupplementManagerSheet } from '@/features/fuel/SupplementManagerSheet';
 import { WaterTracker } from '@/features/fuel/WaterTracker';
 import { WelcomeCard } from '@/features/onboarding/WelcomeCard';
 import { DayHero } from './DayHero';
+import { QuickAccess } from './QuickAccess';
 import { BodyweightQuick } from '@/features/progress/BodyweightQuick';
 import { useCardio } from '@/hooks/useCardio';
 import { useProfile } from '@/hooks/useProfile';
@@ -56,7 +57,6 @@ import { SleepToday } from '@/features/life/sleep';
 import { useUpdateProfile } from '@/hooks/useProfile';
 import { useToday } from '@/hooks/useToday';
 import { locale, t , tn} from '@/lib/i18n';
-import { SideBySide } from '@/features/us/Together';
 import { viewedName, whose } from '@/lib/people';
 
 /** A greeting that fits the actual time (late night is not "morning"). */
@@ -254,14 +254,19 @@ export function normalizeCards(cards: string[]): TodayCard[] {
   return [...new Set(out)];
 }
 
+/** Cards under Home's shortcuts. Home is quick access first: none unless you add them (missing = none). */
+export function homeCards(profile: Profile): TodayCard[] {
+  return normalizeCards(profile.home_cards ?? []);
+}
+
 /** Choose which cards Today shows, and their order. Used here and in Settings. */
 export function TodayCardsEditor() {
   const { data: profile } = useProfile();
   const update = useUpdateProfile();
   if (!profile) return null;
-  const shown = normalizeCards(profile.today_cards);
+  const shown = homeCards(profile);
   const hidden = ALL_CARDS.filter((c) => !shown.includes(c));
-  const save = (cards: TodayCard[]) => update.mutate({ today_cards: cards });
+  const save = (cards: TodayCard[]) => update.mutate({ home_cards: cards });
   const move = (i: number, d: -1 | 1) => {
     const next = [...shown];
     [next[i], next[i + d]] = [next[i + d], next[i]];
@@ -396,11 +401,10 @@ export function TodayPage() {
         <div className="space-y-3">
           <WelcomeCard />
           <DayHero />
-          {normalizeCards(profile.today_cards)
-            .map((c) => (
-              <Fragment key={c}>{cards[c]()}</Fragment>
-            ))}
-          <SideBySide />
+          <QuickAccess />
+          {homeCards(profile).map((c) => (
+            <Fragment key={c}>{cards[c]()}</Fragment>
+          ))}
           <Button block variant="ghost" onClick={() => setCustomize(true)}>
             <LayoutList size={16} /> {t('Customize this screen')}
           </Button>
@@ -408,8 +412,8 @@ export function TodayPage() {
       )}
       <FoodEntrySheet open={foodOpen} onClose={() => setFoodOpen(false)} date={date} initialTab="saved" />
       <SupplementManagerSheet open={suppOpen} onClose={() => setSuppOpen(false)} />
-      <Sheet open={customize} onClose={() => setCustomize(false)} title={t('Today screen')}>
-        <p className="mb-3 text-sm text-ink-3">{t('Pick the cards you want and put them in your order.')}</p>
+      <Sheet open={customize} onClose={() => setCustomize(false)} title={t('Home screen')}>
+        <p className="mb-3 text-sm text-ink-3">{t('Home shows your shortcuts. Add cards to show them under the shortcuts, in your order.')}</p>
         <TodayCardsEditor />
       </Sheet>
     </>
