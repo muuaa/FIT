@@ -32,9 +32,7 @@ function useLive(): Record<string, string> {
   const period = usePeriodToday(prayerDay);
   const todos = useTodosOfToday().filter((x) => !x.done).length;
   const habits = useHabitsCount();
-  const exact = useMoneySummary();
-  // A long amount ("JOD 285.95") is rounded to fit; the Expenses page has it to the last fils.
-  const spent = exact.length > 9 ? exact.replace(/[.]\d+/, '') : exact;
+  const spent = useMoneySummary(9);
   const partner = usePartnerStore((s) => s.partner);
   const { data: nights = [] } = useTable('sleep_logs');
   const { data: food = [] } = useFoodEntries(today);
