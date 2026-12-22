@@ -2,8 +2,8 @@ import { ArrowLeftRight, ChevronLeft, Eye, Loader2, Settings } from 'lucide-reac
 import { cn } from '@/lib/cn';
 import { usePartnerStore, viewMe, viewPartner } from '@/lib/partner';
 import { toast } from '@/stores/toastStore';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { useNow } from '@/hooks/useNow';
 import { formatClock } from '@/lib/format';
 import { t } from '@/lib/i18n';
@@ -176,7 +176,33 @@ function ViewingBanner() {
   );
 }
 
+// Where each page was scrolled to, so Back returns to the same spot.
+const scrolls = new Map<string, number>();
+
+/** A page you open starts at the top; Back puts you where you were. Opening the app starts at the top too. */
+function useScrollToTop() {
+  const { pathname } = useLocation();
+  const how = useNavigationType();
+  useEffect(() => {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  }, []);
+  // Layout effect: the old page stops recording before the new one can shrink the page and move the scroll.
+  useLayoutEffect(() => {
+    const y = how === 'POP' ? (scrolls.get(pathname) ?? 0) : 0;
+    window.scrollTo(0, y);
+    // Lists can still be loading: try again once they're on screen.
+    const id = window.setTimeout(() => y && window.scrollTo(0, y), 120);
+    const save = () => scrolls.set(pathname, window.scrollY);
+    window.addEventListener('scroll', save, { passive: true });
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener('scroll', save);
+    };
+  }, [pathname, how]);
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
+  useScrollToTop();
   useAutoHealthSync();
   useWidgetSync();
   useAutoPeriod();
