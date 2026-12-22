@@ -325,10 +325,15 @@ export function TodosPage({ asTab = false }: { asTab?: boolean }) {
   );
 }
 
-export function useTodosSummary(): string {
+/** Today's to-dos (with overdue ones), open ones first. */
+export function useTodosOfToday() {
   const today = useToday();
   const { todos, doneKeys } = useTodoData();
-  const items = todosFor(todos, doneKeys, today, today);
+  return todosFor(todos, doneKeys, today, today);
+}
+
+export function useTodosSummary(): string {
+  const items = useTodosOfToday();
   return items.length ? `${items.filter((i) => i.done).length}/${items.length}` : t('Clear');
 }
 

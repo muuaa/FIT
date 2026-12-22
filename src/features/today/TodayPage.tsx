@@ -34,13 +34,14 @@ import { SupplementChecklist } from '@/features/fuel/SupplementChecklist';
 import { SupplementManagerSheet } from '@/features/fuel/SupplementManagerSheet';
 import { WaterTracker } from '@/features/fuel/WaterTracker';
 import { WelcomeCard } from '@/features/onboarding/WelcomeCard';
-import { DayHero } from './DayHero';
+import { DayStrip } from './DayStrip';
+import { SkyBackdrop, SkyHero } from './SkyHero';
 import { QuickAccess } from './QuickAccess';
 import { BodyweightQuick } from '@/features/progress/BodyweightQuick';
 import { useCardio } from '@/hooks/useCardio';
 import { useProfile } from '@/hooks/useProfile';
 import { exercisesFor, useExercises, useStartWorkout, useTodaySessions } from '@/hooks/useWorkouts';
-import { parseISODate, todayISO } from '@/lib/date';
+import { todayISO } from '@/lib/date';
 import { formatClock } from '@/lib/format';
 import { dayLabel, dayTypeForDate, nextTrainingDay, splitOf } from '@/lib/split';
 import { weekdayShort } from '@/lib/date';
@@ -56,7 +57,7 @@ import { MoneyToday } from '@/features/life/money';
 import { SleepToday } from '@/features/life/sleep';
 import { useUpdateProfile } from '@/hooks/useProfile';
 import { useToday } from '@/hooks/useToday';
-import { locale, t , tn} from '@/lib/i18n';
+import { t, tn } from '@/lib/i18n';
 import { viewedName, whose } from '@/lib/people';
 
 /** A greeting that fits the actual time (late night is not "morning"). */
@@ -392,16 +393,15 @@ export function TodayPage() {
   };
   return (
     <>
-      <PageHeader
-        title={viewedName() ? t('{name}’s day', { name: viewedName()! }) : name ? `${hello}, ${name}` : hello}
-        subtitle={parseISODate(todayISO()).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}
-      />
+      <SkyBackdrop />
+      <PageHeader hero title={viewedName() ? t('{name}’s day', { name: viewedName()! }) : name || hello} subtitle={viewedName() || !name ? undefined : hello} />
       {!profile ? (
         <Spinner />
       ) : (
-        <div className="space-y-3">
+        <div className="relative space-y-3">
+          <SkyHero />
+          <DayStrip />
           <WelcomeCard />
-          <DayHero />
           <QuickAccess />
           {homeCards(profile).map((c) => (
             <Fragment key={c}>{cards[c]()}</Fragment>
