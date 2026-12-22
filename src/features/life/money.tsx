@@ -125,7 +125,7 @@ export function MoneyToday() {
   const monthRows = all.filter((e) => cycleOf(e.date, start) === month);
   return (
     <div>
-      <div className="mb-2 flex items-end justify-between gap-2">
+      <Link to="/life/money" className="press mb-2 flex items-end justify-between gap-2 rounded-xl">
         <div>
           <div className="tabular text-2xl font-bold">{money(spentToday, currency)}</div>
           <div className="text-xs text-ink-3">{t('today')}</div>
@@ -134,7 +134,7 @@ export function MoneyToday() {
           <div className="tabular text-sm font-semibold">{money(spentMonth, currency)}</div>
           <div className="text-xs text-ink-3">{budget ? t('of {budget} this month', { budget: money(budget, currency) }) : t('this month')}</div>
         </div>
-      </div>
+      </Link>
       {budget > 0 && <ProgressBar value={spentMonth} max={budget} accent={spentMonth > budget ? 'var(--color-danger)' : ACCENT} className="mb-3" />}
       {me && partner && spentMonth > 0 && (
         <div className="mb-3 flex flex-wrap justify-end gap-x-3 gap-y-0.5 text-xs">
@@ -199,7 +199,7 @@ export function MoneyPage() {
   return (
     <>
       <PageHeader
-        title={t('Money')}
+        title={t('Expenses')}
         back="/life"
         right={
           <IconButton label={t('Add expense')} onClick={() => setOpen(true)}>

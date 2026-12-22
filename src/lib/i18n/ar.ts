@@ -1264,4 +1264,5 @@ export const AR: Record<string, string> = {
   "{spent} today": "{spent} اليوم",
   "My money month starts on": "يبدأ شهري المالي في",
   "Just for you, e.g. your payday. Your spending and the budget count from this day to the day before it next month.": "لك أنت فقط، مثل يوم الراتب. يُحسب إنفاقك والميزانية من هذا اليوم حتى اليوم الذي يسبقه في الشهر التالي.",
+  "Open expenses": "فتح المصاريف",
 };

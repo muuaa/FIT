@@ -111,7 +111,8 @@ export function BottomNav() {
       <nav className="pb-safe pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 lg:hidden">
         <ul
           className="glass-strong pointer-events-auto mx-auto mb-2 grid h-[66px] max-w-lg items-center rounded-[26px] px-1 md:mb-4 md:max-w-xl"
-          style={{ gridTemplateColumns: `repeat(${slots.length}, minmax(0, 1fr))` }}
+          // Solid, so the page never reads through the labels (some phones don't blur behind it).
+          style={{ gridTemplateColumns: `repeat(${slots.length}, minmax(0, 1fr))`, background: 'var(--color-surface-2)' }}
         >
           {slots.map((slot) => {
             if (slot === '+')
@@ -213,7 +214,7 @@ const SHORTCUTS: Record<string, { to: string; label: string; icon: LucideIcon }[
   '/us': [{ to: '/life/lists', label: 'Shared lists', icon: ListChecks }],
   '/life': [
     { to: '/life/habits', label: 'Habits', icon: Flame },
-    { to: '/life/money', label: 'Money', icon: Wallet },
+    { to: '/life/money', label: 'Expenses', icon: Wallet },
     { to: '/life/journal', label: 'Journal', icon: BookOpen },
     { to: '/life/notes', label: 'Notes', icon: StickyNote },
   ],
