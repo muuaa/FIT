@@ -1,4 +1,4 @@
-import { Check, ChevronDown, SlidersHorizontal } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Plus, SlidersHorizontal } from 'lucide-react';
 import { sendActivity } from '@/lib/activity';
 import { useMemo, useState } from 'react';
 import { Sheet } from '@/components/ui/Sheet';
@@ -30,6 +30,8 @@ interface Item {
   label: string;
   done: boolean;
   accent: string;
+  /** What tapping it does: ticks it here, adds a glass of water, or opens the page where it's done. */
+  does?: 'add' | 'open';
   act: () => void;
 }
 
@@ -65,6 +67,7 @@ function useDayItems(): Item[] {
         label: t('{day} workout', { day: dayLabel(scheduled) }),
         done: sessions.length > 0,
         accent: 'var(--color-lift)',
+        does: 'open',
         act: () => navigate('/train'),
       });
     const target = profile?.water_target_ml ?? 4000;
@@ -74,6 +77,7 @@ function useDayItems(): Item[] {
       label: ml >= target ? t('Water goal reached') : t('Drink {l} L more', { l: ((target - ml) / 1000).toFixed(1) }),
       done: ml >= target,
       accent: 'var(--color-water)',
+      does: 'add',
       act: () => setWater.mutate(ml + (profile?.water_step_ml ?? 250)),
     });
     const active = supps.filter((s) => s.active);
@@ -84,6 +88,7 @@ function useDayItems(): Item[] {
         label: t('Supplements ({done}/{total})', { done: active.filter((s) => taken.includes(s.id)).length, total: active.length }),
         done: active.every((s) => taken.includes(s.id)),
         accent: 'var(--color-supp)',
+        does: 'open',
         act: () => navigate('/fuel'),
       });
     const logged = new Set(habitLogs.filter((l) => l.date === today).map((l) => l.habit_id));
@@ -108,11 +113,13 @@ function useDayItems(): Item[] {
         label: `${r.emoji} ${r.name} (${doneSteps}/${r.steps.length})`,
         done: r.steps.length > 0 && doneSteps >= r.steps.length,
         accent: 'var(--color-sleep)',
+        does: 'open',
         act: () => navigate('/plan'),
       });
     }
     for (const b of bills.filter((x) => daysUntil(x.next_due, today) <= 0))
-      out.push({ kind: 'bills', key: `b-${b.id}`, label: t('Pay {name}', { name: `${b.emoji} ${b.name}` }), done: false, accent: 'var(--color-money)', act: () => navigate('/life/bills') });
+      out.push({ kind: 'bills', key: `b-${b.id}`, label: t('Pay {name}', { name: `${b.emoji} ${b.name}` }), done: false, accent: 'var(--color-money)', does: 'open',
+        act: () => navigate('/life/bills') });
     const meId = me?.id ?? 'me';
     for (const c of chores) {
       const st = choreStatus(c, today, meId, partner?.id ?? null);
@@ -176,65 +183,74 @@ function DayHeroSettings({ open, onClose }: { open: boolean; onClose: () => void
   );
 }
 
-/** Today's list in one line under the sky: how much is done and what's next. Tap to open the rest. */
+/** The round button at the end of an item: tick, add, or open. */
+function Act({ item }: { item: Item }) {
+  return (
+    <button
+      type="button"
+      aria-label={item.label}
+      onClick={() => {
+        tick();
+        item.act();
+      }}
+      className="press grid size-11 shrink-0 place-items-center"
+    >
+      <span className="grid size-8 place-items-center rounded-full border-2" style={{ borderColor: item.accent, color: item.accent }}>
+        {item.does === 'add' ? <Plus size={16} strokeWidth={3} /> : item.does === 'open' ? <ChevronRight size={16} strokeWidth={3} className="rtl:-scale-x-100" /> : null}
+      </span>
+    </button>
+  );
+}
+
+/** Today's list under the sky: how much is done and what's next. Tap it to open the rest. */
 export function DayStrip() {
   const items = useDayItems();
   const [settings, setSettings] = useState(false);
   const [open, setOpen] = useState(false);
   const done = items.filter((i) => i.done).length;
   const left = items.filter((i) => !i.done);
-  const row = (i: Item) => (
-    <button
-      key={i.key}
-      type="button"
-      onClick={() => {
-        tick();
-        i.act();
-      }}
-      className="press flex min-h-11 w-full min-w-0 items-center gap-3 text-start"
-    >
-      <span className="size-6 shrink-0 rounded-full border-2" style={{ borderColor: i.accent }} />
-      <span className="min-w-0 flex-1 truncate text-[16px] font-medium">{i.label}</span>
-    </button>
-  );
   return (
-    <section aria-label={t('Next up')}>
-      <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1">
-          {left.length ? (
-            row(left[0])
-          ) : (
-            <p className="flex min-h-11 items-center gap-3 text-[16px] font-medium">
-              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-accent text-bg">
-                <Check size={14} strokeWidth={3} />
-              </span>
-              <span className="truncate">{items.length ? t('All done. Nice work!') : t('Nothing on today’s list')}</span>
-            </p>
-          )}
-        </div>
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-label={t('{done} of {total} done', { done, total: items.length })}
-          onClick={() => setOpen(!open)}
-          className="press flex h-11 shrink-0 items-center gap-1.5 ps-2 text-ink-2"
-        >
-          <Ring value={done} max={Math.max(1, items.length)} accent="var(--color-accent)" size={36} stroke={4}>
-            <span className="tabular text-[12px] font-bold leading-none text-ink">{left.length}</span>
+    <section aria-label={t('Next up')} className="home-glass animate-page rounded-[24px] py-2.5 ps-3 pe-2">
+      <div className="flex items-center gap-1">
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="press flex min-h-12 min-w-0 flex-1 items-center gap-3 text-start">
+          <Ring value={done} max={Math.max(1, items.length)} accent="#fff" track="rgb(255 255 255 / 0.16)" size={48} stroke={5}>
+            <span className="tabular text-[14px] font-bold leading-none text-ink">
+              {done}/{items.length}
+            </span>
           </Ring>
-          <ChevronDown size={18} className={cn('transition-transform duration-200', open && 'rotate-180')} />
+          <span className="min-w-0">
+            <span className="block truncate text-[16.5px] font-semibold leading-tight tracking-[-0.01em]">
+              {left.length ? left[0].label : items.length ? t('All done. Nice work!') : t('Nothing on today’s list')}
+            </span>
+            <span className="mt-0.5 flex items-center gap-1 text-[13px] text-ink/75">
+              {left.length > 1 ? t('{n} more today', { n: left.length - 1 }) : left.length ? t('Last one today') : t('Choose what counts')}
+              <ChevronDown size={14} className={cn('transition-transform duration-200', open && 'rotate-180')} />
+            </span>
+          </span>
         </button>
+        {left[0] ? (
+          <Act key={left[0].key} item={left[0]} />
+        ) : items.length ? (
+          <span className="animate-pop me-1.5 grid size-8 shrink-0 place-items-center rounded-full bg-white text-bg">
+            <Check size={17} strokeWidth={3} />
+          </span>
+        ) : null}
       </div>
       {open && (
-        <div className="animate-page pb-2">
-          {left.slice(1).map(row)}
+        <div className="animate-page mt-1.5 border-t border-white/10 pt-1.5">
+          {left.slice(1).map((i) => (
+            <div key={i.key} className="flex min-h-11 items-center gap-3">
+              <span className="min-w-0 flex-1 truncate ps-1 text-[15.5px]">{i.label}</span>
+              <Act item={i} />
+            </div>
+          ))}
           <button
             type="button"
             aria-label={t('Customize your day')}
             onClick={() => setSettings(true)}
-            className="press flex min-h-11 items-center gap-3 text-[14px] font-semibold text-accent"
+            className="press flex min-h-11 items-center gap-2 ps-1 text-[14px] font-semibold text-ink/80"
           >
-            <SlidersHorizontal size={17} className="mx-[3.5px]" /> {t('Choose what counts')}
+            <SlidersHorizontal size={16} /> {t('Choose what counts')}
           </button>
         </div>
       )}

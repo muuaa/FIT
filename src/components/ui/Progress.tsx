@@ -24,6 +24,7 @@ export function Ring({
   value,
   max,
   accent,
+  track = 'var(--color-surface-3)',
   size = 112,
   stroke = 10,
   children,
@@ -31,6 +32,8 @@ export function Ring({
   value: number;
   max: number;
   accent: string;
+  /** The unfilled part. */
+  track?: string;
   size?: number;
   stroke?: number;
   children?: ReactNode;
@@ -41,7 +44,7 @@ export function Ring({
   return (
     <div className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-surface-3)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}

@@ -324,9 +324,12 @@ export function MoneyPage() {
   );
 }
 
-export function useMoneySummary(): string {
+/** Spent today. With `max`, an amount longer than that many characters is rounded to whole units. */
+export function useMoneySummary(max?: number): string {
   const today = useToday();
   const { data: all = [] } = useTable('expenses');
   const home = useHomeSettings();
-  return money(sumAmount(all.filter((e) => e.date === today)), home.currency);
+  const sum = sumAmount(all.filter((e) => e.date === today));
+  const exact = money(sum, home.currency);
+  return max && exact.length > max ? money(Math.round(sum), home.currency) : exact;
 }
