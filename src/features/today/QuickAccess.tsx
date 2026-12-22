@@ -179,10 +179,16 @@ export function QuickAccess() {
             key={to}
             to={to}
             className={cn('home-block press flex min-w-0 flex-col justify-between overflow-hidden rounded-[22px] px-3.5 py-2.5', alone ? 'col-span-12' : wide ? 'col-span-7' : 'col-span-5')}
-            style={{ background: color, color: INK, animationDelay: `${60 + i * 35}ms` }}
+            style={{
+              // The same finish as the app's icon tiles: lit from the top corner, with a soft glow of its own colour.
+              background: `linear-gradient(145deg, color-mix(in oklab, ${color} 62%, white), ${color} 65%)`,
+              boxShadow: `0 12px 22px -12px ${color}, inset 0 1px 0 rgb(255 255 255 / 0.5)`,
+              color: INK,
+              animationDelay: `${60 + i * 35}ms`,
+            }}
           >
             <span className="flex items-center gap-1.5">
-              <Icon size={16} strokeWidth={2.5} className="shrink-0" />
+              <Icon size={20} strokeWidth={2.2} className="-my-0.5 -ms-0.5 shrink-0" />
               <span className="truncate text-[14px] font-semibold leading-[1.15]">{label}</span>
             </span>
             <span className="flex items-end justify-between gap-2">
