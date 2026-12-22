@@ -595,10 +595,16 @@ export function HabitsPage() {
 }
 
 /** Small summary for the Life hub tile. */
-export function useHabitsSummary(): string {
+/** Habits due today: how many, how many are done, and how many you keep at all. */
+export function useHabitsCount() {
   const today = useToday();
   const { active, doneBy } = useHabits();
   const due = active.filter((h) => habitDueOn(h, today));
-  if (!due.length) return active.length ? t('Nothing due') : t('Set up');
-  return `${due.filter((h) => doneBy.get(h.id)?.has(today)).length}/${due.length}`;
+  return { active: active.length, due: due.length, done: due.filter((h) => doneBy.get(h.id)?.has(today)).length };
+}
+
+export function useHabitsSummary(): string {
+  const { active, due, done } = useHabitsCount();
+  if (!due) return active ? t('Nothing due') : t('Set up');
+  return `${done}/${due}`;
 }

@@ -62,12 +62,15 @@ export function PageHeader({
   subtitle,
   right,
   back,
+  hero,
 }: {
   title: string;
   subtitle?: string;
   right?: ReactNode;
   /** Path for a back button (module pages inside a tab). */
   back?: string;
+  /** The page opens on its own full-width picture (Home): the title sits in the bar, with no large title. */
+  hero?: boolean;
 }) {
   const active = useActiveWorkout();
   const navigate = useNavigate();
@@ -93,8 +96,9 @@ export function PageHeader({
               <ChevronLeft size={26} className="rtl:-scale-x-100" />
             </button>
           )}
-          <div className={cn('min-w-0 flex-1 transition-all duration-300', compact ? 'opacity-100' : 'translate-y-1 opacity-0')}>
-            <div className="truncate text-[17px] font-semibold tracking-tight">{title}</div>
+          <div className={cn('min-w-0 flex-1 transition-all duration-300', compact || hero ? 'opacity-100' : 'translate-y-1 opacity-0')} {...(hero ? longPress : {})}>
+            {hero && subtitle && <div className="truncate text-[13px] font-medium leading-tight text-white/85">{subtitle}</div>}
+            <div className={cn('truncate text-[17px] font-semibold tracking-tight', hero && 'select-none leading-tight')}>{title}</div>
           </div>
           {active && (
             <button
@@ -113,12 +117,12 @@ export function PageHeader({
           {right}
           <HideButton />
           <PersonSwitch />
-          <Link to="/settings" aria-label={t('Settings')} className="press grid size-10 place-items-center rounded-full text-ink-2">
+          <Link to="/settings" aria-label={t('Settings')} className={cn('press grid size-10 place-items-center rounded-full', hero && !scrolled ? 'text-white' : 'text-ink-2')}>
             <Settings size={21} />
           </Link>
         </div>
       </header>
-      {!back && (
+      {!back && !hero && (
         <div className="animate-page mb-5 mt-1">
           {subtitle && <p className="text-[13px] font-medium uppercase tracking-[0.08em] text-ink-3">{subtitle}</p>}
           <h1 className="select-none text-[34px] font-bold leading-[1.1] tracking-[-0.02em]" {...longPress}>

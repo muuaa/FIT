@@ -209,6 +209,34 @@
   animation: pop-in 260ms var(--ease-spring) both;
 }
 
+/* Home's sky: the day's path draws itself, then the sun comes up to where it is now. */
+@keyframes sky-draw {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+@utility sky-draw {
+  animation: sky-draw 700ms var(--ease-spring) both;
+}
+@keyframes sky-rise {
+  from {
+    opacity: 0;
+    transform: translateY(46px);
+  }
+}
+@utility sky-rise {
+  animation: sky-rise 900ms var(--ease-spring) both;
+}
+/* Home's colour blocks: tall enough to fill the screen, never taller than they need. */
+@utility home-block {
+  min-height: clamp(80px, calc((74svh - 255px) / 4), 116px);
+  animation: page-in 380ms var(--ease-spring) both;
+}
+@utility sky-label {
+  text-shadow: 0 1px 5px rgb(10 10 35 / 0.55);
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar {

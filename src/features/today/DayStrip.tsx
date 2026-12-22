@@ -1,10 +1,4 @@
-import { Check, ChevronRight, Moon, SlidersHorizontal, Sparkles } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { usePrayerTimes, clock, inText } from '@/features/islam/PrayerTimes';
-import { useGoesToJumuah } from '@/features/islam/jumuah';
-import { onPeriodOn } from '@/lib/cycle';
-import { PRAYERS } from '@/lib/islam';
-import { parseISODate } from '@/lib/date';
+import { Check, ChevronDown, SlidersHorizontal } from 'lucide-react';
 import { sendActivity } from '@/lib/activity';
 import { useMemo, useState } from 'react';
 import { Sheet } from '@/components/ui/Sheet';
@@ -16,7 +10,7 @@ import { Ring } from '@/components/ui/Progress';
 import { useProfile } from '@/hooks/useProfile';
 import { useSupplementLogs, useSupplements } from '@/hooks/useSupplements';
 import { useTable, useTableActions } from '@/hooks/useTable';
-import { usePrayerDay, useToday } from '@/hooks/useToday';
+import { useToday } from '@/hooks/useToday';
 import { useHabitToIslam } from '@/hooks/useIslamHabitSync';
 import { useSetWater, useWater } from '@/hooks/useWater';
 import { useTodaySessions } from '@/hooks/useWorkouts';
@@ -182,111 +176,69 @@ function DayHeroSettings({ open, onClose }: { open: boolean; onClose: () => void
   );
 }
 
-/** The next prayer, for the hero's prayer line (none without prayer times, or on period days). */
-function useNextPrayer() {
-  const day = usePrayerDay();
-  const { next } = usePrayerTimes(day);
-  const { data: profile } = useProfile();
-  const { data: periods = [] } = useTable('period_days');
-  const { data: cycle = [] } = useTable('cycle_days');
-  const jumuah = useGoesToJumuah() && parseISODate(day).getDay() === 5;
-  if (!next) return null;
-  if (onPeriodOn(periods.map((r) => r.date), cycle.filter((c) => c.ended).map((c) => c.date), day, profile?.period_len)) return null;
-  const p = PRAYERS.find((x) => x.key === next.key);
-  return { ...next, label: jumuah && next.key === 'dhuhr' ? t('Jumu’ah') : t(p?.label ?? next.label) };
-}
-
-export function DayHero() {
-  const prayer = useNextPrayer();
+/** Today's list in one line under the sky: how much is done and what's next. Tap to open the rest. */
+export function DayStrip() {
   const items = useDayItems();
   const [settings, setSettings] = useState(false);
-  const [showAll, setShowAll] = useState(false);
+  const [open, setOpen] = useState(false);
   const done = items.filter((i) => i.done).length;
-  const pct = items.length ? Math.round((done / items.length) * 100) : 0;
   const left = items.filter((i) => !i.done);
-  const next = showAll ? left : left.slice(0, 2);
-  return (
-    <section
-      className="animate-page relative overflow-hidden rounded-[28px] border border-white/[0.09] p-4 shadow-[0_18px_40px_-24px_rgb(0_0_0/0.8)]"
-      style={{ background: 'linear-gradient(160deg, #221d45 0%, #1a1a33 100%)' }}
+  const row = (i: Item) => (
+    <button
+      key={i.key}
+      type="button"
+      onClick={() => {
+        tick();
+        i.act();
+      }}
+      className="press flex min-h-11 w-full min-w-0 items-center gap-3 text-start"
     >
-      <div
-        className="pointer-events-none absolute -inset-16"
-        style={{ background: 'radial-gradient(50% 50% at 20% 25%, color-mix(in oklab, var(--color-accent) 30%, transparent), transparent 70%)' }}
-      />
-      <button
-        type="button"
-        aria-label={t('Customize your day')}
-        onClick={() => setSettings(true)}
-        className="press absolute end-3 top-3 z-10 grid size-9 place-items-center rounded-full text-ink-3 active:bg-white/[0.06]"
-      >
-        <SlidersHorizontal size={17} />
-      </button>
-      <DayHeroSettings open={settings} onClose={() => setSettings(false)} />
-      <div className="relative flex items-center gap-3.5 pe-8">
-        <Ring value={done} max={Math.max(1, items.length)} accent="var(--color-accent)" size={58} stroke={7}>
-          <div className="tabular text-[16px] font-bold leading-none tracking-tight">{pct}%</div>
-        </Ring>
+      <span className="size-6 shrink-0 rounded-full border-2" style={{ borderColor: i.accent }} />
+      <span className="min-w-0 flex-1 truncate text-[16px] font-medium">{i.label}</span>
+    </button>
+  );
+  return (
+    <section aria-label={t('Next up')}>
+      <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
-          <div className="text-[17px] font-semibold leading-tight tracking-tight">
-            {items.length === 0
-              ? t('A blank page')
-              : done === items.length
-                ? t('All done. Nice work!')
-                : t('{done} of {total} done', { done, total: items.length })}
-          </div>
-          <p className="mt-0.5 text-[13px] text-ink-2">
-            {items.length === 0
-              ? t('Add habits or routines and they’ll show up here.')
-              : done === items.length
-                ? t('Enjoy the rest of your day.')
-                : t('{n} left for today', { n: items.length - done })}
-          </p>
-        </div>
-      </div>
-      {prayer && (
-        <Link
-          to="/islam"
-          className="press relative mt-3 flex items-center gap-2.5 rounded-2xl bg-islam/[0.1] px-3 py-2 ring-1 ring-islam/25"
-        >
-          <Moon size={17} className="shrink-0 text-islam" aria-hidden />
-          <span className="min-w-0 flex-1 truncate text-[14.5px] font-semibold">{t('{prayer} in {in}', { prayer: prayer.label, in: inText(prayer.inMin) })}</span>
-          <span className="tabular shrink-0 text-[13px] text-ink-2">{clock(prayer.at)}</span>
-          <ChevronRight size={16} className="shrink-0 text-ink-3 rtl:-scale-x-100" />
-        </Link>
-      )}
-      {next.length > 0 && (
-        <div className="relative mt-3">
-          <div className="mb-0.5 flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">
-            <Sparkles size={12} className="text-accent" /> {t('Next up')}
-          </div>
-          <ul className="divide-y divide-white/[0.06]">
-            {next.map((i) => (
-              <li key={i.key}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    tick();
-                    i.act();
-                  }}
-                  className="press flex min-h-11 w-full items-center gap-3 py-1.5 text-start"
-                >
-                  <span className={cn('grid size-6 shrink-0 place-items-center rounded-full border-2')} style={{ borderColor: i.accent }}>
-                    {i.done && <Check size={13} strokeWidth={3} />}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate text-[15px]">{i.label}</span>
-                  <ChevronRight size={16} className="shrink-0 text-ink-3 rtl:-scale-x-100" />
-                </button>
-              </li>
-            ))}
-          </ul>
-          {items.length - done > next.length && (
-            <button type="button" onClick={() => setShowAll(true)} className="mt-1 min-h-8 text-xs font-semibold text-accent">
-              {t('+{n} more', { n: items.length - done - next.length })}
-            </button>
+          {left.length ? (
+            row(left[0])
+          ) : (
+            <p className="flex min-h-11 items-center gap-3 text-[16px] font-medium">
+              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-accent text-bg">
+                <Check size={14} strokeWidth={3} />
+              </span>
+              <span className="truncate">{items.length ? t('All done. Nice work!') : t('Nothing on today’s list')}</span>
+            </p>
           )}
         </div>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-label={t('{done} of {total} done', { done, total: items.length })}
+          onClick={() => setOpen(!open)}
+          className="press flex h-11 shrink-0 items-center gap-1.5 ps-2 text-ink-2"
+        >
+          <Ring value={done} max={Math.max(1, items.length)} accent="var(--color-accent)" size={36} stroke={4}>
+            <span className="tabular text-[12px] font-bold leading-none text-ink">{left.length}</span>
+          </Ring>
+          <ChevronDown size={18} className={cn('transition-transform duration-200', open && 'rotate-180')} />
+        </button>
+      </div>
+      {open && (
+        <div className="animate-page pb-2">
+          {left.slice(1).map(row)}
+          <button
+            type="button"
+            aria-label={t('Customize your day')}
+            onClick={() => setSettings(true)}
+            className="press flex min-h-11 items-center gap-3 text-[14px] font-semibold text-accent"
+          >
+            <SlidersHorizontal size={17} className="mx-[3.5px]" /> {t('Choose what counts')}
+          </button>
+        </div>
       )}
+      <DayHeroSettings open={settings} onClose={() => setSettings(false)} />
     </section>
   );
 }
