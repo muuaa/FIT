@@ -58,4 +58,18 @@ test('Home shortcuts, hiding and your own money month', async (browser, c) => {
   v = await monthBtn(page).innerText();
   c.ok(/Day 20/.test(v), `Bana couldn’t change her month start: ${v}`);
   await ctx.close();
+
+  // Scrolled down on Home, a page you open starts at the top, and Back returns to the same spot (short screen, so both pages scroll).
+  ({ ctx, page } = await open(browser, MUSTAFA, richSeed(), '/', { viewport: { width: 390, height: 420 } }));
+  await page.locator('main a[href$="/life/money"]').first().scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  const homeY = await page.evaluate(() => window.scrollY);
+  c.ok(homeY > 100, `Home didn’t scroll (${homeY})`);
+  await page.locator('main a[href$="/life/money"]').first().click();
+  await page.waitForTimeout(800);
+  c.ok((await page.evaluate(() => window.scrollY)) === 0, 'Expenses opened scrolled down, not at the top');
+  await page.goBack();
+  await page.waitForTimeout(800);
+  c.ok(Math.abs((await page.evaluate(() => window.scrollY)) - homeY) < 5, 'Back didn’t return to where Home was');
+  await ctx.close();
 });
