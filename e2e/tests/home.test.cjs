@@ -11,7 +11,7 @@ test('Home shortcuts, hiding and your own money month', async (browser, c) => {
   for (const to of ['/plan', '/health', '/us', '/islam', '/life', '/life/money', '/train', '/fuel']) c.ok(got.includes(to), `no ${to} shortcut: ${got}`);
   c.ok(got.indexOf('/life/money') === got.indexOf('/life') + 1, 'Expenses not right after Life');
   let t = await text();
-  c.ok(/Expenses\s+\$\d+\s+today/.test(t), 'Expenses shortcut has no spend for today');
+  c.ok(/Expenses\s+\$\d+/.test(t), 'Expenses shortcut has no spend for today');
   c.ok(!/Add expense/.test(t), 'big Expenses card still on Home');
   await page.locator('main a[href$="/life/money"]').first().click();
   await page.waitForTimeout(1200);

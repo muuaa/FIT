@@ -3,7 +3,7 @@
  * it is now on the day's path, and each prayer is a point on it: Dhuhr at the top, Maghrib on the horizon.
  */
 import { Check, ChevronRight, MapPin } from 'lucide-react';
-import type { CSSProperties } from 'react';
+import { useEffect, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { useTabs } from '@/components/layout/BottomNav';
 import { useIslamDay, usePeriodToday } from '@/features/islam/IslamPage';
@@ -20,7 +20,7 @@ import type { Times } from '@/lib/prayerTimes';
 import { skyAt, sunHeight } from './sky';
 
 /** Height of the sun's path, and where the horizon crosses it (shared by the backdrop and the points). */
-const ARC = 'clamp(128px, calc(26svh - 60px), 210px)';
+const ARC = 'clamp(140px, calc(24svh - 12px), 216px)';
 const HORIZON = 0.66;
 /** Header (56px) + headline (76px) above the path. */
 const ABOVE = 132;
@@ -169,8 +169,15 @@ export function SkyBackdrop() {
   const now = new Date();
   const times = pt.times ?? ordinaryDay();
   const sky = skyAt(now, times);
+  // The header takes the same colour once you scroll.
+  useEffect(() => {
+    document.documentElement.style.setProperty('--home-ground', sky.near);
+  }, [sky.near]);
   const top = `(env(safe-area-inset-top) + ${ABOVE}px + var(--arc) * ${HORIZON})`;
   return (
+    <>
+      {/* The ground the whole page stands on: the land of this hour, a little darker towards the bottom. */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 lg:start-64" style={{ background: `linear-gradient(180deg, ${sky.near} 45%, color-mix(in oklab, ${sky.near} 55%, var(--color-bg)))` }} />
     <div
       aria-hidden
       className="pointer-events-none absolute inset-x-0 top-0 overflow-hidden lg:start-64"
@@ -189,17 +196,12 @@ export function SkyBackdrop() {
         )}
       </div>
       <div className="absolute inset-x-0 bottom-0" style={{ top: `calc${top}` }}>
-        <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${sky.land}, var(--color-bg) 82%)` }} />
+        <div className="absolute inset-0" style={{ background: sky.land }} />
         <svg viewBox="0 0 360 100" preserveAspectRatio="none" className="absolute inset-0 size-full">
-          <defs>
-            <linearGradient id="sky-near" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor={sky.near} />
-              <stop offset="0.8" stopColor="var(--color-bg)" />
-            </linearGradient>
-          </defs>
-          <path d="M0 26C50 4 108 20 168 30S292 8 360 22V100H0Z" fill="url(#sky-near)" />
+          <path d="M0 26C50 4 108 20 168 30S292 8 360 22V100H0Z" fill={sky.near} />
         </svg>
       </div>
     </div>
+    </>
   );
 }

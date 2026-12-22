@@ -1281,4 +1281,10 @@ export const AR: Record<string, string> = {
   "prayers today": "صلوات اليوم",
   "today’s workout": "تمرين اليوم",
   "no workout": "لا تمرين",
+  "{n} more today": "{n} أخرى اليوم",
+  "Last one today": "الأخيرة اليوم",
+  "{done} of {of}": "{done} من {of}",
+  "{n} kcal": "{n} سعرة",
+  "{n} to-do": "مهمة واحدة",
+  "{n} to-dos": "{n} مهام",
 };

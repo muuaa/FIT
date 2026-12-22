@@ -406,7 +406,7 @@ export function TodayPage() {
           {homeCards(profile).map((c) => (
             <Fragment key={c}>{cards[c]()}</Fragment>
           ))}
-          <Button block variant="ghost" onClick={() => setCustomize(true)}>
+          <Button block variant="ghost" className="mt-7" onClick={() => setCustomize(true)}>
             <LayoutList size={16} /> {t('Customize this screen')}
           </Button>
         </div>
