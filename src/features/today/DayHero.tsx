@@ -204,10 +204,10 @@ export function DayHero() {
   const done = items.filter((i) => i.done).length;
   const pct = items.length ? Math.round((done / items.length) * 100) : 0;
   const left = items.filter((i) => !i.done);
-  const next = showAll ? left : left.slice(0, 4);
+  const next = showAll ? left : left.slice(0, 2);
   return (
     <section
-      className="animate-page relative overflow-hidden rounded-[30px] border border-white/[0.09] p-5 shadow-[0_18px_40px_-24px_rgb(0_0_0/0.8)]"
+      className="animate-page relative overflow-hidden rounded-[28px] border border-white/[0.09] p-4 shadow-[0_18px_40px_-24px_rgb(0_0_0/0.8)]"
       style={{ background: 'linear-gradient(160deg, #221d45 0%, #1a1a33 100%)' }}
     >
       <div
@@ -223,19 +223,19 @@ export function DayHero() {
         <SlidersHorizontal size={17} />
       </button>
       <DayHeroSettings open={settings} onClose={() => setSettings(false)} />
-      <div className="relative flex items-center gap-4 pe-8">
-        <Ring value={done} max={Math.max(1, items.length)} accent="var(--color-accent)" size={84} stroke={9}>
-          <div className="tabular text-[22px] font-bold leading-none tracking-tight">{pct}%</div>
+      <div className="relative flex items-center gap-3.5 pe-8">
+        <Ring value={done} max={Math.max(1, items.length)} accent="var(--color-accent)" size={58} stroke={7}>
+          <div className="tabular text-[16px] font-bold leading-none tracking-tight">{pct}%</div>
         </Ring>
         <div className="min-w-0 flex-1">
-          <div className="text-[19px] font-semibold leading-tight tracking-tight">
+          <div className="text-[17px] font-semibold leading-tight tracking-tight">
             {items.length === 0
               ? t('A blank page')
               : done === items.length
                 ? t('All done. Nice work!')
                 : t('{done} of {total} done', { done, total: items.length })}
           </div>
-          <p className="mt-1 text-[13.5px] text-ink-2">
+          <p className="mt-0.5 text-[13px] text-ink-2">
             {items.length === 0
               ? t('Add habits or routines and they’ll show up here.')
               : done === items.length
@@ -247,7 +247,7 @@ export function DayHero() {
       {prayer && (
         <Link
           to="/islam"
-          className="press relative mt-4 flex items-center gap-2.5 rounded-2xl bg-islam/[0.1] px-3 py-2.5 ring-1 ring-islam/25"
+          className="press relative mt-3 flex items-center gap-2.5 rounded-2xl bg-islam/[0.1] px-3 py-2 ring-1 ring-islam/25"
         >
           <Moon size={17} className="shrink-0 text-islam" aria-hidden />
           <span className="min-w-0 flex-1 truncate text-[14.5px] font-semibold">{t('{prayer} in {in}', { prayer: prayer.label, in: inText(prayer.inMin) })}</span>
@@ -256,7 +256,7 @@ export function DayHero() {
         </Link>
       )}
       {next.length > 0 && (
-        <div className="relative mt-4">
+        <div className="relative mt-3">
           <div className="mb-0.5 flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">
             <Sparkles size={12} className="text-accent" /> {t('Next up')}
           </div>
@@ -269,19 +269,19 @@ export function DayHero() {
                     tick();
                     i.act();
                   }}
-                  className="press flex min-h-12 w-full items-center gap-3 py-2 text-start"
+                  className="press flex min-h-11 w-full items-center gap-3 py-1.5 text-start"
                 >
                   <span className={cn('grid size-6 shrink-0 place-items-center rounded-full border-2')} style={{ borderColor: i.accent }}>
                     {i.done && <Check size={13} strokeWidth={3} />}
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-[15.5px]">{i.label}</span>
+                  <span className="min-w-0 flex-1 truncate text-[15px]">{i.label}</span>
                   <ChevronRight size={16} className="shrink-0 text-ink-3 rtl:-scale-x-100" />
                 </button>
               </li>
             ))}
           </ul>
           {items.length - done > next.length && (
-            <button type="button" onClick={() => setShowAll(true)} className="mt-2 text-xs font-semibold text-accent">
+            <button type="button" onClick={() => setShowAll(true)} className="mt-1 min-h-8 text-xs font-semibold text-accent">
               {t('+{n} more', { n: items.length - done - next.length })}
             </button>
           )}

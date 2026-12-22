@@ -16,6 +16,17 @@ test('Home shortcuts, hiding and your own money month', async (browser, c) => {
   await page.locator('main a[href$="/life/money"]').first().click();
   await page.waitForTimeout(1200);
   c.ok(/\/life\/money$/.test(new URL(page.url()).pathname), 'Expenses shortcut doesn’t open Money');
+  t = await page.locator('body').innerText();
+  c.ok(/^\s*Expenses/.test(t.split('\n').filter((l) => l.trim()).join('\n')), 'Expenses page isn’t titled Expenses');
+  c.ok(/Spent/.test(t), 'Expenses page has no Spent summary');
+  // Life's Expenses card opens the same page from its numbers; Us has no second money card.
+  await page.goBack(); await page.waitForTimeout(800);
+  await page.goto(page.url().replace(/\/[^/]*$/, '/life')); await page.waitForTimeout(2500);
+  await page.locator('main a[href$="/life/money"]', { hasText: 'today' }).first().click();
+  await page.waitForTimeout(1200);
+  c.ok(/\/life\/money$/.test(new URL(page.url()).pathname), 'Life’s Expenses card doesn’t open the page');
+  await page.goto(page.url().replace(/\/life\/money$/, '/us')); await page.waitForTimeout(2500);
+  c.ok(!/Our money/.test(await page.locator('main').innerText()), 'Us still has Our money');
   c.ok(!errors.length, errors.join(' ; '));
   await ctx.close();
 

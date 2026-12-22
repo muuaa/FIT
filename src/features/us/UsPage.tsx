@@ -1,9 +1,8 @@
-import { ArrowLeftRight, HeartHandshake, ListChecks, Wallet } from 'lucide-react';
+import { ArrowLeftRight, HeartHandshake, ListChecks } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { MoneyToday } from '@/features/life/money';
 import { useSession } from '@/features/auth/session';
 import { t } from '@/lib/i18n';
 import { usePartnerStore, viewMe, viewPartner } from '@/lib/partner';
@@ -92,10 +91,6 @@ export function UsPage() {
           <Link to="/life/lists" className="press mt-3 flex h-11 items-center justify-center rounded-2xl border border-white/[0.07] bg-white/[0.05] text-sm font-semibold">
             {t('Open shared lists')}
           </Link>
-        </Card>
-
-        <Card title={t('Our money')} icon={Wallet} accent="var(--color-money)" action={<Link to="/life/money" className="text-xs font-semibold text-money">{t('All')}</Link>}>
-          <MoneyToday />
         </Card>
       </div>
     </>
