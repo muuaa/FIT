@@ -3,7 +3,7 @@
  * it is now on the day's path, and each prayer is a point on it: Dhuhr at the top, Maghrib on the horizon.
  */
 import { Check, ChevronRight, MapPin } from 'lucide-react';
-import { useEffect, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { useTabs } from '@/components/layout/BottomNav';
 import { useIslamDay, usePeriodToday } from '@/features/islam/IslamPage';
@@ -17,6 +17,7 @@ import { locale, t } from '@/lib/i18n';
 import { PRAYERS, type PrayerKey } from '@/lib/islam';
 import type { Times } from '@/lib/prayerTimes';
 
+import { AfterPrayerSheet, prayerExtras } from './AfterPrayer';
 import { skyAt, sunHeight } from './sky';
 
 /** Height of the sun's path, and where the horizon crosses it (shared by the backdrop and the points). */
@@ -61,6 +62,11 @@ export function SkyHero() {
   const next = prayers ? pt.next : null;
   const current = prayers ? [...PRAYERS].reverse().find((p) => times[p.key] <= now)?.key : undefined;
   const due = current && canWrite && !mine?.prayers?.[current] ? current : undefined;
+  // Once it's ticked: its sunnah and azkar. They open by themselves, and wait here until they're done.
+  const [asking, setAsking] = useState<{ date: string; prayer: PrayerKey; jumuah: boolean } | null>(null);
+  const extras = current && canWrite && !due ? prayerExtras(current, mine, jumuah) : [];
+  const extrasDone = extras.filter((e) => e.on).length;
+  const ask = (prayer: PrayerKey) => setAsking({ date: day, prayer, jumuah });
 
   const from = times.fajr.getTime();
   const span = times.isha.getTime() - from;
@@ -84,25 +90,39 @@ export function SkyHero() {
   return (
     <section aria-label={t('Your sky')} className="relative" style={vars}>
       <Link to={islamShown ? '/islam' : '/plan'} aria-label={`${headline}, ${line}`} className="absolute inset-0 z-[1] rounded-3xl" />
-      <div className="pointer-events-none relative z-[2] flex h-[76px] items-start justify-between gap-3">
-        <div className="animate-page min-w-0">
-          <h1 className="-mb-1.5 truncate pb-1.5 text-[42px] font-bold leading-[1.05] tracking-[-0.03em] text-white">{headline}</h1>
-          <p className="tabular mt-0.5 truncate text-[15.5px] font-semibold text-white">{line}</p>
+      <div className="pointer-events-none relative z-[2] h-[76px]">
+        <div className="flex h-[46px] items-start justify-between gap-3">
+          <h1 className="animate-page min-w-0 truncate pb-1.5 text-[42px] font-bold leading-[1.05] tracking-[-0.03em] text-white">{headline}</h1>
+          {due && (
+            <button
+              type="button"
+              data-write
+              onClick={() => {
+                tick();
+                update({ prayers: { ...(mine?.prayers ?? {}), [due]: true } });
+                if (prayerExtras(due, mine, jumuah).some((e) => !e.on)) ask(due);
+              }}
+              className="press animate-pop pointer-events-auto flex h-11 shrink-0 items-center gap-2 rounded-full bg-white ps-2 pe-4 text-[15px] font-bold text-[#1c1a33]"
+            >
+              <span className="size-6 rounded-full border-2 border-[#1c1a33]/35" />
+              {t('Prayed {prayer}', { prayer: label(due) })}
+            </button>
+          )}
+          {current && extrasDone < extras.length && (
+            <button
+              type="button"
+              data-write
+              onClick={() => ask(current)}
+              className="press animate-pop pointer-events-auto flex h-11 shrink-0 items-center gap-2 rounded-full bg-[#1c1a33]/55 px-4 text-[14px] font-semibold text-white ring-1 ring-white/35"
+            >
+              {extras.some((e) => e.id === 'sunnah') ? t('Sunnah & azkar') : t('Azkar')}
+              <span className="tabular text-white/80">
+                {extrasDone}/{extras.length}
+              </span>
+            </button>
+          )}
         </div>
-        {due && (
-          <button
-            type="button"
-            data-write
-            onClick={() => {
-              tick();
-              update({ prayers: { ...(mine?.prayers ?? {}), [due]: true } });
-            }}
-            className="press animate-pop pointer-events-auto mt-1.5 flex h-11 shrink-0 items-center gap-2 rounded-full bg-white ps-2 pe-4 text-[15px] font-bold text-[#1c1a33]"
-          >
-            <span className="size-6 rounded-full border-2 border-[#1c1a33]/35" />
-            {t('Prayed {prayer}', { prayer: label(due) })}
-          </button>
-        )}
+        <p className="animate-page tabular truncate text-[15.5px] font-semibold text-white">{line}</p>
       </div>
       <div className="pointer-events-none relative z-[2] -mx-4 md:mx-0" dir="ltr" style={{ height: 'var(--arc)' }}>
         {(pt.place || !islamShown) && <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" fill="none" strokeLinecap="round">
@@ -158,6 +178,7 @@ export function SkyHero() {
           </Link>
         )}
       </div>
+      {asking && <AfterPrayerSheet {...asking} onClose={() => setAsking(null)} />}
     </section>
   );
 }
