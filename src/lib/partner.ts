@@ -14,6 +14,8 @@ import { sleptMin } from './life';
 export interface Partner {
   id: string;
   name: string;
+  /** Their money month start from their own profile, used until one is saved in the joint settings. */
+  month_start?: number;
 }
 
 interface PartnerState {
@@ -44,8 +46,9 @@ export async function findPartner(myId: string): Promise<void> {
   const { data } = await supabase.from('records').select('user_id,data').eq('tbl', 'profile').neq('user_id', myId).limit(1);
   const row = data?.[0];
   if (!row) return usePartnerStore.setState({ partner: null });
-  const name = String((row.data as Partial<Profile>)?.display_name ?? '').trim();
-  usePartnerStore.setState({ partner: { id: row.user_id as string, name: name || t('Partner') } });
+  const profile = row.data as Partial<Profile> | null;
+  const name = String(profile?.display_name ?? '').trim();
+  usePartnerStore.setState({ partner: { id: row.user_id as string, name: name || t('Partner'), month_start: profile?.month_start } });
 }
 
 export async function viewPartner(): Promise<void> {

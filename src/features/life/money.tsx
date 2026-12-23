@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Plus, Trash2, Wallet } from 'lucide-react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Plus, Trash2, Wallet } from 'lucide-react';
 import { sendActivity } from '@/lib/activity';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -19,8 +19,11 @@ import { num } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { categoryEmoji, categoryOf, cycleDayOf, cycleDays, cycleFirst, cycleLabel, cycleOf, EXPENSE_CATEGORIES, money, sumAmount } from '@/lib/life';
 import { uid } from '@/lib/localDb';
+import { usePartnerStore } from '@/lib/partner';
 import { usePeople, type Person } from '@/lib/people';
 import { toast } from '@/stores/toastStore';
+import type { Expense } from '@/types/db';
+import { MonthStartFields } from './monthStart';
 
 const ACCENT = 'var(--color-money)';
 
@@ -155,6 +158,68 @@ export function MoneyToday() {
   );
 }
 
+/** Every month with spending in it, to jump straight to one, and the day the months start on. */
+function MonthsSheet({
+  open,
+  onClose,
+  all,
+  start,
+  current,
+  month,
+  currency,
+  onPick,
+}: {
+  open: boolean;
+  onClose: () => void;
+  all: Expense[];
+  start: number;
+  current: string;
+  month: string;
+  currency: string;
+  onPick: (month: string) => void;
+}) {
+  const viewing = usePartnerStore((s) => s.viewing);
+  const months = useMemo(() => {
+    const by = new Map<string, Expense[]>([[current, []]]);
+    for (const e of all) {
+      const m = cycleOf(e.date, start);
+      if (m <= current) by.set(m, [...(by.get(m) ?? []), e]);
+    }
+    return [...by.entries()].sort(([a], [b]) => b.localeCompare(a));
+  }, [all, start, current]);
+  return (
+    <Sheet open={open} onClose={onClose} title={t('Months')}>
+      <ul className="overflow-hidden rounded-2xl bg-white/[0.035]">
+        {months.map(([m, items]) => (
+          <li key={m} className="border-b border-white/[0.04] last:border-0">
+            <button
+              type="button"
+              aria-current={m === month || undefined}
+              onClick={() => onPick(m)}
+              className="press flex min-h-12 w-full items-center gap-3 px-4 py-2.5 text-start"
+            >
+              <span className="min-w-0 flex-1">
+                <span className={cn('block', m === month && 'font-semibold text-money')}>{cycleLabel(m, start)}</span>
+                <span className="block text-xs text-ink-3">
+                  {items.length === 1 ? t('1 expense') : t('{n} expenses', { n: items.length })}
+                </span>
+              </span>
+              <span className="tabular text-sm font-semibold">{money(sumAmount(items), currency)}</span>
+              {m === month && <Check size={18} className="text-money" />}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {/* Your partner's view is read-only. */}
+      {!viewing && (
+        <div className="mt-5">
+          <MonthStartFields accent={ACCENT} />
+        </div>
+      )}
+    </Sheet>
+  );
+}
+
 export function MoneyPage() {
   const today = useToday();
   const { data: all = [] } = useTable('expenses');
@@ -162,7 +227,9 @@ export function MoneyPage() {
   const start = home.month_start;
   const cur0 = cycleOf(today, start);
   const [picked, setMonth] = useState<string | null>(null);
-  const month = picked ?? cur0;
+  // A later start day can move the current month back: never sit on a month that hasn't begun.
+  const month = picked && picked < cur0 ? picked : cur0;
+  const [monthsOpen, setMonthsOpen] = useState(false);
   const actions = useTableActions('expenses');
   const { me, partner, who } = usePeople();
   // ?add=1 (the money widget's ＋): open straight on "Add expense".
@@ -212,7 +279,15 @@ export function MoneyPage() {
         <IconButton label={t('Previous month')} onClick={() => setMonth(addMonths(month, -1))}>
           <ChevronLeft size={20} className="rtl:-scale-x-100" />
         </IconButton>
-        <span className="text-sm font-semibold">{cycleLabel(month, start)}</span>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => setMonthsOpen(true)}
+          className="press flex h-10 min-w-0 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold"
+        >
+          <span className="truncate">{cycleLabel(month, start)}</span>
+          <ChevronDown size={14} className="shrink-0 text-ink-3" />
+        </button>
         <IconButton label={t('Next month')} disabled={month >= cur0} onClick={() => setMonth(addMonths(month, 1))}>
           <ChevronRight size={20} className="rtl:-scale-x-100" />
         </IconButton>
@@ -320,6 +395,19 @@ export function MoneyPage() {
           )}
         </Card>
       </div>
+      <MonthsSheet
+        open={monthsOpen}
+        onClose={() => setMonthsOpen(false)}
+        all={all}
+        start={start}
+        current={cur0}
+        month={month}
+        currency={currency}
+        onPick={(m) => {
+          setMonth(m);
+          setMonthsOpen(false);
+        }}
+      />
       <ExpenseSheet open={open} onClose={() => setOpen(false)} date={month === cur0 ? today : cycleFirst(month, start)} />
     </>
   );

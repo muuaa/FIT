@@ -11,6 +11,7 @@ import { Select } from '@/components/ui/Select';
 import { Card } from '@/components/ui/Card';
 import { Field } from '@/components/ui/Field';
 import { Spinner } from '@/components/ui/States';
+import { MonthStartFields } from '@/features/life/monthStart';
 import { SplitEditor } from '@/features/train/TrainPage';
 import { useHomeSettings } from '@/hooks/useHome';
 import { useProfile, useUpdateProfile } from '@/hooks/useProfile';
@@ -258,16 +259,8 @@ export function SettingsPage() {
             />
           </div>
           <div className="mt-3">
-            <Select
-              showLabel
-              label={t('My money month starts on')}
-              value={home.month_start}
-              accent="var(--color-life)"
-              onChange={(d) => update.mutate({ month_start: Number(d) })}
-              options={Array.from({ length: 28 }, (_, i) => ({ value: i + 1, label: i === 0 ? t('The 1st (calendar month)') : t('Day {n}', { n: i + 1 }) }))}
-            />
+            <MonthStartFields accent="var(--color-life)" />
           </div>
-          <p className="mt-1.5 text-xs text-ink-3">{t('Just for you, e.g. your payday. Your spending and the budget count from this day to the day before it next month.')}</p>
         </Card>
 
         <SplitEditor />
