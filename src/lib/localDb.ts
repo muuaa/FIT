@@ -60,6 +60,8 @@ export interface HomeSettings {
   currency: string;
   /** Old shared money month start: no longer used (each person has their own, in their profile). */
   month_start?: number;
+  /** Day each person's money month starts on, by user id. Kept here so either of you can set both. */
+  month_starts?: Record<string, number>;
 }
 
 export interface SupplementLog {
