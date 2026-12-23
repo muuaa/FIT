@@ -20,7 +20,12 @@ test('Coffee became Beverages, old expenses included', async (browser, c) => {
   c.ok(!/Coffee/.test(before), 'Coffee still shown');
   c.ok(/🥤 Beverages\s*\S*\s?9(\.00)?\b/.test(before), `old and new not counted together: ${before.slice(0, 500)}`);
   await shot('page');
-  await s.page.getByRole('button', { name: 'Add expense' }).first().click();
+  // The one ＋ on the page is the big one on the Spent card.
+  const plus = s.page.getByRole('button', { name: 'Add expense' });
+  c.ok((await plus.count()) === 1, 'more than one ＋ for expenses');
+  const box = await plus.boundingBox();
+  c.ok(box.width >= 48 && box.height >= 48 && box.y > 100, `＋ not big on the card: ${JSON.stringify(box)}`);
+  await plus.click();
   const sheet = s.page.getByRole('dialog');
   await s.page.waitForTimeout(600);
   c.ok((await sheet.getByRole('button', { name: 'Beverages' }).getAttribute('aria-pressed')) === 'true', 'last used category not picked');

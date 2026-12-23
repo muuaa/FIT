@@ -266,15 +266,7 @@ export function MoneyPage() {
 
   return (
     <>
-      <PageHeader
-        title={t('Expenses')}
-        back="/life"
-        right={
-          <IconButton label={t('Add expense')} onClick={() => setOpen(true)}>
-            <Plus size={22} />
-          </IconButton>
-        }
-      />
+      <PageHeader title={t('Expenses')} back="/life" />
       <div className="mb-4 flex items-center justify-between rounded-2xl bg-surface px-1 py-1">
         <IconButton label={t('Previous month')} onClick={() => setMonth(addMonths(month, -1))}>
           <ChevronLeft size={20} className="rtl:-scale-x-100" />
@@ -293,7 +285,26 @@ export function MoneyPage() {
         </IconButton>
       </div>
       <div className="space-y-3">
-        <Card title={t('Spent')} icon={Wallet} accent={ACCENT}>
+        <Card
+          title={t('Spent')}
+          icon={Wallet}
+          accent={ACCENT}
+          action={
+            <button
+              data-write
+              type="button"
+              aria-label={t('Add expense')}
+              onClick={() => setOpen(true)}
+              className="press -my-1.5 grid size-13 shrink-0 place-items-center rounded-[18px] text-bg"
+              style={{
+                background: `linear-gradient(145deg, color-mix(in oklab, ${ACCENT} 80%, white), ${ACCENT})`,
+                boxShadow: `0 8px 20px -8px ${ACCENT}, inset 0 1px 0 rgb(255 255 255 / 0.4)`,
+              }}
+            >
+              <Plus size={26} strokeWidth={2.6} />
+            </button>
+          }
+        >
           <div className="tabular text-3xl font-bold">{money(total, currency)}</div>
           <div className="tabular text-xs text-ink-3">{t('about {n} a day', { n: money(Math.round((total / Math.max(1, days)) * 100) / 100, currency) })}</div>
           {budget > 0 ? (
