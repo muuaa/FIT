@@ -149,19 +149,34 @@ export function hm(mins: number): string {
 
 export const EXPENSE_CATEGORIES: { id: string; emoji: string }[] = [
   { id: 'Food', emoji: '🍔' },
+  { id: 'Beverages', emoji: '🥤' },
   { id: 'Groceries', emoji: '🛒' },
   { id: 'Transport', emoji: '🚗' },
+  { id: 'Petrol', emoji: '⛽' },
+  { id: 'Household', emoji: '🏠' },
   { id: 'Fitness', emoji: '🏋️' },
   { id: 'Health', emoji: '💊' },
   { id: 'Shopping', emoji: '🛍️' },
   { id: 'Bills', emoji: '🧾' },
   { id: 'Fun', emoji: '🎉' },
-  { id: 'Coffee', emoji: '☕' },
+  { id: 'Gifts', emoji: '🎁' },
+  { id: 'Charity', emoji: '🤲' },
+  { id: 'Travel', emoji: '✈️' },
   { id: 'Other', emoji: '📦' },
 ];
 
+/** Categories that got a new name. Saved expenses (and older apps and widgets) still carry the old one. */
+const RENAMED_CATEGORIES: Record<string, string> = { Coffee: 'Beverages' };
+
+/** The category an expense counts under today: renamed ones under their new name, unknown ones under Other. */
+export function categoryOf(id: string | undefined): string {
+  const now = RENAMED_CATEGORIES[id ?? ''] ?? id;
+  return EXPENSE_CATEGORIES.find((c) => c.id === now)?.id ?? 'Other';
+}
+
 export function categoryEmoji(id: string): string {
-  return EXPENSE_CATEGORIES.find((c) => c.id === id)?.emoji ?? '📦';
+  const now = categoryOf(id);
+  return EXPENSE_CATEGORIES.find((c) => c.id === now)?.emoji ?? '📦';
 }
 
 export function monthOf(date: string): string {

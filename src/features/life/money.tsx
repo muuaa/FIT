@@ -17,7 +17,7 @@ import { cn } from '@/lib/cn';
 import { addMonths, relativeDay } from '@/lib/date';
 import { num } from '@/lib/format';
 import { t } from '@/lib/i18n';
-import { categoryEmoji, cycleDayOf, cycleDays, cycleFirst, cycleLabel, cycleOf, EXPENSE_CATEGORIES, money, sumAmount } from '@/lib/life';
+import { categoryEmoji, categoryOf, cycleDayOf, cycleDays, cycleFirst, cycleLabel, cycleOf, EXPENSE_CATEGORIES, money, sumAmount } from '@/lib/life';
 import { uid } from '@/lib/localDb';
 import { usePeople, type Person } from '@/lib/people';
 import { toast } from '@/stores/toastStore';
@@ -42,7 +42,7 @@ export function ExpenseSheet({ open, onClose, date }: { open: boolean; onClose: 
       setDay(date);
       // Start on the category used most recently.
       const last = [...all].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
-      setCategory(last?.category ?? 'Food');
+      setCategory(last ? categoryOf(last.category) : 'Food');
     }
   }
   const n = num(amount);
@@ -179,7 +179,7 @@ export function MoneyPage() {
     [all, month, start],
   );
   const total = sumAmount(list);
-  const byCat = EXPENSE_CATEGORIES.map((c) => ({ ...c, total: sumAmount(list.filter((e) => e.category === c.id)) }))
+  const byCat = EXPENSE_CATEGORIES.map((c) => ({ ...c, total: sumAmount(list.filter((e) => categoryOf(e.category) === c.id)) }))
     .filter((c) => c.total > 0)
     .sort((a, b) => b.total - a.total);
   const days = month === cur0 ? cycleDayOf(today, start) : cycleDays(month, start);
@@ -293,7 +293,7 @@ export function MoneyPage() {
                         <li key={e.id} className="flex items-center gap-3 py-2">
                           <span className="text-xl">{categoryEmoji(e.category)}</span>
                           <div className="min-w-0 flex-1">
-                            <div className="truncate text-sm font-medium">{e.note || t(e.category)}</div>
+                            <div className="truncate text-sm font-medium">{e.note || t(categoryOf(e.category))}</div>
                             <div className="flex items-center gap-1.5 text-xs text-ink-3">
                               {p && (
                                 <span className="flex items-center gap-1 font-semibold" style={{ color: p.color }}>
@@ -302,7 +302,7 @@ export function MoneyPage() {
                                 </span>
                               )}
                               {p && e.note && <span>·</span>}
-                              {e.note && <span className="truncate">{t(e.category)}</span>}
+                              {e.note && <span className="truncate">{t(categoryOf(e.category))}</span>}
                             </div>
                           </div>
                           <span className="tabular text-sm font-semibold">{money(e.amount, currency)}</span>
