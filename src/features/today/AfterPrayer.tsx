@@ -11,6 +11,7 @@ import { tick } from '@/lib/alerts';
 import { cn } from '@/lib/cn';
 import { t } from '@/lib/i18n';
 import { PRAYERS, type PrayerKey } from '@/lib/islam';
+import { ISTIGHFAR, ISTIGHFAR_TIMES, istighfarDone, istighfarSaid, setIstighfar } from '@/lib/istighfar';
 import type { IslamDay } from '@/types/db';
 
 type Patch = Partial<Omit<IslamDay, 'by' | 'date'>>;
@@ -22,6 +23,8 @@ export interface PrayerExtra {
   on: boolean;
   /** Where to read it in the app. */
   read?: string;
+  /** Said a number of times: tapping the row counts one (`set` ticks them all at once). */
+  count?: { ar: string; n: number; of: number; add: (day: Patch | undefined) => Patch };
   /** The change that ticks (or unticks) it, on top of the day as it is. */
   set: (day: Patch | undefined, on: boolean) => Patch;
 }
@@ -67,6 +70,14 @@ export function prayerExtras(prayer: PrayerKey, day: IslamDay | undefined, jumua
     read: `/islam/azkar/prayer?p=${prayer}`,
     set: (d, on) => ({ afterAzkar: { ...(d?.afterAzkar ?? {}), [prayer]: on } }),
   });
+  out.push({
+    id: 'istighfar',
+    title: t('Istighfar'),
+    sub: t('Your own count · tap to count'),
+    on: istighfarDone(day, prayer),
+    count: { ar: ISTIGHFAR, n: istighfarSaid(day, prayer), of: ISTIGHFAR_TIMES, add: (d) => setIstighfar(d, prayer, istighfarSaid(d, prayer) + 1) },
+    set: (d, on) => setIstighfar(d, prayer, on ? ISTIGHFAR_TIMES : 0),
+  });
   if (prayer === 'fajr') azkarSet('morning', 'Morning azkar', 'With the wake up azkar');
   // Between Asr and Maghrib is their preferred time; Maghrib shows them again in case they weren't said.
   if (prayer === 'asr') azkarSet('evening', 'Evening azkar', 'Best before Maghrib');
@@ -109,7 +120,44 @@ export function AfterPrayerSheet({ date, prayer, jumuah, onClose }: { date: stri
     >
       <p className="mb-3 text-sm text-ink-2">{left.length ? t('Tick what you did, or come back later.') : t('May Allah accept it from you.')}</p>
       <ul className="space-y-2">
-        {items.map((x) => (
+        {items.map((x) => x.count ? (
+          <li key={x.id} className={cn('flex items-stretch rounded-2xl', x.on ? 'bg-islam/15 ring-1 ring-islam/60' : 'bg-white/[0.06]')}>
+            <button
+              type="button"
+              aria-pressed={x.on}
+              aria-label={x.title}
+              onClick={() => {
+                tick();
+                update(x.set(mine, !x.on));
+              }}
+              className="press grid shrink-0 place-items-center ps-3.5 pe-3"
+            >
+              <span className={cn('grid size-7 place-items-center rounded-full', x.on ? 'bg-islam text-bg' : 'border-2 border-white/30')}>
+                {x.on && <Check size={16} strokeWidth={3} className="animate-pop" />}
+              </span>
+            </button>
+            <button
+              type="button"
+              disabled={x.on}
+              aria-label={t('Count {name}: {n} of {of}', { name: x.title, n: x.count.n, of: x.count.of })}
+              onClick={() => {
+                tick();
+                update(x.count!.add(mine));
+              }}
+              className="press flex min-w-0 flex-1 items-center gap-3 py-2.5 pe-3.5 text-start"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block font-quran text-[17px] leading-[1.75]" lang="ar" dir="rtl">
+                  {x.count.ar}
+                </span>
+                <span className="block text-[13px] text-ink-2">{x.sub}</span>
+              </span>
+              <span className={cn('tabular grid h-11 min-w-14 shrink-0 place-items-center rounded-full px-2.5 text-sm font-semibold text-islam', !x.on && 'bg-white/[0.08]')}>
+                {x.count.n}/{x.count.of}
+              </span>
+            </button>
+          </li>
+        ) : (
           <li key={x.id} className={cn('flex items-center rounded-2xl', x.on ? 'bg-islam/15 ring-1 ring-islam/60' : 'bg-white/[0.06]')}>
             <button
               type="button"
