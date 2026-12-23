@@ -23,7 +23,7 @@
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="2.39" android:textColor="#F3F4F8" android:textSize="14sp" android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:layout_marginTop="1dp"/>
         </LinearLayout>
         <LinearLayout  android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical" android:background="@drawable/bt_widget_tile" android:paddingStart="10dp" android:paddingEnd="8dp" android:paddingTop="8dp" android:paddingBottom="8dp" android:layout_marginStart="6dp">
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="☕ Coffee" android:textColor="#8E93A6" android:textSize="11sp" android:includeFontPadding="false" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="🥤 Beverages" android:textColor="#8E93A6" android:textSize="11sp" android:includeFontPadding="false" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="1.50" android:textColor="#F3F4F8" android:textSize="14sp" android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:layout_marginTop="1dp"/>
         </LinearLayout>
     </LinearLayout>

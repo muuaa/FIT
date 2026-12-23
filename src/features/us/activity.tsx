@@ -15,7 +15,7 @@ import { useTable, useTableEveryone } from '@/hooks/useTable';
 import { useToday } from '@/hooks/useToday';
 import { addDays } from '@/lib/date';
 import { t } from '@/lib/i18n';
-import { money } from '@/lib/life';
+import { categoryOf, money } from '@/lib/life';
 import type { Stamps } from '@/lib/localDb';
 import { useOtherPerson } from '@/lib/partner';
 import { usePrivacy } from '@/lib/privacy';
@@ -136,7 +136,7 @@ function eventsOf(r: Raw, date: string, n: Names): Event[] {
       push(created, t('Quran memorization'), approx);
       break;
     case 'expenses':
-      push(created ?? (d.created_at as string), t('Spent {amount}{on}', { amount: money(Number(d.amount) || 0, n.currency), on: d.category ? ` · ${String(d.category)}` : '' }), approx && !d.created_at);
+      push(created ?? (d.created_at as string), t('Spent {amount}{on}', { amount: money(Number(d.amount) || 0, n.currency), on: d.category ? ` · ${t(categoryOf(String(d.category)))}` : '' }), approx && !d.created_at);
       break;
     case 'pics':
       push((d.created_at as string) ?? created, t('Sent you a pic'));

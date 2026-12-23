@@ -159,7 +159,7 @@ def list_layout(emoji, label, color, count='', add=False, progress=None, rows=No
     return box(kids, id=i('bt_l_root'), pad='14dp', bg='@drawable/bt_widget_bg', root=True)
 
 
-def money(real=False, today='JOD 3.69', month='This month JOD 63.97 · 236 left', chips=(('🍔 Food', '1.30'), ('🚗 Transport', '2.39'), ('☕ Coffee', '1.50'))):
+def money(real=False, today='JOD 3.69', month='This month JOD 63.97 · 236 left', chips=(('🍔 Food', '1.30'), ('🚗 Transport', '2.39'), ('🥤 Beverages', '1.50'))):
     i = (lambda n: n) if real else (lambda n: None)
     chip_views = []
     for n, (label, amount) in enumerate(chips, 1):

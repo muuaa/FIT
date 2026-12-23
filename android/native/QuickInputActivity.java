@@ -83,7 +83,7 @@ public class QuickInputActivity extends Activity {
         JSONArray cats = s.optJSONArray("categories");
         List<String[]> options = new ArrayList<>();
         for (int i = 0; cats != null && i < cats.length(); i++) options.add(new String[] {cats.optJSONObject(i).optString("id"), cats.optJSONObject(i).optString("label")});
-        if (options.isEmpty()) for (String c : new String[] {"Food", "Groceries", "Transport", "Coffee", "Shopping", "Bills", "Other"}) options.add(new String[] {c, c});
+        if (options.isEmpty()) for (String c : new String[] {"Food", "Groceries", "Transport", "Beverages", "Shopping", "Bills", "Other"}) options.add(new String[] {c, c});
         chips(options, cat);
         final EditText note = field("Note (optional)", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         buttons("Add", () -> {
