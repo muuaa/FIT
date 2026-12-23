@@ -30,7 +30,7 @@ import { formatTime } from '@/components/ui/TimePicker';
 import { PRAYER_HABIT_IDS } from '@/lib/excused';
 import { useSession } from '@/features/auth/session';
 import { useHomeSettings } from '@/hooks/useHome';
-import { categoryEmoji, cycleOf, money, sleptMin, todosFor } from '@/lib/life';
+import { categoryEmoji, categoryOf, cycleOf, money, sleptMin, todosFor } from '@/lib/life';
 import { eventsOn } from '@/lib/plan';
 import { addDays, weekdayShort } from '@/lib/date';
 import { useWidgetPins } from '@/lib/widgetPins';
@@ -183,7 +183,7 @@ function useEveryday(today: string) {
   const counts = new Map<string, { s: Spend; n: number; last: string }>();
   for (const e of expenses) {
     if (e.date < since || (e.by && e.by !== me)) continue;
-    const s: Spend = { a: Number(e.amount), c: e.category, n: e.note.trim() };
+    const s: Spend = { a: Number(e.amount), c: categoryOf(e.category), n: e.note.trim() };
     const k = JSON.stringify(s);
     const c = counts.get(k) ?? { s, n: 0, last: '' };
     c.n++;
@@ -436,8 +436,8 @@ export function QuickRunner() {
         try {
           const sp = JSON.parse(tap.arg) as Spend;
           if (sp.a > 0 && sp.a < 1_000_000) {
-            expenses.insert({ id: uid(), date: q.today, amount: sp.a, category: sp.c || 'Other', note: sp.n || '', by: me, created_at: new Date().toISOString() });
-            sendActivity('expense', { amount: money(sp.a, home.currency), what: sp.n || sp.c });
+            expenses.insert({ id: uid(), date: q.today, amount: sp.a, category: categoryOf(sp.c), note: sp.n || '', by: me, created_at: new Date().toISOString() });
+            sendActivity('expense', { amount: money(sp.a, home.currency), what: sp.n || categoryOf(sp.c) });
           }
         } catch {
           /* not a spend */

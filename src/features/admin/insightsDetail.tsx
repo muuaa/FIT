@@ -11,7 +11,7 @@ import { addDays, parseISODate } from '@/lib/date';
 import { round1 } from '@/lib/format';
 import { locale, t } from '@/lib/i18n';
 import { PRAYERS } from '@/lib/islam';
-import { fixStages, habitDueOn, hm, money, sleptMin } from '@/lib/life';
+import { categoryOf, fixStages, habitDueOn, hm, money, sleptMin } from '@/lib/life';
 import { stampLog, stampOf } from '@/lib/localDb';
 import { dayLabel } from '@/lib/split';
 
@@ -414,7 +414,7 @@ export function MoneyDetail({ days }: { days: string[] }) {
       </Card>
     );
   const total = list.reduce((a, e) => a + e.amount, 0);
-  const cats = Object.entries(list.reduce<Record<string, number>>((m, e) => ({ ...m, [e.category || t('Other')]: (m[e.category || t('Other')] ?? 0) + e.amount }), {})).sort((a, b) => b[1] - a[1]);
+  const cats = Object.entries(list.reduce<Record<string, number>>((m, e) => ({ ...m, [categoryOf(e.category)]: (m[categoryOf(e.category)] ?? 0) + e.amount }), {})).sort((a, b) => b[1] - a[1]);
   const biggest = [...list].sort((a, b) => b.amount - a.amount)[0];
   const byDay = new Map<string, number>();
   for (const e of list) byDay.set(e.date, (byDay.get(e.date) ?? 0) + e.amount);
@@ -424,12 +424,12 @@ export function MoneyDetail({ days }: { days: string[] }) {
     <Card title={t('Money')} icon={Wallet} accent="var(--color-money)" action={<span className="tabular text-xs font-semibold">{fmt(total)}</span>}>
       <Grid>
         <Stat label={t('Per day')} value={fmt(total / days.length)} />
-        <Stat label={t('Biggest')} value={fmt(biggest.amount)} sub={biggest.note || biggest.category} />
+        <Stat label={t('Biggest')} value={fmt(biggest.amount)} sub={biggest.note || t(categoryOf(biggest.category))} />
         <Stat label={t('Biggest day')} value={fmt(topDay[1])} sub={parseISODate(topDay[0]).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' })} />
       </Grid>
       <div className="mt-2 divide-y divide-white/[0.05]">
         {cats.slice(0, 6).map(([c, v]) => (
-          <Meter key={c} label={c} value={pct(v, total)} note={fmt(v)} color="var(--color-money)" />
+          <Meter key={c} label={t(c)} value={pct(v, total)} note={fmt(v)} color="var(--color-money)" />
         ))}
       </div>
     </Card>
