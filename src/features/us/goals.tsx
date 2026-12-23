@@ -12,6 +12,7 @@ import { Segmented } from '@/components/ui/Segmented';
 import { Sheet } from '@/components/ui/Sheet';
 import { Toggle } from '@/components/ui/Toggle';
 import { useSession } from '@/features/auth/session';
+import { useSelectedInView } from '@/hooks/useSelectedInView';
 import { useTable, useTableActions } from '@/hooks/useTable';
 import { sendActivity } from '@/lib/activity';
 import { cn } from '@/lib/cn';
@@ -61,15 +62,17 @@ function useNameOf() {
 
 export function GoalsPage() {
   const { data: rows = [] } = useTable('goals');
-  const [tab, setTabState] = useState<GoalArea>(() => {
+  const [picked, setTabState] = useState<GoalArea | null>(() => {
     try {
       const v = localStorage.getItem('fit.goals.tab') as GoalArea | null;
       if (v && AREAS.some((a) => a.value === v)) return v;
     } catch {
       /* fine */
     }
-    return 'learning';
+    return null;
   });
+  // Not picked one yet: open on the first with something in it.
+  const tab = picked ?? AREAS.find((a) => rows.some((g) => areaOf(g) === a.value))?.value ?? 'learning';
   const setTab = (v: GoalArea) => {
     setTabState(v);
     try {
@@ -78,6 +81,7 @@ export function GoalsPage() {
       /* fine */
     }
   };
+  const tabsRow = useSelectedInView(tab);
   const [sheet, setSheet] = useState<{ goal: Goal | null } | null>(null);
   const nameOf = useNameOf();
   const inTab = rows.filter((g) => areaOf(g) === tab).sort((a, b) => a.created_at.localeCompare(b.created_at));
@@ -91,6 +95,8 @@ export function GoalsPage() {
     <>
       <PageHeader
         title={t('Goals')}
+        back="/us"
+        large
         subtitle={t('Short and long term, together')}
         right={
           <IconButton label={t('New goal')} onClick={() => setSheet({ goal: null })}>
@@ -98,7 +104,7 @@ export function GoalsPage() {
           </IconButton>
         }
       />
-      <div className="-mx-4 mb-3 overflow-x-auto px-4 [scrollbar-width:none]" role="tablist">
+      <div className="-mx-4 mb-3 overflow-x-auto px-4 [scrollbar-width:none]" role="tablist" ref={tabsRow}>
         <div className="flex w-max gap-1.5">
           {AREAS.map((a) => {
             const on = a.value === tab;

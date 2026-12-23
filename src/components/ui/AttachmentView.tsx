@@ -1,6 +1,7 @@
 import { File as FileIcon, Loader2, Trash2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useBackClose } from '@/lib/backClose';
 import { fileUrl } from '@/lib/files';
 import { t } from '@/lib/i18n';
 import type { Attachment } from '@/types/db';
@@ -57,6 +58,7 @@ function Viewer({ a, onClose, onDelete }: { a: Attachment; onClose: () => void; 
   const { url, failed } = useSignedUrl(a.path);
   const isImage = a.mime.startsWith('image/');
   const [confirm, setConfirm] = useState(false);
+  useBackClose(true, onClose);
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', k);

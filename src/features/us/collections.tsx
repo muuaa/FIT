@@ -112,12 +112,12 @@ export function WishlistPage() {
   const me = useSession((s) => s.user);
   const partner = usePartnerStore((s) => s.partner);
   const { data: rows = [] } = useTable('wishes');
-  const [filter, setFilterState] = useState<WishType>(() => {
+  const [picked, setFilterState] = useState<WishType | null>(() => {
     try {
       const v = localStorage.getItem('fit.wish.tab') as WishType | null;
-      return v && WISH_TABS.some((x) => x.value === v) ? v : 'get';
+      return v && WISH_TABS.some((x) => x.value === v) ? v : null;
     } catch {
-      return 'get';
+      return null;
     }
   });
   const setFilter = (v: WishType) => {
@@ -129,6 +129,8 @@ export function WishlistPage() {
     }
   };
   const visible = visibleWishes(rows, me?.id);
+  // Not picked one yet: open on the first with something in it.
+  const filter = picked ?? WISH_TABS.find((x) => visible.some((w) => w.type === x.value))?.value ?? 'get';
   const tab = WISH_TABS.find((x) => x.value === filter)!;
   const [sheet, setSheet] = useState<{ wish: Wish | null } | null>(null);
   const nameOf = useNameOf();
@@ -142,6 +144,8 @@ export function WishlistPage() {
     <>
       <PageHeader
         title={t('Wishlist')}
+        back="/us"
+        large
         subtitle={t('Things to get, do and places to go')}
         right={
           <IconButton label={t('Add')} onClick={() => setSheet({ wish: null })}>

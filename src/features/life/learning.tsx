@@ -10,6 +10,7 @@ import { Field } from '@/components/ui/Field';
 import { ProgressBar } from '@/components/ui/Progress';
 import { Segmented } from '@/components/ui/Segmented';
 import { Sheet } from '@/components/ui/Sheet';
+import { useSelectedInView } from '@/hooks/useSelectedInView';
 import { useTable, useTableActions } from '@/hooks/useTable';
 import { cn } from '@/lib/cn';
 import { t } from '@/lib/i18n';
@@ -61,15 +62,17 @@ export function LearningPage() {
   const { data: everything = [] } = useTable('learning');
   // Your partner (null while Quick hide is on): their progress on shared items, and their own list.
   const { partner } = usePeople();
-  const [tab, setTabState] = useState<LearningType>(() => {
+  const [picked, setTabState] = useState<LearningType | null>(() => {
     try {
       const v = localStorage.getItem('fit.learning.tab') as LearningType | null;
       if (v && LEARNING_TYPES.some((x) => x.value === v)) return v;
     } catch {
       /* fine */
     }
-    return 'language';
+    return null;
   });
+  // Not picked one yet: open on the first with something in it.
+  const tab = picked ?? LEARNING_TYPES.find((x) => rows.some((r) => r.type === x.value))?.value ?? 'language';
   const setTab = (v: LearningType) => {
     setTabState(v);
     try {
@@ -78,6 +81,7 @@ export function LearningPage() {
       /* fine */
     }
   };
+  const tabsRow = useSelectedInView(tab);
   const [sheet, setSheet] = useState<{ item: LearningItem | null } | null>(null);
   const inTab = rows.filter((r) => r.type === tab).sort((a, b) => a.created_at.localeCompare(b.created_at));
   const kind = LEARNING_TYPES.find((x) => x.value === tab)!;
@@ -86,6 +90,8 @@ export function LearningPage() {
     <>
       <PageHeader
         title={t('Learning')}
+        back="/life"
+        large
         subtitle={t('Languages, skills, books, courses and hobbies')}
         right={
           <IconButton label={t('Add')} onClick={() => setSheet({ item: null })}>
@@ -93,7 +99,7 @@ export function LearningPage() {
           </IconButton>
         }
       />
-      <div className="-mx-4 mb-3 overflow-x-auto px-4 [scrollbar-width:none]" role="tablist">
+      <div className="-mx-4 mb-3 overflow-x-auto px-4 [scrollbar-width:none]" role="tablist" ref={tabsRow}>
         <div className="flex w-max gap-1.5">
           {LEARNING_TYPES.map((x) => {
             const on = x.value === tab;

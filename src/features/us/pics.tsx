@@ -14,6 +14,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { useSession } from '@/features/auth/session';
 import { useTable, useTableActions } from '@/hooks/useTable';
 import { sendActivity } from '@/lib/activity';
+import { useBackClose } from '@/lib/backClose';
 import { cn } from '@/lib/cn';
 import { deleteFile, fileUrl, uploadFile } from '@/lib/files';
 import { t } from '@/lib/i18n';
@@ -395,6 +396,7 @@ export function PicsPage() {
   const sender = useSender();
   const [params, setParams] = useSearchParams();
   const [viewer, setViewer] = useState<string | null>(null);
+  useBackClose(viewer !== null, () => setViewer(null));
   const sorted = [...rows].sort((a, b) => b.created_at.localeCompare(a.created_at));
 
   // Arrived through the phone's Share menu: a link/text, or a photo/video from another app.
@@ -424,7 +426,7 @@ export function PicsPage() {
   const viewing = sorted.find((p) => p.id === viewer);
   return (
     <>
-      <PageHeader title={t('Shared')} subtitle={t('Photos, videos and posts, for each other')} />
+      <PageHeader title={t('Shared')} back="/us" large subtitle={t('Photos, videos and posts, for each other')} />
       <div className="mb-3">
         <SendButtons sender={sender} />
       </div>

@@ -375,32 +375,59 @@ export function replaceTable<T extends TableName>(t: T, rows: Tables[T][]): void
   commit(t, rows);
 }
 
-/** Apply a row that came from the cloud. Does not notify change listeners. */
-export function applyRemote(tbl: string, rowId: string, data: unknown | null): void {
-  if (viewOnly) return;
-  if (tbl === 'profile') {
-    if (data === null) {
-      removeRaw('profile');
-      profileCache = null;
-    } else {
-      writeRaw('profile', JSON.stringify(data));
-      profileCache = null;
+export interface RemoteRow {
+  tbl: string;
+  row_id: string;
+  /** null = deleted */
+  data: unknown | null;
+}
+
+/**
+ * Apply rows that came from the cloud, saving each table once (a new phone gets thousands at a time).
+ * Does not notify change listeners. Returns how many really changed something: every pull fetches the
+ * last few minutes again, and those rows are usually already here.
+ */
+export function applyRemote(changes: RemoteRow[]): number {
+  if (viewOnly) return 0;
+  let changed = 0;
+  const byTable = new Map<TableName, RemoteRow[]>();
+  for (const c of changes) {
+    if (c.tbl === 'profile') changed += applyProfile(c.data);
+    else if ((TABLE_NAMES as string[]).includes(c.tbl)) {
+      // (anything else is a table from a newer app version)
+      const t = c.tbl as TableName;
+      if (!byTable.has(t)) byTable.set(t, []);
+      byTable.get(t)!.push(c);
     }
-    return;
   }
-  if (!(TABLE_NAMES as string[]).includes(tbl)) return; // a table from a newer app version
-  const t = tbl as TableName;
-  const rows = all(t);
-  const idx = rows.findIndex((r) => rowKey(t, r) === rowId);
-  let next: Tables[TableName][];
-  if (data === null) {
-    if (idx === -1) return;
-    next = rows.filter((_, i) => i !== idx);
-  } else {
-    next = idx === -1 ? [...rows, data as Tables[TableName]] : rows.map((r, i) => (i === idx ? (data as Tables[TableName]) : r));
+  for (const [t, list] of byTable) {
+    const rows = new Map(all(t).map((r) => [rowKey(t, r), r]));
+    let n = 0;
+    for (const { row_id, data } of list) {
+      const old = rows.get(row_id);
+      if (data === null) n += Number(rows.delete(row_id));
+      else if (!old || JSON.stringify(old) !== JSON.stringify(data)) {
+        rows.set(row_id, data as Tables[TableName]);
+        n++;
+      }
+    }
+    if (!n) continue;
+    const next = [...rows.values()];
+    writeRaw(t, JSON.stringify(next));
+    cache.set(t, next);
+    changed += n;
   }
-  writeRaw(t, JSON.stringify(next));
-  cache.set(t, next);
+  return changed;
+}
+
+function applyProfile(data: unknown | null): number {
+  const was = readRaw('profile');
+  const now = data === null ? null : JSON.stringify(data);
+  if (was === now) return 0;
+  if (now === null) removeRaw('profile');
+  else writeRaw('profile', now);
+  profileCache = null;
+  return 1;
 }
 
 /** Every row on this device, as changes (used to upload legacy data into a new account). */

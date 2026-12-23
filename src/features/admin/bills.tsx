@@ -16,7 +16,7 @@ import { tick } from '@/lib/alerts';
 import { cn } from '@/lib/cn';
 import { shortDate } from '@/lib/date';
 import { num } from '@/lib/format';
-import { t } from '@/lib/i18n';
+import { t, tn } from '@/lib/i18n';
 import { money } from '@/lib/life';
 import { useSession } from '@/features/auth/session';
 import { uid } from '@/lib/localDb';
@@ -177,7 +177,7 @@ export function BillsPage() {
           <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-3">{t('Per month')}</div>
           <div className="tabular text-[34px] font-bold leading-tight tracking-tight">{money(Math.round(perMonth * 100) / 100, home.currency)}</div>
           <div className="text-xs text-ink-3">
-            {t('{n} bills and subscriptions · {y} a year', { n: bills.length, y: money(Math.round(perMonth * 12), home.currency) })}
+            {tn(bills.length, '{n} bill or subscription · {y} a year', '{n} bills and subscriptions · {y} a year', { y: money(Math.round(perMonth * 12), home.currency) })}
           </div>
         </section>
         <Card title={t('Coming up')} icon={Receipt} accent="var(--color-money)">

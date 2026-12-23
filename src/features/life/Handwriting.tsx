@@ -1,6 +1,7 @@
 import { Eraser, Hand, Loader2, Pen, Plus, Redo2, Trash2, Undo2, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useBackClose } from '@/lib/backClose';
 import { cn } from '@/lib/cn';
 import { t } from '@/lib/i18n';
 
@@ -121,6 +122,7 @@ export function Handwriting({ open, onClose, onSave }: { open: boolean; onClose:
 }
 
 function Pad({ onClose, onSave }: { onClose: () => void; onSave: (png: Blob) => Promise<boolean> }) {
+  useBackClose(true, onClose);
   const canvas = useRef<HTMLCanvasElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const strokes = useRef<Stroke[]>([]);
@@ -348,16 +350,16 @@ function Pad({ onClose, onSave }: { onClose: () => void; onSave: (png: Blob) => 
   };
 
   const tool = (active: boolean) =>
-    cn('grid size-10 shrink-0 place-items-center rounded-xl transition', active ? 'bg-journal text-bg' : 'text-ink-2 active:bg-surface-3');
+    cn('grid h-10 w-10 min-w-0 shrink place-items-center rounded-xl transition', active ? 'bg-journal text-bg' : 'text-ink-2 active:bg-surface-3');
 
   return (
     <div className="fixed inset-0 z-[55] flex flex-col bg-bg" role="dialog" aria-modal="true" aria-label={t('Handwriting')}>
       <div className="pt-safe border-b border-line bg-surface">
-        <div className="flex items-center gap-1 px-2 py-2">
+        <div className="flex items-center gap-0.5 px-1.5 py-2 min-[390px]:gap-1 min-[390px]:px-2">
           <button type="button" aria-label={t('Close')} onClick={onClose} className={tool(false)}>
             <X size={20} />
           </button>
-          <div className="mx-1 h-6 w-px bg-line" />
+          <div className="mx-0.5 h-6 w-px shrink-0 bg-line min-[390px]:mx-1" />
           <button
             type="button"
             aria-label={t('Pen')}
@@ -432,7 +434,7 @@ function Pad({ onClose, onSave }: { onClose: () => void; onSave: (png: Blob) => 
             type="button"
             onClick={save}
             disabled={!strokes.current.length || saving}
-            className="flex h-10 items-center gap-1.5 rounded-xl bg-journal px-4 text-sm font-semibold text-bg disabled:opacity-40"
+            className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-journal px-3 min-[390px]:px-4 text-sm font-semibold text-bg disabled:opacity-40"
           >
             {saving && <Loader2 size={16} className="animate-spin" />} {t('Save')}
           </button>
