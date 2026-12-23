@@ -6,7 +6,7 @@
  */
 import { Check, Minus, RotateCcw, Type } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Button, IconButton } from '@/components/ui/Button';
 import { usePrayerDay } from '@/hooks/useToday';
@@ -45,6 +45,7 @@ export function AzkarPage() {
 
 function Reader({ set, prayer }: { set: ReadableSet; prayer: PrayerKey | null }) {
   const day = usePrayerDay();
+  const navigate = useNavigate();
   const { mine, update, canWrite } = useIslamDay(day);
   const list = azkarFor(set, prayer);
   const prefix = prayer ? `prayer-${prayer}` : set;
@@ -221,11 +222,10 @@ function Reader({ set, prayer }: { set: ReadableSet; prayer: PrayerKey | null })
               <span className="block font-semibold">{t('All done')}</span>
               <span className="block text-xs text-ink-3">{t('May Allah accept it from you.')}</span>
             </span>
-            <Link to="/islam">
-              <Button variant="secondary" size="sm">
-                {t('Back')}
-              </Button>
-            </Link>
+            {/* Back to where you opened them from: Home or the Islam page */}
+            <Button variant="secondary" size="sm" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/islam'))}>
+              {t('Back')}
+            </Button>
           </div>
         ) : (
           active &&
