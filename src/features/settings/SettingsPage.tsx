@@ -89,7 +89,7 @@ export function SettingsPage() {
   if (!profile || !form)
     return (
       <>
-        <PageHeader title={t('Settings')} />
+        <PageHeader title={t('Settings')} back="/" large />
         <Spinner />
       </>
     );
@@ -137,7 +137,7 @@ export function SettingsPage() {
 
   return (
     <>
-      <PageHeader title={t('Settings')} subtitle={t('Targets · Split · Your data')} />
+      <PageHeader title={t('Settings')} back="/" large subtitle={t('Targets · Split · Your data')} />
       <div className="space-y-3">
         <AccountCard />
         {cloudEnabled && (

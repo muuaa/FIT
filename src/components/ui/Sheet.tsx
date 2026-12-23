@@ -1,4 +1,5 @@
 import { X } from 'lucide-react';
+import { useBackClose } from '@/lib/backClose';
 import { t } from '@/lib/i18n';
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -14,6 +15,7 @@ interface SheetProps {
 
 /** Mobile bottom sheet. Scrolls internally; footer stays pinned above the safe area. */
 export function Sheet({ open, onClose, title, children, footer }: SheetProps) {
+  useBackClose(open, onClose);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();

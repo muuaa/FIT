@@ -139,7 +139,7 @@ export function ReviewPage() {
 
   return (
     <>
-      <PageHeader title={t('Weekly review')} subtitle={t('Week of {range}', { range: weekLabel(week) })} />
+      <PageHeader title={t('Weekly review')} back="/us" large subtitle={t('Week of {range}', { range: weekLabel(week) })} />
       <div className="mb-3 flex items-center justify-between px-1">
         <IconButton label={t('Previous week')} onClick={() => setWeek(addDays(week, -7))}>
           <ChevronLeft size={20} className="rtl:-scale-x-100" />

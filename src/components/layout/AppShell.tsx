@@ -62,6 +62,7 @@ export function PageHeader({
   subtitle,
   right,
   back,
+  large,
   hero,
 }: {
   title: string;
@@ -69,13 +70,15 @@ export function PageHeader({
   right?: ReactNode;
   /** Path for a back button (module pages inside a tab). */
   back?: string;
+  /** With a back button: keep the large title too. */
+  large?: boolean;
   /** The page opens on its own full-width picture (Home): the title sits in the bar, with no large title. */
   hero?: boolean;
 }) {
   const active = useActiveWorkout();
   const navigate = useNavigate();
   const scrolled = useScrolled();
-  const compact = Boolean(back) || scrolled;
+  const compact = (Boolean(back) && !large) || scrolled;
   const longPress = useUnhidePress();
   return (
     <>
@@ -123,7 +126,7 @@ export function PageHeader({
           </Link>
         </div>
       </header>
-      {!back && !hero && (
+      {(!back || large) && !hero && (
         <div className="animate-page mb-5 mt-1">
           {subtitle && <p className="text-[13px] font-medium uppercase tracking-[0.08em] text-ink-3">{subtitle}</p>}
           <h1 className="select-none text-[34px] font-bold leading-[1.1] tracking-[-0.02em]" {...longPress}>
@@ -131,7 +134,7 @@ export function PageHeader({
           </h1>
         </div>
       )}
-      {back && <div className="mb-3" />}
+      {back && !large && <div className="mb-3" />}
     </>
   );
 }

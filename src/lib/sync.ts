@@ -10,7 +10,7 @@
  */
 import { create } from 'zustand';
 import { t } from './i18n';
-import { all, applyRemote, JOINT_TABLES, onLocalChange, PERSON_TABLES, readKey, removeKey, replaceTable, rowKey, writeKey, type RowChange, type TableName } from './localDb';
+import { all, applyRemote, JOINT_TABLES, onLocalChange, PERSON_TABLES, readKey, removeKey, replaceTable, rowKey, writeKey, type RemoteRow, type RowChange, type TableName } from './localDb';
 
 export { JOINT_TABLES };
 import { supabase } from './supabase';
@@ -119,7 +119,7 @@ async function push(uid: string): Promise<void> {
   }
 }
 
-/** Pull rows changed since the last pull from one server table. Returns how many were applied. */
+/** Pull rows changed since the last pull from one server table. Returns how many changed something here. */
 async function pullFrom(uid: string, table: 'records' | 'household_records', cursorKey: string): Promise<number> {
   if (!supabase) return 0;
   const cursor = readKey(cursorKey);
@@ -141,15 +141,16 @@ async function pullFrom(uid: string, table: 'records' | 'household_records', cur
     const { data, error } = await q;
     if (error) throw error;
     if (uid !== userId) return applied;
+    const rows: RemoteRow[] = [];
     for (const r of data ?? []) {
       // A table lives in one place: ignore leftovers from before it became shared (or vice versa).
       const inRightPlace = (table === 'household_records') === JOINT_TABLES.has(r.tbl) || r.tbl === 'profile';
       if (inRightPlace && !outbox.has(k(r.tbl, r.row_id))) {
-        applyRemote(r.tbl, r.row_id, r.deleted ? null : r.data);
-        applied++;
+        rows.push({ tbl: r.tbl, row_id: r.row_id, data: r.deleted ? null : r.data });
       }
       if (!newest || r.updated_at > newest) newest = r.updated_at;
     }
+    applied += applyRemote(rows);
     if (!data || data.length < PAGE) break;
     from += PAGE;
   }

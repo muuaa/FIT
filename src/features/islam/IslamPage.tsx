@@ -273,8 +273,8 @@ export function IslamPage() {
                   }}
                   className={cn('press flex flex-col items-center gap-0.5 rounded-xl py-1.5', on ? 'bg-islam/15 text-ink ring-1 ring-islam/50' : 'text-white/70 ring-1 ring-white/[0.12]')}
                 >
-                  <span className="flex items-center gap-1 text-[10.5px] font-semibold">
-                    <span className={cn('grid size-3.5 place-items-center rounded-full', on ? 'bg-islam text-bg' : 'border border-white/25')}>{on && <Check size={9} strokeWidth={3.5} />}</span>
+                  <span className="flex items-center gap-[3px] whitespace-nowrap text-[10px] font-semibold min-[390px]:gap-1 min-[390px]:text-[10.5px]">
+                    <span className={cn('grid size-3 shrink-0 place-items-center rounded-full min-[390px]:size-3.5', on ? 'bg-islam text-bg' : 'border border-white/25')}>{on && <Check size={9} strokeWidth={3.5} />}</span>
                     {t('Sunnah')}
                   </span>
                   {on && whenText(stampOf(mine, `sunnah.${p.key}`), today) ? (
@@ -303,8 +303,8 @@ export function IslamPage() {
                   }}
                   className={cn('press flex flex-col items-center gap-0.5 rounded-xl py-1.5', on ? 'bg-islam/15 text-ink ring-1 ring-islam/50' : 'text-white/70 ring-1 ring-white/[0.12]')}
                 >
-                  <span className="flex items-center gap-1 text-[10.5px] font-semibold">
-                    <span className={cn('grid size-3.5 place-items-center rounded-full', on ? 'bg-islam text-bg' : 'border border-white/25')}>{on && <Check size={9} strokeWidth={3.5} />}</span>
+                  <span className="flex items-center gap-[3px] whitespace-nowrap text-[10px] font-semibold min-[390px]:gap-1 min-[390px]:text-[10.5px]">
+                    <span className={cn('grid size-3 shrink-0 place-items-center rounded-full min-[390px]:size-3.5', on ? 'bg-islam text-bg' : 'border border-white/25')}>{on && <Check size={9} strokeWidth={3.5} />}</span>
                     {t('Azkar')}
                   </span>
                   {on && whenText(stampOf(mine, `afterAzkar.${p.key}`), today) ? (
@@ -619,7 +619,7 @@ export function QuranPage() {
     );
   return (
     <>
-      <PageHeader title={t('Quran memorization')} subtitle={t('{a} of {b} ayahs memorized', { a: memorizedAyahs(rows, left?.id).toLocaleString(), b: TOTAL_AYAHS.toLocaleString() })} />
+      <PageHeader title={t('Quran memorization')} back="/islam" large subtitle={t('{a} of {b} ayahs memorized', { a: memorizedAyahs(rows, left?.id).toLocaleString(), b: TOTAL_AYAHS.toLocaleString() })} />
       <div className="mb-2 flex h-11 items-center gap-2 rounded-2xl border border-white/[0.07] bg-white/[0.04] px-3">
         <Search size={16} className="text-ink-3" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search a surah')} className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-ink-3" />

@@ -6,6 +6,7 @@ import { Check, HandHeart, Maximize2, RotateCcw, Undo2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { tick } from '@/lib/alerts';
+import { useBackClose } from '@/lib/backClose';
 import { cn } from '@/lib/cn';
 import { language, t } from '@/lib/i18n';
 import { QuranPart } from './QuranPart';
@@ -204,6 +205,7 @@ export function WirdCard({
  * button (a soft buzz at 33 and 66, a longer one at 100). Escape or ✕ closes; Undo takes one back.
  */
 function FocusCounter({ ar, title, n, done, onCount, onUndo, onClose }: { ar: string; title: string; n: number; done: boolean; onCount: () => void; onUndo: () => void; onClose: () => void }) {
+  useBackClose(true, onClose);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();

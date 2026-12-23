@@ -24,6 +24,7 @@ import { bestStreak, HABIT_EMOJI, habitDueOn, habitStreak } from '@/lib/life';
 import { all, stampOf, uid } from '@/lib/localDb';
 import { sendActivity } from '@/lib/activity';
 import { useOtherPerson } from '@/lib/partner';
+import { toast } from '@/stores/toastStore';
 import type { Habit } from '@/types/db';
 
 const ACCENT = 'var(--color-habit)';
@@ -179,14 +180,16 @@ function useHabitReminder(habitId: string | null) {
 async function saveHabitReminder(habitId: string, r: HabitReminder) {
   if (!supabase) return;
   if (!r.on) {
-    await supabase.from('reminders').delete().eq('kind', 'habit').eq('title', habitId);
+    const { error } = await supabase.from('reminders').delete().eq('kind', 'habit').eq('title', habitId);
+    if (error) throw error;
     return;
   }
   const days = r.repeat === 'daily' ? [] : r.days;
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-  await supabase
+  const { error } = await supabase
     .from('reminders')
     .upsert({ kind: 'habit', title: habitId, times: r.times, days, enabled: true, smart: true, tz }, { onConflict: 'user_id,kind,title' });
+  if (error) throw error;
 }
 
 function ReminderEditor({ value, onChange }: { value: HabitReminder; onChange: (r: HabitReminder) => void }) {
@@ -237,10 +240,11 @@ function HabitSheet({ habit, open, onClose }: { habit: Habit | null; open: boole
   const [emoji, setEmoji] = useState('🎯');
   const [custom, setCustom] = useState('');
   const [days, setDays] = useState<number[]>([]);
-  const [reminder, setReminder] = useState<HabitReminder>(NO_REMINDER);
+  // null = not touched, so saving the habit leaves its reminder alone (it may not have loaded yet).
+  const [reminder, setReminder] = useState<HabitReminder | null>(null);
   const saved = useHabitReminder(open ? (habit?.id ?? null) : null);
   const [seeded, setSeeded] = useState<string | null>(null);
-  const key = open ? `${habit?.id ?? 'new'}|${saved.isSuccess}` : null;
+  const key = open ? (habit?.id ?? 'new') : null;
   if (key !== seeded) {
     setSeeded(key);
     if (open) {
@@ -248,13 +252,16 @@ function HabitSheet({ habit, open, onClose }: { habit: Habit | null; open: boole
       setEmoji(habit?.emoji ?? '🎯');
       setCustom('');
       setDays(habit?.days ?? []);
-      setReminder(saved.data ?? NO_REMINDER);
+      setReminder(null);
     }
   }
   const save = () => {
     if (!name.trim()) return;
     const id = habit?.id ?? uid();
-    void saveHabitReminder(id, reminder).then(() => qc.invalidateQueries({ queryKey: ['habit-reminder', id] }));
+    if (reminder)
+      void saveHabitReminder(id, reminder)
+        .catch(() => toast.error(t('Couldn’t save the reminder. Check your connection and try again.')))
+        .then(() => qc.invalidateQueries({ queryKey: ['habit-reminder', id] }));
     if (habit) actions.patch(habit.id, { name: name.trim(), emoji, days });
     else
       actions.insert({
@@ -313,7 +320,7 @@ function HabitSheet({ habit, open, onClose }: { habit: Habit | null; open: boole
           </label>
         </div>
         <WeekdayPicker value={days} onChange={setDays} accent={ACCENT} />
-        <ReminderEditor value={reminder} onChange={setReminder} />
+        <ReminderEditor value={reminder ?? saved.data ?? NO_REMINDER} onChange={setReminder} />
       </div>
     </Sheet>
   );
