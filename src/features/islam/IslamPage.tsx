@@ -28,6 +28,7 @@ import { When, whenText } from '@/components/ui/When';
 import { stampOf } from '@/lib/localDb';
 import { t } from '@/lib/i18n';
 import { AZKAR, JUZ_AMMA_FROM, PRAYERS, SUNNAH, SURAHS, TOTAL_AYAHS, hijri } from '@/lib/islam';
+import { ISTIGHFAR, ISTIGHFAR_TIMES, istighfarDone, istighfarSaid, setIstighfar } from '@/lib/istighfar';
 import { usePartnerStore } from '@/lib/partner';
 import { changedHabits } from '@/lib/islamHabits';
 import { toast } from '@/stores/toastStore';
@@ -318,6 +319,36 @@ export function IslamPage() {
               );
             })}
           </div>
+          {/* istighfar with each prayer: counted on Home's after-prayer list, ticked whole here */}
+          <div className="mt-1.5 grid grid-cols-5 gap-1.5">
+            {PRAYERS.map((p) => {
+              const said = istighfarSaid(mine, p.key);
+              const on = istighfarDone(mine, p.key);
+              return (
+                <button
+                  key={p.key}
+                  type="button"
+                  disabled={!canWrite}
+                  aria-pressed={on}
+                  aria-label={t('{prayer} istighfar', { prayer: t(p.label) })}
+                  onClick={() => {
+                    tick();
+                    update(setIstighfar(mine, p.key, on ? 0 : ISTIGHFAR_TIMES));
+                  }}
+                  className={cn('press flex flex-col items-center gap-0.5 rounded-xl py-1.5', on ? 'bg-islam/15 text-ink ring-1 ring-islam/50' : 'text-white/70 ring-1 ring-white/[0.12]')}
+                >
+                  <span className="tabular flex items-center gap-1 text-[10.5px] font-semibold">
+                    <span className={cn('grid size-3.5 place-items-center rounded-full', on ? 'bg-islam text-bg' : 'border border-white/25')}>{on && <Check size={9} strokeWidth={3.5} />}</span>
+                    {said && !on ? `${said}/${ISTIGHFAR_TIMES}` : `×${ISTIGHFAR_TIMES}`}
+                  </span>
+                  <span className="text-[9.5px] text-white/60">{t('Istighfar')}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-1.5 text-center font-quran text-[14px] leading-[1.8] text-white/75" lang="ar" dir="rtl">
+            {ISTIGHFAR}
+          </p>
           {/* Duha */}
           <button
             type="button"
@@ -419,7 +450,7 @@ export function IslamPage() {
               )}
               {!theirExcused && (
               <div className="tabular text-xs text-white/60">
-                {t('Sunnah {n}/{of}', { n: SUNNAH.filter((p) => theirs?.sunnah?.[p.key]).length, of: SUNNAH.length })} · {t('Azkar {n}/5', { n: PRAYERS.filter((p) => theirs?.afterAzkar?.[p.key]).length })} · {t('Duha')} {theirs?.duha ? <span className="text-us">✓</span> : '—'} · {t('Qiyam')} {theirs?.qiyam ? <span className="text-us">✓</span> : '—'} · {t('Witr')}{' '}
+                {t('Sunnah {n}/{of}', { n: SUNNAH.filter((p) => theirs?.sunnah?.[p.key]).length, of: SUNNAH.length })} · {t('Azkar {n}/5', { n: PRAYERS.filter((p) => theirs?.afterAzkar?.[p.key]).length })} · {t('Istighfar {n}/5', { n: PRAYERS.filter((p) => istighfarDone(theirs, p.key)).length })} · {t('Duha')} {theirs?.duha ? <span className="text-us">✓</span> : '—'} · {t('Qiyam')} {theirs?.qiyam ? <span className="text-us">✓</span> : '—'} · {t('Witr')}{' '}
                 {theirs?.witr ? <span className="text-us">✓</span> : '—'}
               </div>
               )}
