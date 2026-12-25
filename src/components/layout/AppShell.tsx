@@ -1,4 +1,5 @@
 import { ArrowLeftRight, ChevronLeft, Eye, Loader2, Settings } from 'lucide-react';
+import { gloss } from '@/components/ui/gloss';
 import { cn } from '@/lib/cn';
 import { usePartnerStore, viewMe, viewPartner } from '@/lib/partner';
 import { toast } from '@/stores/toastStore';
@@ -9,7 +10,7 @@ import { formatClock } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { dayLabel } from '@/lib/split';
 import { useActiveWorkout, useRestStore } from '@/stores/workoutStore';
-import { BottomNav, SideNav } from './BottomNav';
+import { BottomNav, SideNav, TABS } from './BottomNav';
 import { QuickAdd } from './QuickAdd';
 import { PageGround } from './ground';
 import { RestTimerBar } from './RestTimerBar';
@@ -80,6 +81,8 @@ export function PageHeader({
   const scrolled = useScrolled();
   const compact = (Boolean(back) && !large) || scrolled;
   const longPress = useUnhidePress();
+  const { pathname } = useLocation();
+  const tab = TABS.find((x) => x.to === pathname);
   // The coloured sky behind the page (PageGround) is shorter on pages with only a bar.
   const short = Boolean(back) && !large;
   useLayoutEffect(() => {
@@ -107,14 +110,22 @@ export function PageHeader({
               type="button"
               onClick={() => (window.history.length > 1 ? navigate(-1) : navigate(back))}
               aria-label={t('Back')}
-              className="press -ms-2 grid size-10 place-items-center rounded-full text-white"
+              className="bar-button press grid shrink-0 place-items-center"
             >
-              <ChevronLeft size={26} className="rtl:-scale-x-100" />
+              <ChevronLeft size={22} strokeWidth={2.4} className="-ms-0.5 rtl:-scale-x-100" />
             </button>
           )}
           <div className={cn('min-w-0 flex-1 transition-all duration-300', compact || hero ? 'opacity-100' : 'translate-y-1 opacity-0')} {...(hero ? longPress : {})}>
             {hero && subtitle && <div className="truncate text-[13px] font-medium leading-tight text-white/85">{subtitle}</div>}
-            <div className={cn('truncate text-[17px] font-semibold tracking-tight', hero && 'select-none leading-tight')}>{title}</div>
+            <div className={cn('flex items-center gap-2.5 text-[18px] font-bold tracking-[-0.02em]', hero && 'select-none leading-tight')}>
+              {/* On a section's own page: its icon, as on its box and its tab. */}
+              {tab && !hero && (
+                <span aria-hidden className="grid size-[34px] shrink-0 place-items-center rounded-[11px]" style={gloss(tab.accent)}>
+                  <tab.icon size={18} strokeWidth={2.3} />
+                </span>
+              )}
+              <span className="truncate">{title}</span>
+            </div>
           </div>
           {active && (
             <button
@@ -130,12 +141,14 @@ export function PageHeader({
               <WorkoutClock />
             </button>
           )}
-          {right}
-          <HideButton />
-          <PersonSwitch />
-          <Link to="/settings" aria-label={t('Settings')} className={cn('press grid size-10 place-items-center rounded-full', scrolled ? 'text-ink-2' : 'text-white')}>
-            <Settings size={21} />
-          </Link>
+          <div className="bar-buttons flex shrink-0 items-center gap-2">
+            {right}
+            <HideButton />
+            <PersonSwitch />
+            <Link to="/settings" aria-label={t('Settings')} className="press grid place-items-center">
+              <Settings size={20} />
+            </Link>
+          </div>
         </div>
       </header>
       {(!back || large) && !hero && (
@@ -165,15 +178,13 @@ function PersonSwitch() {
         if (viewing) viewMe();
         else void viewPartner().catch((e) => toast.error(e instanceof Error ? e.message : t('Could not load')));
       }}
-      className={cn(
-        'flex h-9 items-center gap-1.5 rounded-full border ps-1 pe-2.5 text-xs font-semibold transition active:scale-95',
-        viewing ? 'border-us/50 bg-us/15 text-us' : 'border-white/[0.08] bg-white/[0.05] text-ink-2',
-      )}
+      className={cn('press relative grid place-items-center text-[16px] font-bold', viewing && 'outline-2 outline-offset-2 outline-white')}
+      style={gloss('var(--color-us)', '0 6px 12px -8px')}
     >
-      <span className={cn('grid size-7 place-items-center rounded-full text-[13px] font-bold', viewing ? 'bg-us text-bg' : 'bg-us/25 text-white')}>
-        {loading ? <Loader2 size={14} className="animate-spin" /> : initial}
+      {loading ? <Loader2 size={17} className="animate-spin" /> : initial}
+      <span aria-hidden className="absolute -bottom-1 -end-1 grid size-[18px] place-items-center rounded-full bg-white text-[#13141d]">
+        <ArrowLeftRight size={11} strokeWidth={2.8} />
       </span>
-      <ArrowLeftRight size={13} />
     </button>
   );
 }
