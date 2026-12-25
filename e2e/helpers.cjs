@@ -29,6 +29,9 @@ async function open(browser, who, db, path = '/', opts = {}, init) {
   }
   /** Navigate inside the app (a reload would drop "view partner" mode). */
   const go = async (to, wait = 1500) => {
+    // A sheet closed just before takes its history step back a moment later (src/lib/backClose.ts): going
+    // on before that, faster than a person can, would land back on the page the sheet was on.
+    await page.waitForFunction(() => !history.state?.overlay, null, { timeout: 1000 }).catch(() => undefined);
     await page.evaluate((r) => {
       history.pushState({}, '', r);
       dispatchEvent(new PopStateEvent('popstate'));

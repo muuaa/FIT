@@ -14,6 +14,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-25',
+    title: 'Fewer notifications',
+    items: [
+      '🔔 A new bell on Home lists today’s reminders. Tick one there when it’s done.',
+      '🧹 Notifications about things you’ve done disappear by themselves, wherever in the app you ticked them. This part needs the new Android app.',
+      '🌙 Every screen now has the same dark look as Home.',
+      '📲 This version installs over the one you have. Nothing to uninstall, and everything stays as it is.',
+    ],
+    apk: { code: 38, version: '1.37' },
+  },
+  {
     id: '2026-12-18b',
     title: 'A cleaner opening',
     items: [
