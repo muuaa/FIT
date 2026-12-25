@@ -1,21 +1,21 @@
 import { useLayoutEffect } from 'react';
 
-/** A page's colours: its sky at the top and at the horizon, the far hill, and the ground the page stands on. */
-type Scene = [top: string, low: string, hill: string, ground: string];
+/** A page's colours: the light at the top, and the near-black ground it fades into. */
+type Scene = [top: string, ground: string];
 
-const teal: Scene = ['#02544d', '#0f8379', '#03443f', '#012b27'];
-const green: Scene = ['#035637', '#118659', '#04462c', '#012d1a'];
-const lime: Scene = ['#0e4f45', '#5d8a35', '#17423a', '#0d2a29'];
-// Warm pages: a sunset over violet land, as on Home (a brown or olive ground looks muddy).
-const gold: Scene = ['#51306a', '#bb7f33', '#482b58', '#281a38'];
-const orange: Scene = ['#5b2f66', '#c4693f', '#4f2a50', '#2c1a35'];
-const pink: Scene = ['#6b2d5c', '#bf5a78', '#56274a', '#311a33'];
-const rose: Scene = ['#5f3069', '#b0588f', '#4d2853', '#2d1a35'];
-const purple: Scene = ['#54357a', '#805cb1', '#432d60', '#2a1c3e'];
-const indigo: Scene = ['#383f84', '#5e68bd', '#2f3568', '#1d2143'];
-const blue: Scene = ['#0c4a7d', '#3275b4', '#143c62', '#0b263f'];
-const sky: Scene = ['#054f68', '#057da2', '#014156', '#002938'];
-const slate: Scene = ['#424561', '#6b6e91', '#37394d', '#222331'];
+const teal: Scene = ['#0a2a2b', '#0a0b11'];
+const green: Scene = ['#0a2b22', '#0a0b11'];
+const lime: Scene = ['#1f2c19', '#0a0b11'];
+// Warm pages stand on violet: a brown or olive ground looks muddy.
+const gold: Scene = ['#392918', '#0a0b11'];
+const orange: Scene = ['#3b231b', '#0a0b11'];
+const pink: Scene = ['#3a1f2b', '#0a0b11'];
+const rose: Scene = ['#361e31', '#0a0b11'];
+const purple: Scene = ['#291f3b', '#0a0b11'];
+const indigo: Scene = ['#1f223e', '#0a0b11'];
+const blue: Scene = ['#13263c', '#0a0b11'];
+const sky: Scene = ['#062836', '#0a0b11'];
+const slate: Scene = ['#232532', '#0a0b11'];
 
 /** Every page has the colour of the box or tile that opens it. The longest matching path wins. */
 const SCENES: Record<string, Scene> = {
@@ -59,7 +59,7 @@ export function paintStatusBar(color: string) {
  */
 export function PageGround({ path }: { path: string }) {
   const home = path === '/';
-  const [top, low, hill, ground] = sceneFor(path);
+  const [top, ground] = sceneFor(path);
   useLayoutEffect(() => {
     document.documentElement.style.setProperty('--ground', home ? 'var(--home-ground, var(--color-bg))' : ground);
     if (!home) paintStatusBar(top);
@@ -67,19 +67,13 @@ export function PageGround({ path }: { path: string }) {
   if (home) return null;
   return (
     <>
+      <div aria-hidden className="pointer-events-none fixed inset-0 lg:start-64" style={{ background: ground }} />
+      {/* Scrolls away with the page, like the sky on Home. */}
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 lg:start-64"
-        style={{ background: `linear-gradient(180deg, ${ground} 45%, color-mix(in oklab, ${ground} 60%, var(--color-bg)))` }}
+        className="pointer-events-none absolute inset-x-0 top-0 h-[calc(env(safe-area-inset-top)+var(--band,240px))] lg:start-64"
+        style={{ background: `linear-gradient(180deg, ${top}, color-mix(in oklab, ${top} 38%, ${ground}) 55%, ${ground})` }}
       />
-      {/* Scrolls away with the page, like the sky on Home. */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[calc(env(safe-area-inset-top)+var(--band,158px))] overflow-hidden lg:start-64">
-        <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${top}, ${low} 88%)` }} />
-        <svg viewBox="0 0 360 80" preserveAspectRatio="none" className="absolute inset-x-0 -bottom-px h-10 w-full">
-          <path d="M0 30C46 4 96 6 150 22S268 34 360 4V80H0Z" fill={hill} />
-          <path d="M0 44C60 22 120 40 184 50S300 34 360 44V80H0Z" fill={ground} />
-        </svg>
-      </div>
     </>
   );
 }

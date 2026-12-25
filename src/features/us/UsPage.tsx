@@ -38,8 +38,8 @@ export function UsPage() {
       <PageHeader title={t('Us')} subtitle={t('Shared between you two')} />
       <div className="space-y-3">
         <section
-          className="animate-page relative overflow-hidden rounded-[28px] p-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.22),0_18px_40px_-26px_rgb(0_0_0/0.7)]"
-          style={{ background: 'linear-gradient(160deg, #8a3f63 0%, #4d3276 100%)' }}
+          className="animate-page relative overflow-hidden rounded-[28px] p-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_18px_40px_-26px_rgb(0_0_0/0.7)]"
+          style={{ background: 'linear-gradient(160deg, #40203a 0%, #241b40 100%)' }}
         >
           <div
             className="pointer-events-none absolute -inset-10"

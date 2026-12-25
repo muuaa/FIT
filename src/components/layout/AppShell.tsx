@@ -80,10 +80,10 @@ export function PageHeader({
   const scrolled = useScrolled();
   const compact = (Boolean(back) && !large) || scrolled;
   const longPress = useUnhidePress();
-  // The coloured sky behind the page (PageGround) ends where the header does, so its hills never run through a card.
+  // The coloured sky behind the page (PageGround) is shorter on pages with only a bar.
   const short = Boolean(back) && !large;
   useLayoutEffect(() => {
-    document.documentElement.style.setProperty('--band', short ? '92px' : '158px');
+    document.documentElement.style.setProperty('--band', short ? '150px' : '240px');
   }, [short]);
   return (
     <>
@@ -138,7 +138,7 @@ export function PageHeader({
           </h1>
         </div>
       )}
-      {back && !large && <div className="h-8" />}
+      {back && !large && <div className="mb-3" />}
     </>
   );
 }

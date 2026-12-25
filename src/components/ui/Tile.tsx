@@ -1,18 +1,36 @@
 import type { LucideIcon } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
+import { cn } from '@/lib/cn';
 import { gloss } from './gloss';
 
-/** Glossy module box, like the ones on Home: an icon, a name and a live value. */
-export function Tile({ to, icon: Icon, label, value, accent }: { to: string; icon: LucideIcon; label: string; value: string; accent: string }) {
+interface TileProps {
+  to: string;
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  accent: string;
+  className?: string;
+  style?: CSSProperties;
+}
+
+/** A box that opens a page (here and on Home): a dark pane with a hint of its colour, a glossy icon, a name and a live value. */
+export function Tile({ to, icon: Icon, label, value, accent, className = 'h-[116px] animate-page', style }: TileProps) {
   return (
     <Link
       to={to}
-      className="press animate-page flex h-[112px] min-w-0 flex-col items-center justify-center rounded-[24px] px-0.5 text-center"
-      style={gloss(accent, '0 12px 20px -13px')}
+      className={cn('press flex min-w-0 flex-col items-center justify-center rounded-[24px] border px-0.5 text-center', className)}
+      style={{
+        background: `linear-gradient(160deg, color-mix(in oklab, ${accent} 17%, transparent), color-mix(in oklab, ${accent} 6%, transparent))`,
+        borderColor: `color-mix(in oklab, ${accent} 20%, transparent)`,
+        ...style,
+      }}
     >
-      <Icon size={28} strokeWidth={2} className="mb-2 shrink-0" />
-      <span className="max-w-full truncate text-[clamp(12px,3.8vw,15px)] font-bold leading-[1.25] tracking-[-0.02em]">{label}</span>
-      <span className="tabular max-w-full truncate text-[clamp(12px,3.5vw,13px)] font-medium leading-[1.35] text-[#13141d]/80">{value}</span>
+      <span className="mb-2 grid size-11 shrink-0 place-items-center rounded-[14px]" style={gloss(accent)}>
+        <Icon size={22} strokeWidth={2.1} />
+      </span>
+      <span className="max-w-full truncate text-[clamp(12px,3.8vw,15px)] font-semibold leading-[1.25] tracking-[-0.02em] text-ink">{label}</span>
+      <span className="tabular max-w-full truncate text-[clamp(12px,3.5vw,13px)] font-medium leading-[1.35] text-ink-2">{value}</span>
     </Link>
   );
 }
