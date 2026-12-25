@@ -54,7 +54,7 @@ const weekday = (iso: string) => parseISODate(iso).toLocaleDateString(locale(), 
 function Stat({ label, value, sub, tone }: { label: string; value: ReactNode; sub?: ReactNode; tone?: 'good' | 'bad' }) {
   return (
     <div className="rounded-2xl bg-white/[0.04] px-3 py-2.5">
-      <div className="text-[10px] font-semibold uppercase tracking-wider text-ink-3">{label}</div>
+      <div className="text-[10px] font-semibold text-ink-3">{label}</div>
       <div className={cn('tabular mt-0.5 text-lg font-bold leading-tight', tone === 'good' && 'text-fuel', tone === 'bad' && 'text-danger')}>{value}</div>
       {sub && <div className="tabular text-[11px] text-ink-3">{sub}</div>}
     </div>

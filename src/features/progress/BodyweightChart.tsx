@@ -44,7 +44,7 @@ export function BodyweightChart({ data, height = 220 }: { data: WeightPoint[]; h
               stroke={CHART.weightAvg}
               strokeWidth={2}
               dot={false}
-              activeDot={{ r: 5, stroke: 'var(--color-surface)', strokeWidth: 2 }}
+              activeDot={{ r: 5, stroke: 'var(--color-solid)', strokeWidth: 2 }}
               connectNulls
               isAnimationActive={false}
             />
@@ -52,8 +52,8 @@ export function BodyweightChart({ data, height = 220 }: { data: WeightPoint[]; h
               name={t('Weigh-in')}
               dataKey="weight"
               stroke="none"
-              dot={{ r: 4, fill: CHART.weightDaily, stroke: 'var(--color-surface)', strokeWidth: 2 }}
-              activeDot={{ r: 6, fill: CHART.weightDaily, stroke: 'var(--color-surface)', strokeWidth: 2 }}
+              dot={{ r: 4, fill: CHART.weightDaily, stroke: 'var(--color-solid)', strokeWidth: 2 }}
+              activeDot={{ r: 6, fill: CHART.weightDaily, stroke: 'var(--color-solid)', strokeWidth: 2 }}
               isAnimationActive={false}
             />
           </ComposedChart>

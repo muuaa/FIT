@@ -86,7 +86,7 @@ export function ExpenseSheet({ open, onClose, date }: { open: boolean; onClose: 
           </div>
         </label>
         <div>
-          <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('Category')}</span>
+          <span className="mb-1.5 block text-xs font-medium text-ink-3">{t('Category')}</span>
           <div className="grid grid-cols-5 gap-1.5">
             {EXPENSE_CATEGORIES.map((c) => (
               <button
@@ -333,12 +333,12 @@ export function MoneyPage() {
           {totals.length > 0 && (
             <div className="mt-3 grid grid-cols-3 gap-1.5">
               {totals.map((p) => (
-                <div key={p.id} className="min-w-0 rounded-2xl bg-white/[0.04] px-2.5 py-2" style={{ boxShadow: `inset 0 2px 0 ${p.color}` }}>
+                <div key={p.id} className="min-w-0 rounded-2xl bg-white/[0.07] px-2 py-2" style={{ boxShadow: `inset 0 2px 0 ${p.color}` }}>
                   <div className="flex items-center gap-1.5 text-xs text-ink-3">
                     <span className="size-2 shrink-0 rounded-full" style={{ background: p.color }} />
                     <span className="truncate">{p.name}</span>
                   </div>
-                  <div className="tabular mt-0.5 truncate text-[15px] font-bold">{money(p.total, currency)}</div>
+                  <div className="tabular mt-0.5 truncate text-[14.5px] font-bold tracking-[-0.02em]">{money(p.total, currency)}</div>
                   {p.id !== 'us' && total > 0 && <div className="tabular text-[11px] text-ink-3">{Math.round((p.total / total) * 100)}%</div>}
                 </div>
               ))}

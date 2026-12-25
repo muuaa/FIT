@@ -112,7 +112,7 @@ export function BottomNav() {
         <ul
           className="glass-strong pointer-events-auto mx-auto mb-2 grid h-[66px] max-w-lg items-center rounded-[26px] px-1 md:mb-4 md:max-w-xl"
           // Solid, so the page never reads through the labels (some phones don't blur behind it).
-          style={{ gridTemplateColumns: `repeat(${slots.length}, minmax(0, 1fr))`, background: 'var(--color-surface-2)' }}
+          style={{ gridTemplateColumns: `repeat(${slots.length}, minmax(0, 1fr))` }}
         >
           {slots.map((slot) => {
             if (slot === '+')

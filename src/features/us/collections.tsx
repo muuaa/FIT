@@ -30,7 +30,7 @@ function TextArea({ label, value, onChange, placeholder }: { label: string; valu
   }, [value]);
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{label}</span>
+      <span className="mb-1.5 block text-xs font-medium text-ink-3">{label}</span>
       <textarea
         ref={ref}
         value={value}
@@ -63,7 +63,7 @@ function Chips<T extends string>({ value, options, onChange }: { value: T; optio
 }
 
 function Label({ children }: { children: string }) {
-  return <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{children}</span>;
+  return <span className="mb-1.5 block text-xs font-medium text-ink-3">{children}</span>;
 }
 
 const STATUS: { value: IdeaStatus; label: string }[] = [

@@ -186,7 +186,7 @@ function TodoSheet({ todo, onClose }: { todo: Todo | null; onClose: () => void }
         <Field label={t('Title')} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />
         <Field label={t('Note')} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('Optional')} />
         <div>
-          <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('When')}</span>
+          <span className="mb-1.5 block text-xs font-medium text-ink-3">{t('When')}</span>
           <div className="flex flex-wrap gap-1.5">
             {[
               { v: today, l: t('Today') },
@@ -212,7 +212,7 @@ function TodoSheet({ todo, onClose }: { todo: Todo | null; onClose: () => void }
           </div>
         </div>
         <div>
-          <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('Repeat')}</span>
+          <span className="mb-1.5 block text-xs font-medium text-ink-3">{t('Repeat')}</span>
           <Segmented<Repeat>
             size="sm"
             value={repeat}

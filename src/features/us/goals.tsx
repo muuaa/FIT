@@ -280,7 +280,7 @@ function GoalSheet({ open, goal, area: defaultArea, onClose }: { open: boolean; 
       <div className="space-y-4">
         <Field label={t('Goal')} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('e.g. Learn German, Buy a car')} maxLength={80} />
         <div>
-          <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('Section')}</span>
+          <span className="mb-1.5 block text-xs font-medium text-ink-3">{t('Section')}</span>
           <div className="flex flex-wrap gap-1.5">
             {AREAS.map((a) => (
               <button
@@ -296,7 +296,7 @@ function GoalSheet({ open, goal, area: defaultArea, onClose }: { open: boolean; 
           </div>
         </div>
         <div>
-          <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('Whose goal')}</span>
+          <span className="mb-1.5 block text-xs font-medium text-ink-3">{t('Whose goal')}</span>
           <Segmented value={owner} accent={ACCENT} onChange={setOwner} options={whoOptions} />
         </div>
         <label className="flex items-center justify-between rounded-2xl bg-white/[0.035] px-3 py-2.5">
@@ -331,12 +331,12 @@ function GoalSheet({ open, goal, area: defaultArea, onClose }: { open: boolean; 
           </div>
         ) : (
           <div>
-            <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('Status')}</span>
+            <span className="mb-1.5 block text-xs font-medium text-ink-3">{t('Status')}</span>
             <Segmented value={status} accent={ACCENT} onChange={setStatus} options={STATUSES.map((s) => ({ value: s.value, label: t(s.label) }))} />
           </div>
         )}
         <div>
-          <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('Steps')}</span>
+          <span className="mb-1.5 block text-xs font-medium text-ink-3">{t('Steps')}</span>
           {steps.length > 0 && (
             <ul className="mb-2 space-y-1">
               {steps.map((s) => (

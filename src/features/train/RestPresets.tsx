@@ -26,7 +26,7 @@ export function RestPresets() {
 
   return (
     <div className="glass rounded-[28px] p-3">
-      <div className="mb-2 flex items-center gap-2 px-1 text-xs font-medium uppercase tracking-wider text-ink-3">
+      <div className="mb-2 flex items-center gap-2 px-1 text-xs font-medium text-ink-3">
         <Timer size={14} className="text-lift" /> {t('Auto rest after each set')}
       </div>
       <div className="flex gap-1.5">

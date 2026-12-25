@@ -16,7 +16,7 @@ export function Toaster() {
             key={t.id}
             role={t.tone === 'error' ? 'alert' : 'status'}
             className={cn(
-              'animate-toast pointer-events-auto flex w-full max-w-sm items-center gap-2.5 rounded-2xl border bg-surface-2/95 py-2 ps-4 pe-2 text-sm shadow-2xl backdrop-blur',
+              'animate-toast pointer-events-auto flex w-full max-w-sm items-center gap-2.5 rounded-2xl border bg-solid py-2 ps-4 pe-2 text-sm shadow-2xl',
               t.tone === 'error' ? 'border-danger/40' : 'border-line',
             )}
           >

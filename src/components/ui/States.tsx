@@ -18,7 +18,7 @@ export function Empty({ icon: Icon, title, children }: { icon: LucideIcon; title
 export function Stat({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) {
   return (
     <div className="min-w-0">
-      <div className="text-[11px] font-medium uppercase tracking-wider text-ink-3">{label}</div>
+      <div className="text-[11px] font-medium text-ink-3">{label}</div>
       <div className="tabular truncate text-lg font-semibold">{value}</div>
       {sub && <div className="truncate text-xs text-ink-3">{sub}</div>}
     </div>

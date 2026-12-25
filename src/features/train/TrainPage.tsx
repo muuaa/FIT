@@ -104,7 +104,7 @@ export function SplitEditor() {
           </div>
           {split.days.length > 0 && (
             <div>
-              <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{whose('Your week','{name}’s week')}</span>
+              <span className="mb-1.5 block text-xs font-medium text-ink-3">{whose('Your week','{name}’s week')}</span>
               <ul className="space-y-1.5">
                 {WEEK_ORDER.map((wd) => (
                   <li key={wd} className="flex items-center gap-2">
@@ -135,7 +135,7 @@ export function SplitEditor() {
                   key={wd}
                   className={cn('flex min-w-0 flex-col items-center rounded-xl px-0.5 py-2', wd === today ? 'bg-lift-2/18 ring-1 ring-lift-2/50' : 'bg-surface-2')}
                 >
-                  <span className="text-[10px] font-medium uppercase text-ink-3">{weekdayShort(wd)}</span>
+                  <span className="text-[10px] font-medium text-ink-3">{weekdayShort(wd)}</span>
                   <span className={cn('w-full truncate text-center text-[11px] font-semibold', !day && 'text-ink-3')}>{day ? dayLabel(day.id) : '·'}</span>
                 </li>
               );
@@ -161,7 +161,7 @@ function StartCard() {
 
   return (
     <section className="glass rounded-[28px] bg-gradient-to-br from-lift/16 via-transparent to-transparent p-4">
-      <div className="text-xs font-medium uppercase tracking-wider text-lift">
+      <div className="text-xs font-medium text-lift">
         {scheduled ? t("Today's session") : t('Rest day · optional session')}
       </div>
       <div className="mt-1 text-3xl font-bold tracking-tight">{dayLabel(chosen)}</div>

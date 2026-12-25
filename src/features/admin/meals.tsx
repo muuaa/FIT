@@ -75,7 +75,7 @@ function MealSheet({ meal, date, slot, onClose }: { meal: PlannedMeal | null; da
       <div className="space-y-3">
         <Field label={t('Meal')} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('e.g. Chicken mansaf')} />
         <label className="block">
-          <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('Ingredients (one per line)')}</span>
+          <span className="mb-1.5 block text-xs font-medium text-ink-3">{t('Ingredients (one per line)')}</span>
           <textarea
             value={ingredients}
             onChange={(e) => setIngredients(e.target.value)}
@@ -136,7 +136,7 @@ export function MealsPage() {
       <div className="space-y-3">
         {cloudEnabled && (
           <Button block variant="primary" accent="var(--color-fuel)" disabled={busy} onClick={() => void toGroceries()}>
-            <ShoppingCart size={17} /> {t('Send this week’s ingredients to the grocery list')}
+            <ShoppingCart size={17} /> {t('Add ingredients to groceries')}
           </Button>
         )}
         {week.map((d) => (
@@ -152,7 +152,7 @@ export function MealsPage() {
                       className="press flex w-full items-center gap-3 rounded-2xl bg-white/[0.035] px-3 py-2.5 text-start"
                     >
                       <span className="text-lg">{s.emoji}</span>
-                      <span className="w-20 shrink-0 text-xs font-medium uppercase tracking-wider text-ink-3">{t(s.label)}</span>
+                      <span className="w-20 shrink-0 text-xs font-medium text-ink-3">{t(s.label)}</span>
                       <span className={m ? 'min-w-0 flex-1 truncate text-[15px] font-medium' : 'min-w-0 flex-1 truncate text-sm text-ink-3'}>
                         {m ? m.title : t('Plan a meal')}
                       </span>

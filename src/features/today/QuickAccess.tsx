@@ -1,5 +1,5 @@
 import { Dumbbell, Utensils, Wallet, type LucideIcon } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Tile } from '@/components/ui/Tile';
 import { TABS, useTabs } from '@/components/layout/BottomNav';
 import { useIslamDay, usePeriodToday } from '@/features/islam/IslamPage';
 import { useHabitsCount } from '@/features/life/habits';
@@ -83,24 +83,17 @@ export function QuickAccess() {
   const first = visible.length > 4 ? Math.ceil(visible.length / 2) : visible.length;
   return (
     <section aria-label={t('Quick access')} className="grid grid-cols-12 gap-2.5">
-      {visible.map(({ to, label, icon: Icon, color }, i) => (
-        <Link
+      {visible.map(({ to, label, icon, color }, i) => (
+        <Tile
           key={to}
           to={to}
-          className="home-block press flex min-w-0 flex-col items-center justify-center rounded-[24px] px-0.5 text-center"
-          style={{
-            gridColumn: `span ${12 / (i < first ? first : visible.length - first)}`,
-            // The finish of the app's icon tiles: lit from the top corner, with a soft glow of its own colour.
-            background: `linear-gradient(150deg, color-mix(in oklab, ${color} 62%, white), ${color} 65%)`,
-            boxShadow: `0 12px 20px -13px ${color}, inset 0 1px 0 rgb(255 255 255 / 0.5)`,
-            color: '#13141d',
-            animationDelay: `${60 + i * 30}ms`,
-          }}
-        >
-          <Icon size={30} strokeWidth={2} className="mb-2 shrink-0" />
-          <span className="max-w-full truncate text-[clamp(12px,3.8vw,15px)] font-bold leading-[1.25] tracking-[-0.02em]">{label}</span>
-          <span className="tabular max-w-full truncate text-[clamp(12px,3.5vw,13px)] font-medium leading-[1.35] text-[#13141d]/80">{live[to]}</span>
-        </Link>
+          icon={icon}
+          label={label}
+          value={live[to]}
+          accent={color}
+          className="home-block"
+          style={{ gridColumn: `span ${12 / (i < first ? first : visible.length - first)}`, animationDelay: `${60 + i * 30}ms` }}
+        />
       ))}
     </section>
   );
