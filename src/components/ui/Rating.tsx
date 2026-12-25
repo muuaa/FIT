@@ -21,7 +21,7 @@ export function Rating({
   return (
     <div role="radiogroup" aria-label={label}>
       <div className="mb-1.5 flex items-baseline justify-between text-xs">
-        <span className="font-medium uppercase tracking-wider text-ink-3">{label}</span>
+        <span className="font-medium text-ink-3">{label}</span>
         {(lowLabel || highLabel) && (
           <span className="text-[11px] text-ink-3">
             {lowLabel} → {highLabel}

@@ -69,7 +69,7 @@ export function CycleCard() {
           <div className="grid size-14 shrink-0 place-items-center rounded-2xl" style={{ background: `color-mix(in oklab, ${info?.color ?? PERIOD} 18%, transparent)` }}>
             <div className="text-center leading-none">
               <div className="tabular text-xl font-bold">{fc.day ?? '—'}</div>
-              <div className="mt-0.5 text-[9px] uppercase tracking-wider text-ink-3">{t('day')}</div>
+              <div className="mt-0.5 text-[9px] text-ink-3">{t('day')}</div>
             </div>
           </div>
           <div className="min-w-0 flex-1">

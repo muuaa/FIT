@@ -94,7 +94,7 @@ export function StrengthChart() {
                   dataKey="e1rm"
                   stroke={CHART.e1rm}
                   strokeWidth={2}
-                  dot={{ r: 4, fill: CHART.e1rm, stroke: 'var(--color-surface)', strokeWidth: 2 }}
+                  dot={{ r: 4, fill: CHART.e1rm, stroke: 'var(--color-solid)', strokeWidth: 2 }}
                   isAnimationActive={false}
                 />
                 <Line
@@ -102,7 +102,7 @@ export function StrengthChart() {
                   dataKey="topWeight"
                   stroke={CHART.topWeight}
                   strokeWidth={2}
-                  dot={{ r: 4, fill: CHART.topWeight, stroke: 'var(--color-surface)', strokeWidth: 2 }}
+                  dot={{ r: 4, fill: CHART.topWeight, stroke: 'var(--color-solid)', strokeWidth: 2 }}
                   isAnimationActive={false}
                 />
               </LineChart>

@@ -48,7 +48,7 @@ export function CalorieSummary({ profile, date }: { profile: Profile; date: stri
       <div className="flex items-center gap-4">
         <div className="w-28 shrink-0 text-center">
           <div className="tabular text-3xl font-bold leading-none">{Math.round(totals.kcal).toLocaleString()}</div>
-          <div className="mt-1 text-[10px] uppercase tracking-wider text-ink-3">{t('kcal today')}</div>
+          <div className="mt-1 text-[10px] text-ink-3">{t('kcal today')}</div>
           <Link to="/settings" className="mt-1.5 block text-[11px] font-semibold text-fuel">
             {t('Set a target')}
           </Link>
@@ -61,7 +61,7 @@ export function CalorieSummary({ profile, date }: { profile: Profile; date: stri
       <Ring value={totals.kcal} max={profile.kcal_target} accent={over ? 'var(--color-lift)' : 'var(--color-fuel)'}>
         <div>
           <div className="tabular text-2xl font-bold leading-none">{Math.abs(Math.round(remaining)).toLocaleString()}</div>
-          <div className="mt-1 text-[10px] uppercase tracking-wider text-ink-3">{over ? t('kcal over') : t('kcal left')}</div>
+          <div className="mt-1 text-[10px] text-ink-3">{over ? t('kcal over') : t('kcal left')}</div>
           <div className="tabular mt-0.5 text-[11px] text-ink-3">
             {Math.round(totals.kcal).toLocaleString()} / {profile.kcal_target.toLocaleString()}
           </div>

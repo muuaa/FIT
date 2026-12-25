@@ -56,7 +56,7 @@ export function NudgeBar() {
   };
   return (
     <div>
-      <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-3">{t('Nudge {name}', { name: partner.name })}</div>
+      <div className="mb-2 text-[11px] font-semibold text-ink-3">{t('Nudge {name}', { name: partner.name })}</div>
       <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
         {NUDGES.map((n) => (
           <button
@@ -108,7 +108,7 @@ function Stat({ label, a, b }: { label: string; a: string; b: string }) {
   return (
     <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-2">
       <div className="tabular text-end text-[15px] font-semibold">{a}</div>
-      <div className="w-20 text-center text-[11px] font-medium uppercase tracking-wider text-ink-3">{label}</div>
+      <div className="w-20 text-center text-[11px] font-medium text-ink-3">{label}</div>
       <div className="tabular text-[15px] font-semibold">{b}</div>
     </div>
   );
@@ -202,7 +202,7 @@ export function Countdowns() {
             <li key={c.id} className="group relative rounded-2xl border border-white/[0.06] bg-white/[0.04] p-3">
               <div className="text-2xl">{c.emoji}</div>
               <div className="tabular mt-1 text-[26px] font-bold leading-none tracking-tight">{days === 0 ? t('Today!') : days}</div>
-              {days > 0 && <div className="text-[11px] font-medium uppercase tracking-wider text-ink-3">{days === 1 ? t('day') : t('days')}</div>}
+              {days > 0 && <div className="text-[11px] font-medium text-ink-3">{days === 1 ? t('day') : t('days')}</div>}
               <div className="mt-1 truncate text-sm font-medium">{c.title}</div>
               <div className="text-[11px] text-ink-3">{shortDate(d)}</div>
               <button

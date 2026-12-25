@@ -1,27 +1,36 @@
 import type { LucideIcon } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
+import { cn } from '@/lib/cn';
+import { gloss } from './gloss';
 
-/** Square-ish module tile with an icon, a name and a live value. */
-export function Tile({ to, icon: Icon, label, value, accent }: { to: string; icon: LucideIcon; label: string; value: string; accent: string }) {
+interface TileProps {
+  to: string;
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  accent: string;
+  className?: string;
+  style?: CSSProperties;
+}
+
+/** A box that opens a page (here and on Home): a dark pane with a hint of its colour, a glossy icon, a name and a live value. */
+export function Tile({ to, icon: Icon, label, value, accent, className = 'h-[116px] animate-page', style }: TileProps) {
   return (
     <Link
       to={to}
-      className="press animate-page relative flex flex-col gap-3 overflow-hidden rounded-[22px] border p-3.5"
+      className={cn('press flex min-w-0 flex-col items-center justify-center rounded-[24px] border px-0.5 text-center', className)}
       style={{
-        background: `linear-gradient(155deg, color-mix(in oklab, ${accent} 24%, var(--color-surface)) 0%, color-mix(in oklab, ${accent} 6%, var(--color-surface)) 70%)`,
-        borderColor: `color-mix(in oklab, ${accent} 26%, transparent)`,
+        background: `linear-gradient(160deg, color-mix(in oklab, ${accent} 17%, transparent), color-mix(in oklab, ${accent} 6%, transparent))`,
+        borderColor: `color-mix(in oklab, ${accent} 20%, transparent)`,
+        ...style,
       }}
     >
-      <span
-        className="grid size-10 place-items-center rounded-[14px] text-bg"
-        style={{ background: `linear-gradient(145deg, color-mix(in oklab, ${accent} 80%, white), ${accent})`, boxShadow: `0 8px 18px -8px ${accent}` }}
-      >
-        <Icon size={19} strokeWidth={2.2} />
+      <span className="mb-2 grid size-11 shrink-0 place-items-center rounded-[14px]" style={gloss(accent)}>
+        <Icon size={22} strokeWidth={2.1} />
       </span>
-      <span className="min-w-0">
-        <span className="block truncate text-[12.5px] font-semibold text-ink/75">{label}</span>
-        <span className="tabular mt-0.5 block truncate text-[15px] font-semibold tracking-[-0.01em] text-ink">{value}</span>
-      </span>
+      <span className="max-w-full truncate text-[clamp(12px,3.8vw,15px)] font-semibold leading-[1.25] tracking-[-0.02em] text-ink">{label}</span>
+      <span className="tabular max-w-full truncate text-[clamp(12px,3.5vw,13px)] font-medium leading-[1.35] text-ink-2">{value}</span>
     </Link>
   );
 }

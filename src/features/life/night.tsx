@@ -112,7 +112,7 @@ function Hypnogram({ l }: { l: SleepLog }) {
 function Tile({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) {
   return (
     <div className="min-w-0 rounded-2xl bg-white/[0.035] px-3 py-2.5">
-      <div className="text-[11px] font-medium uppercase tracking-wider text-ink-3">{label}</div>
+      <div className="text-[11px] font-medium text-ink-3">{label}</div>
       <div className="tabular truncate text-lg font-semibold">{value}</div>
       {sub && <div className="truncate text-xs text-ink-3">{sub}</div>}
     </div>
@@ -207,7 +207,7 @@ export function NightCard({
     <Card title={title} icon={Moon} accent={ACCENT} action={nav}>
       <div className="flex items-end gap-3">
         <div className="min-w-0 flex-1">
-          <div className="text-[11px] font-medium uppercase tracking-wider text-ink-3">{watch ? t('Asleep') : t('Slept')}</div>
+          <div className="text-[11px] font-medium text-ink-3">{watch ? t('Asleep') : t('Slept')}</div>
           <div className="tabular text-3xl font-bold">{hm(slept)}</div>
           <div className="tabular text-xs text-ink-3">
             {formatTime(l.bed)} → {formatTime(l.wake)}

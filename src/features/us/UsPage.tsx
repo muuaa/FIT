@@ -38,8 +38,8 @@ export function UsPage() {
       <PageHeader title={t('Us')} subtitle={t('Shared between you two')} />
       <div className="space-y-3">
         <section
-          className="animate-page relative overflow-hidden rounded-[28px] border border-white/[0.09] p-5 shadow-[0_18px_40px_-24px_rgb(0_0_0/0.8)]"
-          style={{ background: 'linear-gradient(160deg, #3a1d36 0%, #2a1f4a 100%)' }}
+          className="animate-page relative overflow-hidden rounded-[28px] p-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_18px_40px_-26px_rgb(0_0_0/0.7)]"
+          style={{ background: 'linear-gradient(160deg, #40203a 0%, #241b40 100%)' }}
         >
           <div
             className="pointer-events-none absolute -inset-10"
@@ -58,7 +58,7 @@ export function UsPage() {
                 : t('{me} & {partner}', { me: myName, partner: partner.name })
               : t('Waiting for your partner to join')}
           </p>
-          <p className="relative mt-1 text-center text-xs text-ink-3">
+          <p className="relative mt-1 text-center text-[13px] text-white/85">
             {partner
               ? t('Plans, money, lists, habits and the journal are shared. Tap below to see their day.')
               : t('When your partner creates their account, they’ll appear here.')}

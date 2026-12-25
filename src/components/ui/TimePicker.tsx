@@ -39,7 +39,7 @@ export function TimeStack({ value, className }: { value: string; className?: str
   return (
     <span className={cn('tabular inline-flex flex-col items-start leading-none', className)}>
       <span>{a}</span>
-      {b && <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-wide opacity-60">{b}</span>}
+      {b && <span className="mt-0.5 text-[10px] font-semibold opacity-60">{b}</span>}
     </span>
   );
 }
@@ -248,7 +248,7 @@ export function TimeField({
   const id = useId();
   return (
     <div className={cn('block', className)}>
-      <span id={id} className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">
+      <span id={id} className="mb-1.5 block text-xs font-medium text-ink-3">
         {label}
       </span>
       <button

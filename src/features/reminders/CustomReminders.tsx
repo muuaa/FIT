@@ -113,7 +113,7 @@ function Section({ title, children, action }: { title: string; children: React.R
   return (
     <div>
       <div className="mb-1.5 flex items-center justify-between">
-        <span className="text-xs font-medium uppercase tracking-wider text-ink-3">{title}</span>
+        <span className="text-xs font-medium text-ink-3">{title}</span>
         {action}
       </div>
       {children}
@@ -390,7 +390,7 @@ function Editor({ open, row, rows, onClose, save, remove }: { open: boolean; row
         </div>
 
         <div className="rounded-2xl bg-white/[0.035] p-3">
-          <div className="mb-1 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-ink-3">
+          <div className="mb-1 flex items-center gap-2 text-xs font-medium text-ink-3">
             <Bell size={13} /> {t('Coming up')}
           </div>
           <p className="mb-1.5 text-sm text-ink-2">{describe(out.opts, out.days, out.times)}</p>

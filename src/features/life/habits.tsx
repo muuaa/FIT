@@ -131,7 +131,7 @@ export function HabitsToday({ onAdd }: { onAdd?: () => void }) {
                   <span
                     title={t('{name} did it today', { name: other.name })}
                     aria-label={t('{name} did it today', { name: other.name })}
-                    className="grid size-6 shrink-0 place-items-center rounded-full bg-us/25 text-[11px] font-bold text-us"
+                    className="grid size-6 shrink-0 place-items-center rounded-full bg-us/25 text-[11px] font-bold text-white"
                   >
                     {other.name.slice(0, 1).toUpperCase()}
                   </span>
@@ -207,7 +207,7 @@ function ReminderEditor({ value, onChange }: { value: HabitReminder; onChange: (
       {value.on && (
         <div className="mt-3 space-y-3">
           <div>
-            <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('Times')}</span>
+            <span className="mb-1.5 block text-xs font-medium text-ink-3">{t('Times')}</span>
             <Times times={value.times} accent={ACCENT} onChange={(times) => set({ times })} />
           </div>
           <Segmented
@@ -289,7 +289,7 @@ function HabitSheet({ habit, open, onClose }: { habit: Habit | null; open: boole
       <div className="space-y-4">
         <Field label={t('Habit')} value={name} onChange={(e) => setName(e.target.value)} placeholder={t('e.g. Read 10 pages')} maxLength={60} />
         <div>
-          <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('Icon')}</span>
+          <span className="mb-1.5 block text-xs font-medium text-ink-3">{t('Icon')}</span>
           <div className="grid max-h-48 grid-cols-10 gap-1 overflow-y-auto">
             {[...(HABIT_EMOJI.includes(emoji) ? [] : [emoji]), ...HABIT_EMOJI].map((e) => (
               <button

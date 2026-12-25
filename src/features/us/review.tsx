@@ -51,7 +51,7 @@ function StatRow({ label, a, b }: { label: string; a: string; b: string }) {
   return (
     <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-2">
       <div className="tabular text-end text-[15px] font-semibold">{a}</div>
-      <div className="w-24 text-center text-[11px] font-medium uppercase tracking-wider text-ink-3">{label}</div>
+      <div className="w-24 text-center text-[11px] font-medium text-ink-3">{label}</div>
       <div className="tabular text-[15px] font-semibold">{b}</div>
     </div>
   );
@@ -250,7 +250,7 @@ function Answers({ title, r, partnerName, accent = 'var(--color-accent)' }: { ti
         {QUESTIONS.map((q) =>
           txt(r[q.key]) ? (
             <div key={q.key}>
-              <div className="text-xs font-medium uppercase tracking-wider text-ink-3">{t(q.label, { name: partnerName })}</div>
+              <div className="text-xs font-medium text-ink-3">{t(q.label, { name: partnerName })}</div>
               <p className="mt-0.5 whitespace-pre-wrap break-words text-[15px] leading-relaxed">{r[q.key]}</p>
             </div>
           ) : null,

@@ -1,3 +1,4 @@
+import { gloss } from '@/components/ui/gloss';
 import {
   Activity,
   BedDouble,
@@ -130,7 +131,7 @@ export function QuickAdd() {
             >
               <span
                 className="grid size-11 place-items-center rounded-2xl"
-                style={{ background: `linear-gradient(145deg, color-mix(in oklab, ${accent} 34%, transparent), color-mix(in oklab, ${accent} 12%, transparent))`, color: accent }}
+                style={gloss(accent)}
               >
                 <Icon size={21} strokeWidth={2.2} />
               </span>

@@ -120,7 +120,7 @@ export function ChoresPage() {
             ))}
           </div>
           <div>
-            <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('Every')}</span>
+            <span className="mb-1.5 block text-xs font-medium text-ink-3">{t('Every')}</span>
             <div className="flex flex-wrap gap-1.5">
               {EVERY.map((n) => (
                 <button key={n} type="button" onClick={() => setEvery(n)} className={cn('press h-9 rounded-full px-3.5 text-sm font-semibold', every === n ? 'bg-steps text-bg' : 'bg-white/[0.05] text-ink-2')}>
@@ -130,7 +130,7 @@ export function ChoresPage() {
             </div>
           </div>
           <div>
-            <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('Who')}</span>
+            <span className="mb-1.5 block text-xs font-medium text-ink-3">{t('Who')}</span>
             <Segmented
               size="sm"
               value={assignee}

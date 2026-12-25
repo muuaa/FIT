@@ -319,7 +319,7 @@ function CycleHero({ model, today }: { model: Model; today: string }) {
             <div className="flex h-full flex-col items-center justify-center text-center">
               {day ? (
                 <>
-                  <div className="text-[11px] font-medium uppercase tracking-wider text-ink-3">{t('Cycle day')}</div>
+                  <div className="text-[11px] font-medium text-ink-3">{t('Cycle day')}</div>
                   <div className="tabular text-5xl font-bold leading-none">{day}</div>
                   <div className="mt-1 text-xs text-ink-3">{t('of ~{n}', { n: L })}</div>
                 </>
@@ -426,7 +426,7 @@ function MonthGrid({ month, today, model, onPick }: { month: string; today: stri
   const cells: (string | null)[] = [...Array(lead).fill(null), ...Array.from({ length: days }, (_, i) => addDays(first, i))];
   return (
     <div>
-      <div className="mb-1 grid grid-cols-7 text-center text-[10px] font-medium uppercase text-ink-3">
+      <div className="mb-1 grid grid-cols-7 text-center text-[10px] font-medium text-ink-3">
         {WEEK.map((wd) => (
           <span key={wd}>{weekdayShort(wd)}</span>
         ))}
@@ -548,7 +548,7 @@ function Insights({ model, today }: { model: Model; today: string }) {
       )}
       {top.length > 0 && (
         <div className="mt-4">
-          <div className="mb-1.5 text-xs font-medium uppercase tracking-wider text-ink-3">{t('Most logged (90 days)')}</div>
+          <div className="mb-1.5 text-xs font-medium text-ink-3">{t('Most logged (90 days)')}</div>
           <Chips items={top.map(([id, n]) => `${SYMPTOMS.some((s) => s.id === id) ? labelOf(SYMPTOMS, id) : labelOf(MOODS, id)} ×${n}`)} />
         </div>
       )}
@@ -683,7 +683,7 @@ function DaySheet({ date, model, canEdit, onClose, today }: { date: string | nul
           ) : (
             <>
               <section>
-                <h3 className="mb-1.5 text-xs font-medium uppercase tracking-wider text-ink-3">{t('Flow')}</h3>
+                <h3 className="mb-1.5 text-xs font-medium text-ink-3">{t('Flow')}</h3>
                 <div className="grid grid-cols-5 gap-1.5">
                   {FLOWS.map((f) => (
                     <button
@@ -701,7 +701,7 @@ function DaySheet({ date, model, canEdit, onClose, today }: { date: string | nul
                 </div>
               </section>
               <section>
-                <h3 className="mb-1.5 text-xs font-medium uppercase tracking-wider text-ink-3">{t('Symptoms')}</h3>
+                <h3 className="mb-1.5 text-xs font-medium text-ink-3">{t('Symptoms')}</h3>
                 <div className="flex flex-wrap gap-1.5">
                   {SYMPTOMS.map((s) => (
                     <Toggle key={s.id} on={symptoms.includes(s.id)} onClick={() => setSymptoms(toggle(symptoms, s.id))}>
@@ -711,7 +711,7 @@ function DaySheet({ date, model, canEdit, onClose, today }: { date: string | nul
                 </div>
               </section>
               <section>
-                <h3 className="mb-1.5 text-xs font-medium uppercase tracking-wider text-ink-3">{t('Mood')}</h3>
+                <h3 className="mb-1.5 text-xs font-medium text-ink-3">{t('Mood')}</h3>
                 <div className="flex flex-wrap gap-1.5">
                   {MOODS.map((s) => (
                     <Toggle key={s.id} on={moods.includes(s.id)} onClick={() => setMoods(toggle(moods, s.id))}>
@@ -721,7 +721,7 @@ function DaySheet({ date, model, canEdit, onClose, today }: { date: string | nul
                 </div>
               </section>
               <section>
-                <h3 className="mb-1.5 text-xs font-medium uppercase tracking-wider text-ink-3">{t('Discharge')}</h3>
+                <h3 className="mb-1.5 text-xs font-medium text-ink-3">{t('Discharge')}</h3>
                 <div className="flex flex-wrap gap-1.5">
                   {DISCHARGE.map((s) => (
                     <Toggle key={s.id} on={discharge === s.id} onClick={() => setDischarge(discharge === s.id ? undefined : s.id)}>

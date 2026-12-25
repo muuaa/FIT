@@ -46,7 +46,7 @@ export function ActiveWorkout({ active }: { active: Active }) {
   return (
     <div className="space-y-3">
       <section className="glass rounded-[28px] bg-gradient-to-br from-lift/16 via-transparent to-transparent p-4">
-        <div className="text-xs font-medium uppercase tracking-wider text-lift">{dayLabel(active.dayType)} day · in progress</div>
+        <div className="text-xs font-medium text-lift">{dayLabel(active.dayType)} day · in progress</div>
         <WorkoutClock className="mt-1 block text-5xl font-bold tracking-tight" />
         <div className="tabular mt-1 text-sm text-ink-3">
           {targetSets > 0 ? t('{done} of {total} sets', { done: doneSets, total: targetSets }) : tn(sets.length, '{n} set', '{n} sets')} ·{' '}

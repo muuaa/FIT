@@ -78,7 +78,7 @@ function EntryEditor({ date }: { date: string }) {
   return (
     <div className="space-y-4">
       <div>
-        <div className="mb-1.5 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-ink-3">
+        <div className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-ink-3">
           <Sparkles size={13} className="text-journal" /> {t('3 things I’m grateful for')}
         </div>
         <div className="space-y-1.5">
@@ -98,7 +98,7 @@ function EntryEditor({ date }: { date: string }) {
         </div>
       </div>
       <div>
-        <div className="mb-1.5 text-xs font-medium uppercase tracking-wider text-ink-3">{t('Notes')}</div>
+        <div className="mb-1.5 text-xs font-medium text-ink-3">{t('Notes')}</div>
         <textarea
           ref={area}
           value={text}

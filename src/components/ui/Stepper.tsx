@@ -28,7 +28,7 @@ export function Stepper({ label, value, onChange, step, min = 0, decimals = 0, s
   };
   return (
     <div className="min-w-0 flex-1">
-      <div className="mb-1 text-center text-[10px] font-medium uppercase tracking-wider text-ink-3">{label}</div>
+      <div className="mb-1 text-center text-[10px] font-medium text-ink-3">{label}</div>
       <div className="flex h-12 items-center rounded-2xl border border-line bg-surface-2">
         <button
           type="button"

@@ -98,7 +98,7 @@ function LinkCard({ p, compact }: { p: Pick<Pic, 'url' | 'title' | 'image' | 'si
         <span className="grid h-24 place-items-center bg-gradient-to-br from-us/25 to-accent/15 text-3xl">🔗</span>
       )}
       <span className="block px-3 py-2.5">
-        <span className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-ink-3">
+        <span className="flex items-center gap-1 text-[11px] font-semibold text-ink-3">
           {label} <ExternalLink size={11} />
         </span>
         <span className="mt-0.5 line-clamp-2 block text-sm font-medium">{p.title || t('Open the post')}</span>

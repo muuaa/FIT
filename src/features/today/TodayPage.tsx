@@ -100,7 +100,7 @@ function WorkoutCard({ profile }: { profile: Profile }) {
   if (active)
     return (
       <section className={`${shell} border-lift/30 bg-gradient-to-br from-lift/16 via-surface to-surface`}>
-        <div className="text-xs font-medium uppercase tracking-wider text-lift">{t('Workout in progress')}</div>
+        <div className="text-xs font-medium text-lift">{t('Workout in progress')}</div>
         <div className="mt-1 flex items-baseline gap-3">
           <span className="text-3xl font-bold tracking-tight">{dayLabel(active.dayType)}</span>
           <WorkoutClock className="text-xl font-semibold text-ink-2" />
@@ -118,7 +118,7 @@ function WorkoutCard({ profile }: { profile: Profile }) {
         <div className="flex items-center gap-3">
           <CheckCircle2 className="text-fuel" size={28} />
           <div>
-            <div className="text-xs font-medium uppercase tracking-wider text-fuel">{t('Done for today')}</div>
+            <div className="text-xs font-medium text-fuel">{t('Done for today')}</div>
             <div className="text-xl font-bold">
               {dayLabel(s.day_type)} · <span className="tabular">{formatClock(s.duration_seconds ?? 0)}</span>
             </div>
@@ -176,7 +176,7 @@ function WorkoutCard({ profile }: { profile: Profile }) {
           <Dumbbell size={22} />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="text-xs font-medium uppercase tracking-wider text-lift">{t('Today')}</div>
+          <div className="text-xs font-medium text-lift">{t('Today')}</div>
           <div className="text-2xl font-bold tracking-tight">{dayLabel(scheduled)}</div>
           <div className="text-sm text-ink-3">{count ? tn(count, '{n} exercise', '{n} exercises') : t('No exercises set up yet')}</div>
         </div>
@@ -293,7 +293,7 @@ export function TodayCardsEditor() {
       </ul>
       {hidden.length > 0 && (
         <div>
-          <div className="mb-1.5 text-xs font-medium uppercase tracking-wider text-ink-3">{t('Hidden')}</div>
+          <div className="mb-1.5 text-xs font-medium text-ink-3">{t('Hidden')}</div>
           <ul className="space-y-1.5">
             {hidden.map((c) => (
               <li key={c} className="flex items-center gap-2 rounded-2xl bg-surface-2/60 py-2.5 ps-3 pe-2">

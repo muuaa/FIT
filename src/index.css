@@ -7,13 +7,16 @@
 
   /* Calm & premium dark: deep ink background, layered translucent surfaces */
   --color-bg: #07080d;
-  --color-surface: #11131b;
-  --color-surface-2: #181b25;
-  --color-surface-3: #232736;
-  --color-line: #262a38;
+  /* Panes of light glass, so they take the colour of the page they're on */
+  --color-surface: rgb(255 255 255 / 0.06);
+  --color-surface-2: rgb(255 255 255 / 0.055);
+  --color-surface-3: rgb(255 255 255 / 0.12);
+  --color-line: rgb(255 255 255 / 0.09);
+  /* Solid, for what floats over a page: sheets, the bottom bar, messages. A lift of the page's own ground. */
+  --color-solid: color-mix(in oklab, var(--ground, #171826) 92%, white);
   --color-ink: #f3f4f8;
-  --color-ink-2: #aab1c2;
-  --color-ink-3: #858ca0; /* ≥ 4.5:1 on every surface up to surface-2 (small text) */
+  --color-ink-2: #c0c5d3;
+  --color-ink-3: #a3a9bb; /* ≥ 4.5:1 on glass over every page's ground (small text) */
   --color-accent: #a89bff;   /* app accent — soft lavender */
 
   /* module accents — softened pastels that glow on dark */
@@ -24,7 +27,7 @@
   --color-supp: #d3a6ff;     /* supplements */
   --color-weight: #84b4ff;   /* bodyweight */
   --color-cardio: #ff8fa6;   /* cardio */
-  --color-danger: #ff7a85;
+  --color-danger: #ff929b;
   --color-life: #c9a2ff;     /* Life */
   --color-habit: #b9e56f;    /* habits */
   --color-todo: #9eaaff;     /* to-dos / plan */
@@ -54,24 +57,10 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
-    background: var(--color-bg);
     color: var(--color-ink);
     font-family: var(--font-sans);
     overscroll-behavior-y: none;
     -webkit-font-smoothing: antialiased;
-  }
-  /* The soft glow behind everything, on its own fixed layer: scrolling never has to repaint it
-     (background-attachment: fixed repainted the whole page on every frame on Android). */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(120% 60% at 50% -10%, color-mix(in oklab, var(--page-glow, var(--color-accent)) 20%, transparent), transparent 60%),
-      radial-gradient(80% 40% at 100% 0%, color-mix(in oklab, var(--color-us) 6%, transparent), transparent 70%);
-    transform: translateZ(0);
   }
   input,
   select,
@@ -97,6 +86,14 @@
     outline: 2px solid color-mix(in oklab, var(--color-ink) 60%, transparent);
     outline-offset: 2px;
   }
+}
+
+/* The page's own ground, over the plain dark of index.html (which is what shows while the app loads). */
+html:root {
+  background: var(--ground, var(--color-bg));
+}
+html body {
+  background: transparent;
 }
 
 @utility tabular {
@@ -158,18 +155,13 @@
 
 /* Frosted glass surface used by cards, sheets and bars */
 @utility glass {
-  /* Cards sit on a near-flat background, so a live blur behind each one cost smooth scrolling for
-     almost no visible difference: a slightly denser fill gives the same look. */
-  background: color-mix(in oklab, var(--color-surface) 84%, transparent);
+  /* A pane of light glass on the page's coloured ground. No live blur: it cost smooth scrolling. */
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0.045));
   border: 1px solid rgb(255 255 255 / 0.06);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.05),
-    0 18px 40px -24px rgb(0 0 0 / 0.8);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
 }
 @utility glass-strong {
-  background: color-mix(in oklab, var(--color-surface-2) 90%, transparent);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  background: var(--color-solid);
   border: 1px solid rgb(255 255 255 / 0.08);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.07),
@@ -235,8 +227,8 @@
 }
 /* A light pane on the coloured ground (no blur: it's costly and fails on some phones). */
 @utility home-glass {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.07));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.05));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07);
 }
 @utility sky-label {
   text-shadow: 0 1px 5px rgb(10 10 35 / 0.55);

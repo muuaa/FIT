@@ -28,9 +28,12 @@ function stops(t: Times): Stop[] {
 }
 
 const rgb = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as RGB;
-const mix = (a: string, b: string, k: number) => {
+/** The app's near-black, and how much of each colour is left over it: a calm sky on dark land. */
+const DARK: RGB = [8, 9, 15];
+const DIM = [0.42, 0.42, 0.42, 0.3, 0.12, 1];
+const mix = (a: string, b: string, k: number, keep: number) => {
   const y = rgb(b);
-  return `rgb(${rgb(a).map((v, i) => Math.round(v + (y[i] - v) * k)).join(' ')})`;
+  return `rgb(${rgb(a).map((v, i) => Math.round(DARK[i] + (v + (y[i] - v) * k - DARK[i]) * keep)).join(' ')})`;
 };
 
 export function skyAt(now: Date, times: Times) {
@@ -40,7 +43,7 @@ export function skyAt(now: Date, times: Times) {
   const a = i < 0 ? list[list.length - 1] : list[Math.max(0, i - 1)];
   const b = i < 0 ? a : list[i];
   const k = b.at > a.at ? Math.min(1, Math.max(0, (n - a.at) / (b.at - a.at))) : 0;
-  const [top, mid, low, land, near, sun] = a.c.map((c, j) => mix(c, b.c[j], k));
+  const [top, mid, low, land, near, sun] = a.c.map((c, j) => mix(c, b.c[j], k, DIM[j]));
   return { top, mid, low, land, near, sun, night: a.night + (b.night - a.night) * k };
 }
 
