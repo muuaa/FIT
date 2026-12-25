@@ -55,8 +55,7 @@ function useScrolled(threshold = 28): boolean {
 }
 
 /**
- * iOS-style header: a large title in the page, and a compact frosted bar that fades in once you
- * scroll. Sub-pages get a back button instead of the large title treatment.
+ * iOS-style header: a large title in the page, and a compact bar that fades in once you scroll. Sub-pages get a back button instead of the large title treatment.
  */
 export function PageHeader({
   title,
@@ -89,12 +88,20 @@ export function PageHeader({
   return (
     <>
       <header
-        className={cn(
-          'pt-safe sticky top-0 z-30 -mx-4 px-4 transition-[background-color,border-color] duration-300 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8',
-          scrolled ? 'border-b border-white/[0.08] bg-(--page-top)' : 'border-b border-transparent',
-        )}
+        className="pt-safe sticky top-0 z-30 -mx-4 px-4 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8"
       >
-        <div className="flex h-14 items-center gap-2">
+        {/* The page's own light again, so the bar can't be told from the page; what scrolls under it fades out. */}
+        <div
+          aria-hidden
+          className={cn(
+            'pointer-events-none absolute inset-x-0 top-0 overflow-hidden transition-opacity duration-200',
+            hero ? '-bottom-11 [mask-image:linear-gradient(#000_calc(100%-52px),transparent)]' : '-bottom-6 [mask-image:linear-gradient(#000_calc(100%-28px),transparent)]',
+            scrolled ? 'opacity-100' : 'opacity-0',
+          )}
+        >
+          <div className="h-[calc(env(safe-area-inset-top)+var(--band,240px))]" style={{ background: 'var(--page-light)' }} />
+        </div>
+        <div className="relative flex h-14 items-center gap-2">
           {back && (
             <button
               type="button"
