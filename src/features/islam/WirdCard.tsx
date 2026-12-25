@@ -231,7 +231,7 @@ function FocusCounter({ ar, title, n, done, onCount, onUndo, onClose }: { ar: st
         className="pointer-events-none absolute inset-0"
         style={{ background: 'radial-gradient(120% 55% at 50% -5%, color-mix(in oklab, var(--color-islam) 16%, transparent), transparent 65%)' }}
       />
-      <div className="pt-safe relative flex h-16 items-center justify-between px-3">
+      <div className="pt-safe relative flex h-[calc(4rem+var(--safe-top))] shrink-0 items-center justify-between px-3">
         <button type="button" onClick={onClose} aria-label={t('Close')} className="press grid size-11 place-items-center rounded-full text-ink-2">
           <X size={22} />
         </button>
@@ -273,7 +273,7 @@ function FocusCounter({ ar, title, n, done, onCount, onUndo, onClose }: { ar: st
         </span>
         <span className="text-[13.5px] text-ink-3">{done ? t('Done') : t('Tap anywhere to count')}</span>
       </button>
-      <div className="relative flex min-h-11 justify-center gap-3 px-4 pt-2" style={{ paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom))' }}>
+      <div className="relative flex min-h-11 justify-center gap-3 px-4 pt-2" style={{ paddingBottom: 'calc(1.5rem + var(--safe-bottom))' }}>
         {!done && n > 0 && (
           <button type="button" onClick={onUndo} className="press flex h-11 items-center gap-2 rounded-full bg-white/[0.06] px-5 text-sm font-semibold text-ink-2">
             <Undo2 size={16} /> {t('Undo')}

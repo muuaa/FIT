@@ -518,7 +518,7 @@ function Pad({ onClose, onSave }: { onClose: () => void; onSave: (png: Blob) => 
         )}
       </div>
       {hint && (
-        <p className="pointer-events-none absolute bottom-[calc(env(safe-area-inset-bottom)+8px)] start-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-[11px] text-white rtl:translate-x-1/2">
+        <p className="pointer-events-none absolute bottom-[calc(var(--safe-bottom)+8px)] start-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-[11px] text-white rtl:translate-x-1/2">
           {penSeen.current ? t('Write with the pen · slide with one finger') : t('Slide with two fingers')}
         </p>
       )}

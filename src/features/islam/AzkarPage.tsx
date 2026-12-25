@@ -212,7 +212,7 @@ function Reader({ set, prayer }: { set: ReadableSet; prayer: PrayerKey | null })
       </ol>
 
       {/* the big counter */}
-      <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-20 flex justify-center px-4">
+      <div className="fixed inset-x-0 bottom-[calc(var(--bar)+1rem)] z-20 flex justify-center px-4">
         {finished ? (
           <div className="flex w-full max-w-md items-center gap-3 rounded-3xl border border-islam/40 bg-solid p-3">
             <span className="grid size-11 place-items-center rounded-full bg-islam text-bg">

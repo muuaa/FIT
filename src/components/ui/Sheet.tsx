@@ -73,7 +73,7 @@ export function Sheet({ open, onClose, title, children, footer }: SheetProps) {
           </header>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4">{children}</div>
-        {footer && <div className="border-t border-line/60 px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+12px)]">{footer}</div>}
+        {footer && <div className="border-t border-line/60 px-5 pt-3 pb-[calc(var(--safe-bottom)+12px)]">{footer}</div>}
         {!footer && <div className="pb-safe" />}
       </div>
     </div>,

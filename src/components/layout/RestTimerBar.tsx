@@ -38,7 +38,7 @@ export function RestTimerBar() {
   const ending = left <= 5;
 
   return (
-    <div className="fixed inset-x-0 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 px-3 pb-2 lg:bottom-4 lg:ps-64">
+    <div className="fixed inset-x-0 bottom-(--bar) z-30 px-3 pb-2 lg:bottom-4 lg:ps-64">
       <div
         role="timer"
         aria-label={t('Rest')}

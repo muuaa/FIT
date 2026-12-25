@@ -105,7 +105,7 @@ export function PageHeader({
             scrolled ? 'opacity-100' : 'opacity-0',
           )}
         >
-          <div className="h-[calc(env(safe-area-inset-top)+var(--band,240px))]" style={{ background: 'var(--page-light)' }}>
+          <div className="h-[calc(var(--safe-top)+var(--band,240px))]" style={{ background: 'var(--page-light)' }}>
             <Pattern of={look.pattern} />
           </div>
         </div>
@@ -196,7 +196,7 @@ function ViewingBanner() {
   const { partner, viewing } = usePartnerStore();
   if (!viewing || !partner) return null;
   return (
-    <div className="fixed inset-x-0 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 px-3 pb-2 lg:bottom-4 lg:ps-64">
+    <div className="fixed inset-x-0 bottom-(--bar) z-30 px-3 pb-2 lg:bottom-4 lg:ps-64">
       <div className="mx-auto flex max-w-lg items-center gap-2 glass-strong rounded-2xl border-life/40 py-2 ps-4 pe-2">
         <Eye size={16} className="shrink-0 text-life" />
         <span className="min-w-0 flex-1 truncate text-sm">
@@ -263,7 +263,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         style={{
           // Leave room for the bottom bar (and the rest timer above it while resting),
           // so the end of every page can be scrolled clear of them.
-          paddingBottom: `calc(${viewing ? '10rem' : resting ? '12rem' : '7rem'} + env(safe-area-inset-bottom))`,
+          paddingBottom: `calc(${viewing ? '10rem' : resting ? '12rem' : '7rem'} + var(--safe-bottom))`,
         }}
       >
         {children}

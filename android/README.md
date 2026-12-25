@@ -33,3 +33,10 @@ as the app's own (no website link). Firebase is configured by the `firebase.xml`
 From build 38 (1.37) the page can take shown notifications away: `BTNative.clearNotifications(tags)`,
 called when what they were about is done in the app (`src/features/reminders/today.tsx`). Older builds
 keep them until they're swiped away or opened.
+
+## Full screen
+
+From build 39 (1.38) the page is drawn behind the phone's status and navigation bars. The page asks for it
+(`BTNative.fullScreen()`, called in `index.html`) and gets back what the bars cover, kept in `--safe-top` and
+`--safe-bottom`; `window.__btInsets(top, bottom)` is called when that changes. In CSS use those two, not
+`env(safe-area-inset-*)`. An older copy of the website never asks, so it stays clear of the bars. Android 11+.

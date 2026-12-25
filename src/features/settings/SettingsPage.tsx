@@ -280,7 +280,7 @@ export function SettingsPage() {
 
         <div
           className={dirty ? 'sticky z-20 -mx-1 rounded-3xl bg-(--ground) p-1' : ''}
-          style={dirty ? { bottom: 'calc(5rem + env(safe-area-inset-bottom))' } : undefined}
+          style={dirty ? { bottom: 'calc(5rem + var(--safe-bottom))' } : undefined}
         >
           <Button
             variant="primary"

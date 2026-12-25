@@ -82,7 +82,7 @@ export function UpdateNotice() {
 
 function Banner({ children }: { children: React.ReactNode }) {
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+3.9rem)] z-50 px-3 lg:ps-64">
+    <div className="pointer-events-none fixed inset-x-0 top-[calc(var(--safe-top)+3.9rem)] z-50 px-3 lg:ps-64">
       <div className="glass-strong pointer-events-auto mx-auto flex max-w-lg items-center gap-2.5 rounded-2xl border-accent/40 py-2.5 ps-3.5 pe-2 shadow-lg" role="status">
         {children}
       </div>
