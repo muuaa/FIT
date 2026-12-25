@@ -6,7 +6,7 @@ import { Check, ChevronRight, MapPin } from 'lucide-react';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { useTabs } from '@/components/layout/BottomNav';
-import { paintStatusBar } from '@/components/layout/ground';
+import { paintTop } from '@/components/layout/ground';
 import { useIslamDay, usePeriodToday } from '@/features/islam/IslamPage';
 import { useGoesToJumuah } from '@/features/islam/jumuah';
 import { clock, inText, usePrayerTimes } from '@/features/islam/PrayerTimes';
@@ -191,16 +191,15 @@ export function SkyBackdrop() {
   const now = new Date();
   const times = pt.times ?? ordinaryDay();
   const sky = skyAt(now, times);
-  // The header takes the same colour once you scroll.
   useEffect(() => {
     document.documentElement.style.setProperty('--home-ground', sky.near);
-    paintStatusBar(sky.top);
+    paintTop(sky.top);
   }, [sky.near, sky.top]);
   const top = `(env(safe-area-inset-top) + ${ABOVE}px + var(--arc) * ${HORIZON})`;
   return (
     <>
       {/* The ground the whole page stands on: the land of this hour, a little darker towards the bottom. */}
-      <div aria-hidden className="pointer-events-none fixed inset-0 lg:start-64" style={{ background: `linear-gradient(180deg, ${sky.near} 45%, color-mix(in oklab, ${sky.near} 55%, var(--color-bg)))` }} />
+      <div aria-hidden className="pointer-events-none fixed inset-0 lg:start-64" style={{ background: `linear-gradient(180deg, ${sky.near} 45%, color-mix(in oklab, ${sky.near} 94%, var(--color-bg)))` }} />
     <div
       aria-hidden
       className="pointer-events-none absolute inset-x-0 top-0 overflow-hidden lg:start-64"

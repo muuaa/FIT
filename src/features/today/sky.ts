@@ -10,27 +10,27 @@ interface Stop {
 }
 
 const MIN = 60_000;
-const NIGHT: Stop['c'] = ['#080b20', '#141841', '#2a2b62', '#191b40', '#10112a', '#fff1c9'];
+const NIGHT: Stop['c'] = ['#20244f', '#242958', '#2a2b62', '#191b40', '#10112a', '#fff1c9'];
 
 function stops(t: Times): Stop[] {
   const at = (d: Date, m = 0) => d.getTime() + m * MIN;
   return [
     { at: at(t.fajr, -30), c: NIGHT, night: 1 },
-    { at: at(t.fajr, 25), c: ['#161a48', '#43407f', '#b06f93', '#33284f', '#1b1735', '#ffe3b0'], night: 0.6 },
+    { at: at(t.fajr, 25), c: ['#262a60', '#43407f', '#b06f93', '#33284f', '#1b1735', '#ffe3b0'], night: 0.6 },
     { at: at(t.sunrise), c: ['#30408f', '#9a6fa8', '#ffb98a', '#543a63', '#2a2042', '#fff0c4'], night: 0 },
     { at: at(t.sunrise, 75), c: ['#1f56a4', '#3a7abd', '#b9d3e2', '#2c5276', '#19304a', '#fffbe6'], night: 0 },
     { at: at(t.dhuhr), c: ['#1b51a0', '#3575bd', '#9ecbe8', '#285378', '#17304a', '#fffdf0'], night: 0 },
     { at: Math.max(at(t.dhuhr, 60), at(t.asr)), c: ['#28509c', '#5f78b8', '#efc79c', '#48476c', '#26263f', '#fff6d8'], night: 0 },
     { at: at(t.maghrib, -12), c: ['#2a2a66', '#8f5a9e', '#ffb47c', '#4d315f', '#251a3a', '#fff0c8'], night: 0 },
-    { at: at(t.maghrib, 28), c: ['#161842', '#463a7c', '#b5658a', '#2d2350', '#181430', '#ffd9a0'], night: 0.5 },
+    { at: at(t.maghrib, 28), c: ['#262a60', '#463a7c', '#b5658a', '#2d2350', '#181430', '#ffd9a0'], night: 0.5 },
     { at: at(t.isha, 15), c: NIGHT, night: 1 },
   ].sort((a, b) => a.at - b.at) as Stop[];
 }
 
 const rgb = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as RGB;
-/** The app's near-black, and how much of each colour is left over it: a calm sky on dark land. */
-const DARK: RGB = [8, 9, 15];
-const DIM = [0.42, 0.42, 0.42, 0.3, 0.12, 1];
+/** The app's soft dark, and how much of each colour is left over it: a calm sky on dark land. */
+const DARK: RGB = [27, 30, 45];
+const DIM = [0.62, 0.62, 0.6, 0.48, 0.3, 1];
 const mix = (a: string, b: string, k: number, keep: number) => {
   const y = rgb(b);
   return `rgb(${rgb(a).map((v, i) => Math.round(DARK[i] + (v + (y[i] - v) * k - DARK[i]) * keep)).join(' ')})`;

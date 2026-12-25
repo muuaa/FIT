@@ -91,7 +91,7 @@ export function PageHeader({
       <header
         className={cn(
           'pt-safe sticky top-0 z-30 -mx-4 px-4 transition-[background-color,border-color] duration-300 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8',
-          scrolled ? 'border-b border-white/[0.08] bg-(--ground)' : 'border-b border-transparent',
+          scrolled ? 'border-b border-white/[0.08] bg-(--page-top)' : 'border-b border-transparent',
         )}
       >
         <div className="flex h-14 items-center gap-2">
@@ -163,7 +163,7 @@ function PersonSwitch() {
         viewing ? 'border-us/50 bg-us/15 text-us' : 'border-white/[0.08] bg-white/[0.05] text-ink-2',
       )}
     >
-      <span className={cn('grid size-7 place-items-center rounded-full text-[13px] font-bold', viewing ? 'bg-us text-bg' : 'bg-us/25 text-us')}>
+      <span className={cn('grid size-7 place-items-center rounded-full text-[13px] font-bold', viewing ? 'bg-us text-bg' : 'bg-us/25 text-white')}>
         {loading ? <Loader2 size={14} className="animate-spin" /> : initial}
       </span>
       <ArrowLeftRight size={13} />

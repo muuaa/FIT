@@ -126,7 +126,7 @@ function Reader({ set, prayer }: { set: ReadableSet; prayer: PrayerKey | null })
         }
       />
       {/* progress */}
-      <div className="sticky top-0 z-10 -mx-4 mb-3 bg-(--ground) px-4 pb-2 pt-1">
+      <div className="sticky top-0 z-10 -mx-4 mb-3 px-4 pb-2 pt-1">
         <div className="flex items-center justify-between text-xs text-ink-3">
           <span className="tabular">{t('{n} of {of}', { n: list.filter(doneOf).length, of: list.length })}</span>
           <button

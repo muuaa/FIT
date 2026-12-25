@@ -97,7 +97,7 @@ const VIEW_KEY = 'fit.plan.view';
 const WHO_KEY = 'fit.plan.who';
 type Whose = 'me' | 'them' | 'both';
 /** One colour per person, the same on both phones: Mustafa blue, Bana lavender; together teal. */
-const BLUE = '#6fa8ff';
+const BLUE = '#82b4ff';
 const LAVENDER = '#b9a4ff';
 const TEAL = '#7ad9c0';
 function savedWho(): Record<Whose, boolean> {

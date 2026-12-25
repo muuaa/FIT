@@ -8,15 +8,15 @@
   /* Calm & premium dark: deep ink background, layered translucent surfaces */
   --color-bg: #07080d;
   /* Panes of light glass, so they take the colour of the page they're on */
-  --color-surface: rgb(255 255 255 / 0.06);
-  --color-surface-2: rgb(255 255 255 / 0.055);
-  --color-surface-3: rgb(255 255 255 / 0.12);
+  --color-surface: rgb(255 255 255 / 0.075);
+  --color-surface-2: rgb(255 255 255 / 0.07);
+  --color-surface-3: rgb(255 255 255 / 0.14);
   --color-line: rgb(255 255 255 / 0.09);
   /* Solid, for what floats over a page: sheets, the bottom bar, messages. A lift of the page's own ground. */
   --color-solid: color-mix(in oklab, var(--ground, #171826) 92%, white);
   --color-ink: #f3f4f8;
-  --color-ink-2: #c0c5d3;
-  --color-ink-3: #a3a9bb; /* ≥ 4.5:1 on glass over every page's ground (small text) */
+  --color-ink-2: #d8dbe5;
+  --color-ink-3: #c0c5d3; /* ≥ 4.5:1 on glass over every page's ground (small text) */
   --color-accent: #a89bff;   /* app accent — soft lavender */
 
   /* module accents — softened pastels that glow on dark */
@@ -88,9 +88,10 @@
   }
 }
 
-/* The page's own ground, over the plain dark of index.html (which is what shows while the app loads). */
+/* The colour at the top of the page, over the plain dark of index.html (which is what shows while the app loads). */
 html:root {
-  background: var(--ground, var(--color-bg));
+  background: var(--page-top, var(--color-bg));
+  overscroll-behavior-y: none;
 }
 html body {
   background: transparent;
@@ -156,7 +157,7 @@ html body {
 /* Frosted glass surface used by cards, sheets and bars */
 @utility glass {
   /* A pane of light glass on the page's coloured ground. No live blur: it cost smooth scrolling. */
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0.045));
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.095), rgb(255 255 255 / 0.065));
   border: 1px solid rgb(255 255 255 / 0.06);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
 }
