@@ -193,8 +193,8 @@ export function SkyBackdrop() {
   const sky = skyAt(now, times);
   useEffect(() => {
     document.documentElement.style.setProperty('--home-ground', sky.near);
-    paintTop(sky.top);
-  }, [sky.near, sky.top]);
+    paintTop(sky.top, `linear-gradient(180deg, ${sky.top}, ${sky.mid} 60%)`);
+  }, [sky.near, sky.top, sky.mid]);
   const top = `(env(safe-area-inset-top) + ${ABOVE}px + var(--arc) * ${HORIZON})`;
   return (
     <>

@@ -49,11 +49,12 @@ function sceneFor(path: string): Scene {
 }
 
 /**
- * What is above a page takes the colour of its top, never a black strip: the phone's status bar, the header
- * once you scroll, and what shows if the page is pulled down.
+ * What is above a page belongs to it, never a strip of its own: the phone's status bar and what shows if the
+ * page is pulled down take the colour of its top, and the header paints the same `light` as the page behind it.
  */
-export function paintTop(color: string) {
+export function paintTop(color: string, light: string) {
   document.documentElement.style.setProperty('--page-top', color);
+  document.documentElement.style.setProperty('--page-light', light);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
 }
 
@@ -64,19 +65,20 @@ export function paintTop(color: string) {
 export function PageGround({ path }: { path: string }) {
   const home = path === '/';
   const [top, ground] = sceneFor(path);
+  const light = `linear-gradient(180deg, ${top}, color-mix(in oklab, ${top} 38%, ${ground}) 55%, ${ground})`;
   useLayoutEffect(() => {
     document.documentElement.style.setProperty('--ground', home ? 'var(--home-ground, var(--color-bg))' : ground);
-    if (!home) paintTop(top);
-  }, [home, ground, top]);
+    if (!home) paintTop(top, light);
+  }, [home, ground, top, light]);
   if (home) return null;
   return (
     <>
       <div aria-hidden className="pointer-events-none fixed inset-0 lg:start-64" style={{ background: ground }} />
-      {/* Scrolls away with the page, like the sky on Home. */}
+      {/* Stays at the top while the page scrolls, so the header can blend into it. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[calc(env(safe-area-inset-top)+var(--band,240px))] lg:start-64"
-        style={{ background: `linear-gradient(180deg, ${top}, color-mix(in oklab, ${top} 38%, ${ground}) 55%, ${ground})` }}
+        className="pointer-events-none fixed inset-x-0 top-0 h-[calc(env(safe-area-inset-top)+var(--band,240px))] lg:start-64"
+        style={{ background: light }}
       />
     </>
   );
