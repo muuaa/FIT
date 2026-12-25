@@ -15,8 +15,8 @@
   /* Solid, for what floats over a page: sheets, the bottom bar, messages. A lift of the page's own ground. */
   --color-solid: color-mix(in oklab, var(--ground, #171826) 92%, white);
   --color-ink: #f3f4f8;
-  --color-ink-2: #e0e3eb;
-  --color-ink-3: #ced2de; /* ≥ 4.5:1 on glass over every page's ground (small text) */
+  --color-ink-2: #d8dbe5;
+  --color-ink-3: #c0c5d3; /* ≥ 4.5:1 on glass over every page's ground (small text) */
   --color-accent: #a89bff;   /* app accent — soft lavender */
 
   /* module accents — softened pastels that glow on dark */

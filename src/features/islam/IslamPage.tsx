@@ -176,7 +176,7 @@ export function IslamPage() {
         <section
           aria-label={t('Prayers today')}
           className="animate-page relative overflow-hidden rounded-[28px] p-4 shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_18px_40px_-26px_rgb(0_0_0/0.7)]"
-          style={{ background: 'linear-gradient(160deg, #1d6c6a 0%, #184c55 100%)' }}
+          style={{ background: 'linear-gradient(160deg, #185a58 0%, #143f47 100%)' }}
         >
           {/* the light of the hour: a soft sun / moon glow in the corner */}
           <span aria-hidden className="pointer-events-none absolute -end-12 -top-16 size-52 rounded-full" style={{ background: `radial-gradient(circle, ${SKY[currentPrayer].glow}, transparent 70%)` }} />

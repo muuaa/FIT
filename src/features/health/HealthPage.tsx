@@ -73,7 +73,7 @@ function HealthHero({ kcal, kcalTarget, waterTarget, train }: { kcal: number; kc
     { label: t('Habits'), value: habits, color: 'var(--color-habit)', v: hDone, max: hDue || 1 },
   ];
   return (
-    <Hero from="#236a54" to="#1c4c42" glow="rgb(98 224 173 / 0.2)">
+    <Hero from="#1d5846" to="#173f37" glow="rgb(98 224 173 / 0.2)">
       <div className="text-[12px] font-semibold text-white/75">{t('Today')}</div>
       <div className="mt-3 flex items-center gap-5">
         <Rings rings={rows.map((r) => ({ value: r.v, max: r.max, color: r.color }))} />
