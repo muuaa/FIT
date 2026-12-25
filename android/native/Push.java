@@ -22,6 +22,17 @@ final class Push {
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(TOKEN, token).apply();
     }
 
+    /** Take shown notifications away: the page says what they were about is done (JSON list of tags). */
+    static void clear(Context c, String json) {
+        try {
+            org.json.JSONArray tags = new org.json.JSONArray(json);
+            androidx.core.app.NotificationManagerCompat nm = androidx.core.app.NotificationManagerCompat.from(c);
+            for (int i = 0; i < tags.length(); i++) nm.cancel(tags.getString(i), 1); // 1: the id MessagingService shows them with
+        } catch (org.json.JSONException ignored) {
+            // nothing to clear
+        }
+    }
+
     static void ensureChannel(Context c) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         NotificationManager nm = c.getSystemService(NotificationManager.class);

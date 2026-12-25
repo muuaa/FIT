@@ -132,6 +132,7 @@ final class QuickRunner {
             return NotificationManagerCompat.from(ctx).areNotificationsEnabled() ? "granted" : "denied";
         }
         @JavascriptInterface public void requestNotifications() {}
+        @JavascriptInterface public void clearNotifications(String tags) { Push.clear(ctx, tags); }
         @JavascriptInterface public void openNotificationSettings() {}
         @JavascriptInterface public void openExternal(String url) {}
         @JavascriptInterface public void openLink(String url) {}

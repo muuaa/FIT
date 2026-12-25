@@ -70,6 +70,13 @@ export interface SupplementLog {
   taken_at: string;
 }
 
+/** A reminder ticked off in Home's list on a day: which of its times, or '*' for the whole day. */
+export interface ReminderTick {
+  reminder_id: string;
+  date: string;
+  times: string[];
+}
+
 export interface Tables {
   exercises: Exercise;
   workout_sessions: WorkoutSession;
@@ -110,6 +117,7 @@ export interface Tables {
   learning: LearningItem;
   period_days: PeriodDay;
   cycle_days: CycleDay;
+  reminder_ticks: ReminderTick;
 }
 export type TableName = keyof Tables;
 
@@ -153,6 +161,7 @@ export const TABLE_NAMES: TableName[] = [
   'learning',
   'period_days',
   'cycle_days',
+  'reminder_ticks',
 ];
 
 const BASE = 'fit.v1.';
@@ -324,6 +333,10 @@ export function rowKey<T extends TableName>(t: T, row: Tables[T]): string {
   if (t === 'routine_logs') {
     const r = row as RoutineLog;
     return `${r.routine_id}|${r.date}`;
+  }
+  if (t === 'reminder_ticks') {
+    const r = row as ReminderTick;
+    return `${r.reminder_id}|${r.date}`;
   }
   if (t === 'todo_done') {
     const r = row as TodoDone;

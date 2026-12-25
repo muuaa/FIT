@@ -15,6 +15,7 @@ import { PageGround } from './ground';
 import { RestTimerBar } from './RestTimerBar';
 import { useAutoHealthSync } from '@/lib/health';
 import { QuickRunner, useWidgetSync } from '@/features/quick';
+import { ClearDoneNotifications } from '@/features/reminders/today';
 import { WhatsNew } from '@/features/whatsNew';
 import { useAutoPeriod } from '@/lib/cycleAuto';
 import { askToShow, useAutoHide, usePrivacy } from '@/lib/privacy';
@@ -232,6 +233,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-full lg:ps-64">
       <QuickRunner />
+      <ClearDoneNotifications />
       <WhatsNew />
       <PageGround path={pathname} />
       <main
