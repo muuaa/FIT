@@ -627,6 +627,11 @@ public class LauncherActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void clearNotifications(String tags) {
+            Push.clear(LauncherActivity.this, tags);
+        }
+
+        @JavascriptInterface
         public void requestNotifications() {
             main.post(() -> {
                 if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {

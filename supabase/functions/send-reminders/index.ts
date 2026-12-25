@@ -5,6 +5,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import webpush from 'npm:web-push@3.6.7';
 import { dueOn, timesOn, type CustomOpts } from './schedule.ts';
 import { prayerMinutes, type PrayerPlace } from './prayer.ts';
+import { islamEvents } from './islam.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -248,13 +249,6 @@ async function reviewed(userId: string, date: string): Promise<boolean> {
 
 // ---------------------------------------------------------------- Islam: prayer times, azkar, Friday
 
-const PRAYER_NAMES: Record<string, string> = { fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' };
-const pad = (n: number) => String(n).padStart(2, '0');
-const hhmm = (min: number) => `${pad(Math.floor((((min % 1440) + 1440) % 1440) / 60))}:${pad((((min % 1440) + 1440) % 1440) % 60)}`;
-const ampm = (min: number) => {
-  const h = Math.floor(min / 60) % 24;
-  return `${h % 12 || 12}:${pad(min % 60)} ${h < 12 ? 'AM' : 'PM'}`;
-};
 /** Hours the time zone is ahead of UTC on a date. */
 function tzOffset(tz: string, date: string): number {
   const d = new Date(`${date}T12:00:00Z`);
@@ -305,56 +299,15 @@ async function loadIslamState(userId: string, date: string): Promise<IslamState>
   };
 }
 
-interface IslamEvent {
-  key: string;
-  time: string;
-  title: string;
-  body: string;
-  url: string;
-  done: (s: IslamState) => boolean;
-}
-/** What an Islam reminder sends on a day, from that day's prayer times. */
-function islamEvents(r: Reminder, s: IslamState, date: string, wd: number, tz: string): IslamEvent[] {
-  if (!s.place) return [];
-  const t = prayerMinutes(date, s.place, tzOffset(tz, date), s.method, s.hanafi);
-  const o = r.opts ?? {};
-  const out: IslamEvent[] = [];
-  const day = s.day as { prayers?: Record<string, boolean>; azkar?: Record<string, boolean>; kahf?: boolean; friday?: Record<string, boolean> };
-  if (r.kind === 'prayer') {
-    const before = Math.max(0, Math.min(60, Number(o.before ?? 0) || 0));
-    const list = Array.isArray(o.prayers) ? (o.prayers as string[]) : Object.keys(PRAYER_NAMES);
-    for (const k of list) {
-      const at = t[k as keyof typeof t];
-      if (at === undefined || !PRAYER_NAMES[k]) continue;
-      const name = wd === 5 && k === 'dhuhr' && s.jumuah ? 'Jumu’ah' : PRAYER_NAMES[k];
-      out.push({
-        key: `p-${k}`,
-        time: hhmm(at - before),
-        title: before ? `🕌 ${name} in ${before} min` : `🕌 ${name} · ${ampm(at)}`,
-        body: before ? `${name} is at ${ampm(at)}.` : `It’s time for ${name}.`,
-        url: '/FIT/islam',
-        done: (st) => st.excused || Boolean(day.prayers?.[k]),
-      });
-    }
-  }
-  if (r.kind === 'azkar') {
-    if (o.morning !== false)
-      out.push({ key: 'a-morning', time: hhmm(Math.min(t.fajr + 30, t.sunrise - 10)), title: '🌅 Morning azkar', body: 'Start your day with the morning remembrance.', url: '/FIT/islam/azkar/morning', done: () => Boolean(day.azkar?.morning) });
-    if (o.evening !== false)
-      out.push({ key: 'a-evening', time: hhmm(t.asr + 30), title: '🌇 Evening azkar', body: 'The evening remembrance, before Maghrib.', url: '/FIT/islam/azkar/evening', done: () => Boolean(day.azkar?.evening) });
-    if (typeof o.sleep === 'string' && /^\d\d:\d\d$/.test(o.sleep))
-      out.push({ key: 'a-sleep', time: o.sleep, title: '🌙 Before sleep', body: 'Ayat al-Kursi, the last verses of al-Baqarah and the sleep azkar.', url: '/FIT/islam/azkar/sleep', done: () => Boolean(day.azkar?.sleep) });
-  }
-  if (r.kind === 'friday' && wd === 5) {
-    if (o.jumuah !== false && s.jumuah)
-      out.push({ key: 'f-jumuah', time: hhmm(t.dhuhr - 75), title: '🕌 Jumu’ah today', body: `Ghusl, best clothes and go early. Khutbah around ${ampm(t.dhuhr)}.`, url: '/FIT/islam', done: () => Boolean(day.friday?.early) });
-    const kahf = typeof o.kahf === 'string' && /^\d\d:\d\d$/.test(o.kahf) ? o.kahf : '10:00';
-    if (o.kahf !== false)
-      out.push({ key: 'f-kahf', time: kahf, title: '📖 Surah Al-Kahf', body: 'It’s Friday: read Surah Al-Kahf and send lots of salawat on the Prophet ﷺ.', url: '/FIT/islam', done: () => Boolean(day.kahf) });
-    if (o.dua !== false)
-      out.push({ key: 'f-dua', time: hhmm(t.maghrib - 60), title: '🤲 The last hour of Friday', body: `Until Maghrib at ${ampm(t.maghrib)}: make du’a, it’s the hour that’s answered.`, url: '/FIT/islam', done: () => Boolean(day.friday?.dua) });
-  }
-  return out;
+/**
+ * Ticked off in Home's reminders list: these times that day, or '*' for the rest of the day.
+ * (Things with their own tick, like prayers and habits, are looked up where they live instead.)
+ */
+async function ticked(r: Reminder, date: string, time: string): Promise<boolean> {
+  const { data, error } = await db.from('records').select('data').eq('user_id', r.user_id).eq('tbl', 'reminder_ticks').eq('row_id', `${r.id}|${date}`).eq('deleted', false).maybeSingle();
+  if (error) console.error('load ticks failed', error.message);
+  const times = (data?.data as { times?: string[] } | undefined)?.times ?? [];
+  return times.includes('*') || times.includes(time);
 }
 
 async function runIslam(r: Reminder): Promise<number> {
@@ -362,14 +315,16 @@ async function runIslam(r: Reminder): Promise<number> {
   for (const back of [0, 1, 2]) {
     const now = localNow(r.tz, back);
     const st = await islamState(r.user_id, now.date);
-    for (const ev of islamEvents(r, st, now.date, now.wd, r.tz)) {
+    if (!st.place) continue;
+    const times = prayerMinutes(now.date, st.place, tzOffset(r.tz, now.date), st.method, st.hanafi);
+    for (const ev of islamEvents(r.kind, r.opts, times, now.wd, st.jumuah)) {
       if (ev.time !== now.time) continue;
       const { error } = await db.from('reminder_sends').insert({ reminder_id: r.id, slot: `${now.date} ${now.time} ${ev.key}` });
       if (error) {
         if (error.code !== '23505') console.error('claim slot failed', error.message);
         continue;
       }
-      if (r.smart && ev.done(st)) continue;
+      if (r.smart && ((r.kind === 'prayer' && st.excused) || ev.done(st.day))) continue;
       sent += await sendTo(r.user_id, { title: ev.title, body: ev.body, tag: `islam-${ev.key}`, url: ev.url });
     }
   }
@@ -389,8 +344,10 @@ async function runCustom(r: Reminder): Promise<number> {
       if (error.code !== '23505') console.error('claim slot failed', error.message);
       continue;
     }
+    if (await ticked(r, now.date, now.time)) continue;
     const emoji = typeof o.emoji === 'string' && o.emoji ? o.emoji : '🔔';
-    sent += await sendTo(r.user_id, { title: `${emoji} ${r.title || 'Reminder'}`, body: typeof o.note === 'string' ? o.note.slice(0, 200) : '', tag: `custom-${r.id}-${now.time}`, url: '/FIT/settings/reminders' });
+    // Every few hours: the new one takes the place of the last, so they don't pile up.
+    sent += await sendTo(r.user_id, { title: `${emoji} ${r.title || 'Reminder'}`, body: typeof o.note === 'string' ? o.note.slice(0, 200) : '', tag: o.interval?.mins ? `custom-${r.id}` : `custom-${r.id}-${now.time}`, url: '/FIT/?reminders=1' });
   }
   return sent;
 }
@@ -430,6 +387,7 @@ async function runDue() {
         if (error.code !== '23505') console.error('claim slot failed', error.message); // 23505 = already sent
         continue;
       }
+      if (await ticked(r, now.date, now.time)) continue;
       const st = await userState(r.user_id, now.date);
       if (r.smart) {
         if (r.kind === 'water' && st.waterMl >= st.waterTarget) continue;

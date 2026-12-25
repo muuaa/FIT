@@ -29,3 +29,7 @@ bump `app-version.json`, and add a What's new entry with `apk: { code, version }
 as the app's own (no website link). Firebase is configured by the `firebase.xml` string resources
 (no google-services plugin needed). The server sends through Firebase when the
 `FCM_SERVICE_ACCOUNT` secret is set.
+
+From build 38 (1.37) the page can take shown notifications away: `BTNative.clearNotifications(tags)`,
+called when what they were about is done in the app (`src/features/reminders/today.tsx`). Older builds
+keep them until they're swiped away or opened.

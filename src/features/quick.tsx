@@ -23,6 +23,7 @@ import { toast } from '@/stores/toastStore';
 import { useIslamDay, usePeriodToday } from './islam/IslamPage';
 import { clock, usePrayerTimes } from './islam/PrayerTimes';
 import { useToggleHabit } from './life/habits';
+import { useReminders } from './reminders/data';
 import { useActivity } from './us/activity';
 import { usePartnerStore, viewMe } from '@/lib/partner';
 import { usePrivacy } from '@/lib/privacy';
@@ -226,22 +227,13 @@ function useEveryday(today: string) {
   const toGet = list ? (lists.data?.items ?? []).filter((i) => i.list_id === list.id && !i.done) : [];
 
   // Reminders: what's still to come today (else the next few), presets and your own.
-  const reminders = useQuery({
-    queryKey: ['reminders'],
-    enabled: widgets && cloudEnabled,
-    staleTime: 10 * 60_000,
-    retry: 0,
-    queryFn: async () => {
-      const { data, error } = await supabase!.from('reminders').select('id,kind,title,times,days,enabled,opts').eq('enabled', true);
-      if (error) throw new Error(error.message);
-      return (data ?? []) as { id: string; kind: string; title: string; times: string[]; days: number[]; enabled: boolean; opts: CustomOpts | null }[];
-    },
-  });
+  const reminders = useReminders({ enabled: widgets, staleTime: 10 * 60_000 });
+  const remindersOn = (reminders.data ?? []).filter((r) => r.enabled);
   const PRESET: Record<string, string> = { water: '💧 Drink water', supplements: '💊 Supplements', weighin: '⚖️ Weigh-in', workout: '🏋️ Workout', habits: '🎯 Habits', journal: '📓 Journal', bedtime: '😴 Bedtime', review: '🔄 Weekly review' };
   const wd = new Date(`${today}T12:00:00`).getDay();
   // Only today's reminders: the ones still to come, then the ones already gone by (dimmed).
   const remind: { title: string; time: string }[] = [];
-  for (const r of reminders.data ?? []) {
+  for (const r of remindersOn) {
     if (r.kind === 'custom') {
       for (const u of upcoming(r.opts, r.days ?? [], r.times ?? [], today, '', 48)) if (u.date === today) remind.push({ title: `${r.opts?.emoji ?? '🔔'} ${r.title}`, time: u.time });
     } else if (PRESET[r.kind] && (!r.days?.length || r.days.includes(wd))) {
@@ -251,8 +243,8 @@ function useEveryday(today: string) {
   remind.sort((a, b) => Number(a.time < nowHm) - Number(b.time < nowHm) || a.time.localeCompare(b.time));
   // "My reminders" widget: the ones you pinned, or else all your custom ones, each with when it's next.
   const pins = useWidgetPins();
-  const pinned = (reminders.data ?? []).filter((r) => pins.includes(r.id));
-  const mineSrc = pinned.length ? pinned : (reminders.data ?? []).filter((r) => r.kind === 'custom');
+  const pinned = remindersOn.filter((r) => pins.includes(r.id));
+  const mineSrc = pinned.length ? pinned : remindersOn.filter((r) => r.kind === 'custom');
   const tomorrowDay = addDays(today, 1);
   const myReminders = mineSrc
     .map((r) => {
