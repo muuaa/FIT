@@ -383,6 +383,9 @@ public class LauncherActivity extends Activity {
         if (Build.VERSION.SDK_INT < 30) return;
         android.view.Window w = getWindow();
         w.setDecorFitsSystemWindows(false);
+        // Without this flag Android ignores the colours below and paints both bars solid black over the page.
+        w.clearFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS | android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
+        w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
         w.setStatusBarColor(Color.TRANSPARENT);
         w.setNavigationBarColor(Color.TRANSPARENT);
         w.setStatusBarContrastEnforced(false);

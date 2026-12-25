@@ -36,7 +36,8 @@ keep them until they're swiped away or opened.
 
 ## Full screen
 
-From build 39 (1.38) the page is drawn behind the phone's status and navigation bars. The page asks for it
+From build 40 (1.39) the page is drawn behind the phone's status and navigation bars. The page asks for it
 (`BTNative.fullScreen()`, called in `index.html`) and gets back what the bars cover, kept in `--safe-top` and
 `--safe-bottom`; `window.__btInsets(top, bottom)` is called when that changes. In CSS use those two, not
 `env(safe-area-inset-*)`. An older copy of the website never asks, so it stays clear of the bars. Android 11+.
+The window needs `FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS`: build 39 lacked it, so Android painted both bars black over the page.
