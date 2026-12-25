@@ -39,7 +39,7 @@ export function UsPage() {
       <div className="space-y-3">
         <section
           className="animate-page relative overflow-hidden rounded-[28px] p-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_18px_40px_-26px_rgb(0_0_0/0.7)]"
-          style={{ background: 'linear-gradient(160deg, #64365a 0%, #3b2f62 100%)' }}
+          style={{ background: 'linear-gradient(160deg, #78416c 0%, #473876 100%)' }}
         >
           <div
             className="pointer-events-none absolute -inset-10"

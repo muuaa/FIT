@@ -4,7 +4,7 @@ import { useProfile } from '@/hooks/useProfile';
 import { t } from './i18n';
 import { usePartnerStore } from './partner';
 
-export const BLUE = '#6fa8ff';
+export const BLUE = '#82b4ff';
 export const LAVENDER = '#b9a4ff';
 
 export interface Person {

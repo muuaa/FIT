@@ -29,8 +29,8 @@ function stops(t: Times): Stop[] {
 
 const rgb = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as RGB;
 /** The app's soft dark, and how much of each colour is left over it: a calm sky on dark land. */
-const DARK: RGB = [27, 30, 45];
-const DIM = [0.62, 0.62, 0.6, 0.48, 0.3, 1];
+const DARK: RGB = [37, 41, 61];
+const DIM = [0.74, 0.72, 0.68, 0.58, 0.36, 1];
 const mix = (a: string, b: string, k: number, keep: number) => {
   const y = rgb(b);
   return `rgb(${rgb(a).map((v, i) => Math.round(DARK[i] + (v + (y[i] - v) * k - DARK[i]) * keep)).join(' ')})`;

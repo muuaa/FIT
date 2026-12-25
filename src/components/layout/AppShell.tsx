@@ -163,7 +163,7 @@ function PersonSwitch() {
         viewing ? 'border-us/50 bg-us/15 text-us' : 'border-white/[0.08] bg-white/[0.05] text-ink-2',
       )}
     >
-      <span className={cn('grid size-7 place-items-center rounded-full text-[13px] font-bold', viewing ? 'bg-us text-bg' : 'bg-us/25 text-us')}>
+      <span className={cn('grid size-7 place-items-center rounded-full text-[13px] font-bold', viewing ? 'bg-us text-bg' : 'bg-us/25 text-white')}>
         {loading ? <Loader2 size={14} className="animate-spin" /> : initial}
       </span>
       <ArrowLeftRight size={13} />
