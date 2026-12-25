@@ -1,4 +1,5 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
+import { db, KEY, tz, useReminders, type IslamKind, type Kind, type Reminder } from './data';
 import { PinToWidget } from './PinToWidget';
 import { useGoesToJumuah } from '@/features/islam/jumuah';
 import { useOwnData } from '@/lib/partner';
@@ -19,25 +20,10 @@ import { WeekdayPicker } from '@/components/ui/WeekdayPicker';
 
 import { t } from '@/lib/i18n';
 import { canOpenNotificationSettings, disablePush, enablePush, openNotificationSettings, pushStatus, refreshPush, sendTestPush, type PushStatus } from '@/lib/push';
-import { cloudEnabled, supabase } from '@/lib/supabase';
+import { cloudEnabled } from '@/lib/supabase';
 import { toast } from '@/stores/toastStore';
 
-type Kind = 'water' | 'supplements' | 'weighin' | 'workout' | 'journal' | 'bedtime' | 'habits' | 'review' | 'custom' | IslamKind;
-type IslamKind = 'prayer' | 'azkar' | 'friday';
-
-interface Reminder {
-  id: string;
-  kind: Kind;
-  title: string;
-  times: string[];
-  days: number[];
-  enabled: boolean;
-  smart: boolean;
-  tz: string;
-  opts?: Record<string, unknown> | null;
-}
-
-const PRESETS: { kind: Exclude<Kind, 'custom' | IslamKind>; emoji: string; label: string; times: string[]; days?: number[]; smart: string | null }[] = [
+const PRESETS: { kind: Exclude<Kind, 'custom' | 'habit' | IslamKind>; emoji: string; label: string; times: string[]; days?: number[]; smart: string | null }[] = [
   { kind: 'water', emoji: '💧', label: 'Drink water', times: ['10:00', '12:00', '14:00', '16:00', '18:00', '20:00'], smart: 'Stop once you hit your water goal' },
   { kind: 'supplements', emoji: '💊', label: 'Supplements', times: ['09:00'], smart: 'Skip once all are ticked' },
   { kind: 'weighin', emoji: '⚖️', label: 'Morning weigh-in', times: ['08:00'], smart: 'Skip if you already weighed in' },
@@ -47,28 +33,6 @@ const PRESETS: { kind: Exclude<Kind, 'custom' | IslamKind>; emoji: string; label
   { kind: 'bedtime', emoji: '😴', label: 'Bedtime', times: ['22:30'], smart: null },
   { kind: 'review', emoji: '🔄', label: 'Weekly review', times: ['20:00'], days: [5], smart: 'Skip once you’ve written it' },
 ];
-
-const KEY = ['reminders'];
-const tz = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-
-function db() {
-  if (!supabase) throw new Error(t('Sign in to use reminders.'));
-  return supabase;
-}
-
-async function fetchReminders(): Promise<Reminder[]> {
-  const { data, error } = await db().from('reminders').select('id,kind,title,times,days,enabled,smart,tz,opts').order('created_at');
-  if (error) throw new Error(error.message);
-  const rows = (data ?? []) as Reminder[];
-  // Keep reminders on the phone's current time zone (e.g. after travelling).
-  const zone = tz();
-  if (rows.some((r) => r.tz !== zone)) await db().from('reminders').update({ tz: zone }).neq('tz', zone);
-  return rows;
-}
-
-function useReminders() {
-  return useQuery({ queryKey: KEY, queryFn: fetchReminders, enabled: cloudEnabled, staleTime: 0, retry: 1 });
-}
 
 function useSave() {
   const qc = useQueryClient();
@@ -518,7 +482,7 @@ function UpdateNotices() {
 
 export function RemindersPage() {
   useOwnData();
-  const { data, isLoading, error } = useReminders();
+  const { data, isLoading, error } = useReminders({ staleTime: 0 });
   if (!cloudEnabled)
     return (
       <>
@@ -561,7 +525,7 @@ export function RemindersPage() {
 
 /** Small summary for the Settings card. */
 export function useRemindersSummary(): string {
-  const { data } = useReminders();
+  const { data } = useReminders({ staleTime: 0 });
   const n = data?.filter((r) => r.enabled).length ?? 0;
   return n ? t('{n} on', { n }) : t('Off');
 }

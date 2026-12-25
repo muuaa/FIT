@@ -16,6 +16,8 @@ interface BTNativeBridge {
   requestNotifications(): void;
   openNotificationSettings(): void;
   openExternal(url: string): void;
+  /** Takes shown notifications away, by tag (JSON list). From build 38 (1.37). */
+  clearNotifications?(tags: string): void;
 }
 export function bridge(): BTNativeBridge | null {
   return (window as { BTNative?: BTNativeBridge }).BTNative ?? null;
@@ -256,6 +258,16 @@ export async function sendTestPush(): Promise<number> {
   const { data, error } = await supabase.functions.invoke('send-reminders', { body: { test: true } });
   if (error) throw error;
   return (data as { sent?: number })?.sent ?? 0;
+}
+
+/** Take notifications away from this phone (by tag): what they were about is done. */
+export async function clearNotifications(tags: string[]): Promise<void> {
+  if (!tags.length) return;
+  const nb = bridge();
+  if (nb) return nb.clearNotifications?.(JSON.stringify(tags)); // the app shows its own; older ones can't
+  if (!('serviceWorker' in navigator)) return;
+  const reg = await navigator.serviceWorker.getRegistration();
+  for (const n of (await reg?.getNotifications?.()) ?? []) if (tags.includes(n.tag)) n.close();
 }
 
 /** Send a quick notification to your partner. */

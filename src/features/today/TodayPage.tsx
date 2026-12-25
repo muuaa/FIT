@@ -33,6 +33,7 @@ import { FoodEntrySheet } from '@/features/fuel/FoodEntrySheet';
 import { SupplementChecklist } from '@/features/fuel/SupplementChecklist';
 import { SupplementManagerSheet } from '@/features/fuel/SupplementManagerSheet';
 import { WaterTracker } from '@/features/fuel/WaterTracker';
+import { RemindersBell } from '@/features/reminders/TodayReminders';
 import { WelcomeCard } from '@/features/onboarding/WelcomeCard';
 import { DayStrip } from './DayStrip';
 import { SkyBackdrop, SkyHero } from './SkyHero';
@@ -394,7 +395,7 @@ export function TodayPage() {
   return (
     <>
       <SkyBackdrop />
-      <PageHeader hero title={viewedName() ? t('{name}’s day', { name: viewedName()! }) : name || hello} subtitle={viewedName() || !name ? undefined : hello} />
+      <PageHeader hero right={<RemindersBell />} title={viewedName() ? t('{name}’s day', { name: viewedName()! }) : name || hello} subtitle={viewedName() || !name ? undefined : hello} />
       {!profile ? (
         <Spinner />
       ) : (

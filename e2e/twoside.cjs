@@ -160,7 +160,7 @@ async function makeContext(browser, me, db, opts = {}) {
       }
       return json([], 201);
     }
-    const src = table === 'records' ? db.records : table === 'household_records' ? db.household : [];
+    const src = table === 'records' ? db.records : table === 'household_records' ? db.household : (db[table] ?? []); // e.g. db.reminders
     const { all, page } = query(src, url);
     const accept = req.headers()['accept'] || '';
     if (req.method() === 'HEAD') return route.fulfill({ status: 200, headers: { 'content-range': `0-0/${all.length}`, 'access-control-allow-origin': '*', 'access-control-expose-headers': 'content-range' } });
