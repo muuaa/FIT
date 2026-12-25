@@ -1,4 +1,4 @@
-import { Check, ChevronDown, ChevronRight, Droplets, Dumbbell, Flame, ListChecks, Pill, Plus, Receipt, SlidersHorizontal, Sparkles, type LucideIcon } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Plus, SlidersHorizontal } from 'lucide-react';
 import { sendActivity } from '@/lib/activity';
 import { useMemo, useState } from 'react';
 import { Sheet } from '@/components/ui/Sheet';
@@ -6,6 +6,7 @@ import { Toggle } from '@/components/ui/Toggle';
 import { useUpdateProfile } from '@/hooks/useProfile';
 import type { DayItemKind } from '@/types/db';
 import { useNavigate } from 'react-router-dom';
+import { Ring } from '@/components/ui/Progress';
 import { useProfile } from '@/hooks/useProfile';
 import { useSupplementLogs, useSupplements } from '@/hooks/useSupplements';
 import { useTable, useTableActions } from '@/hooks/useTable';
@@ -182,88 +183,77 @@ function DayHeroSettings({ open, onClose }: { open: boolean; onClose: () => void
   );
 }
 
-const ICON: Record<DayItemKind, LucideIcon> = {
-  habits: Flame,
-  routines: ListChecks,
-  water: Droplets,
-  workout: Dumbbell,
-  supplements: Pill,
-  chores: Sparkles,
-  bills: Receipt,
-};
-/** How many things Home shows before "more". */
-const SHOWN = 2;
-
-/** One thing left today. The whole row ticks it, adds a glass, or opens its page. */
-function Row({ item }: { item: Item }) {
-  const Icon = ICON[item.kind];
-  // Habits, chores and routines carry their own emoji: it stands in the icon's place.
-  const [, emoji, name] = /^(\p{Extended_Pictographic}\S*)\s+(.+)$/u.exec(item.label) ?? [undefined, undefined, item.label];
+/** The round button at the end of an item: tick, add, or open. */
+function Act({ item }: { item: Item }) {
   return (
     <button
       type="button"
-      data-write={item.does === 'open' ? undefined : true}
       aria-label={item.label}
       onClick={() => {
         tick();
         item.act();
       }}
-      className="press flex min-h-[52px] w-full items-center gap-3.5 text-start"
+      className="press grid size-11 shrink-0 place-items-center"
     >
-      <span className="grid w-7 shrink-0 place-items-center text-[22px] leading-none" style={{ color: item.accent }}>
-        {emoji ?? <Icon size={24} strokeWidth={2.1} />}
+      <span className="grid size-8 place-items-center rounded-full border-2" style={{ borderColor: item.accent, color: item.accent }}>
+        {item.does === 'add' ? <Plus size={16} strokeWidth={3} /> : item.does === 'open' ? <ChevronRight size={16} strokeWidth={3} className="rtl:-scale-x-100" /> : null}
       </span>
-      <span className="min-w-0 flex-1 truncate text-[17px] font-medium tracking-[-0.01em] text-ink">{name}</span>
-      {item.does === 'open' ? (
-        <ChevronRight size={22} className="me-1 shrink-0 text-ink-2 rtl:-scale-x-100" />
-      ) : (
-        <span className="grid size-[30px] shrink-0 place-items-center rounded-full border-2 border-white/45 text-white">{item.does === 'add' && <Plus size={17} strokeWidth={3} />}</span>
-      )}
     </button>
   );
 }
 
-/** Today's list: the next two things, and the rest one tap away. */
+/** Today's list under the sky: how much is done and what's next. Tap it to open the rest. */
 export function DayStrip() {
   const items = useDayItems();
   const [settings, setSettings] = useState(false);
   const [open, setOpen] = useState(false);
+  const done = items.filter((i) => i.done).length;
   const left = items.filter((i) => !i.done);
-  const more = left.length - SHOWN;
   return (
-    <section aria-label={t('Next up')} className="home-glass animate-page rounded-[26px] px-4 py-2">
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="press flex min-h-11 w-full items-center justify-between text-start">
-        <span className="text-[19px] font-bold tracking-[-0.02em]">{t('Today')}</span>
-        <span className="flex items-center gap-1 text-[15px] font-medium text-ink-2">
-          {more > 0 && !open ? t('{n} more today', { n: more }) : t('{done} of {of} done', { done: items.length - left.length, of: items.length })}
-          <ChevronDown size={18} className={cn('transition-transform duration-200', open && 'rotate-180')} />
-        </span>
-      </button>
-      <div className="divide-y divide-white/[0.08]">
-        {(open ? left : left.slice(0, SHOWN)).map((i) => (
-          <Row key={i.key} item={i} />
-        ))}
-        {!left.length && (
-          <div className="flex min-h-[52px] items-center gap-3 text-[17px] font-medium">
-            {items.length > 0 && (
-              <span className="animate-pop grid size-[30px] shrink-0 place-items-center rounded-full bg-white text-bg">
-                <Check size={17} strokeWidth={3.2} />
-              </span>
-            )}
-            {items.length ? t('All done. Nice work!') : t('Nothing on today’s list')}
-          </div>
-        )}
-        {open && (
+    <section aria-label={t('Next up')} className="home-glass animate-page rounded-[24px] py-2.5 ps-3 pe-2">
+      <div className="flex items-center gap-1">
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="press flex min-h-12 min-w-0 flex-1 items-center gap-3 text-start">
+          <Ring value={done} max={Math.max(1, items.length)} accent="#fff" track="rgb(255 255 255 / 0.16)" size={48} stroke={5}>
+            <span className="tabular text-[14px] font-bold leading-none text-ink">
+              {done}/{items.length}
+            </span>
+          </Ring>
+          <span className="min-w-0">
+            <span className="block truncate text-[16.5px] font-semibold leading-tight tracking-[-0.01em]">
+              {left.length ? left[0].label : items.length ? t('All done. Nice work!') : t('Nothing on today’s list')}
+            </span>
+            <span className="mt-0.5 flex items-center gap-1 text-[13px] text-ink/75">
+              {left.length > 1 ? t('{n} more today', { n: left.length - 1 }) : left.length ? t('Last one today') : t('Choose what counts')}
+              <ChevronDown size={14} className={cn('transition-transform duration-200', open && 'rotate-180')} />
+            </span>
+          </span>
+        </button>
+        {left[0] ? (
+          <Act key={left[0].key} item={left[0]} />
+        ) : items.length ? (
+          <span className="animate-pop me-1.5 grid size-8 shrink-0 place-items-center rounded-full bg-white text-bg">
+            <Check size={17} strokeWidth={3} />
+          </span>
+        ) : null}
+      </div>
+      {open && (
+        <div className="animate-page mt-1.5 border-t border-white/10 pt-1.5">
+          {left.slice(1).map((i) => (
+            <div key={i.key} className="flex min-h-11 items-center gap-3">
+              <span className="min-w-0 flex-1 truncate ps-1 text-[15.5px]">{i.label}</span>
+              <Act item={i} />
+            </div>
+          ))}
           <button
             type="button"
             aria-label={t('Customize your day')}
             onClick={() => setSettings(true)}
-            className="press flex min-h-12 w-full items-center gap-2 text-[15px] font-semibold text-ink-2"
+            className="press flex min-h-11 items-center gap-2 ps-1 text-[14px] font-semibold text-ink/80"
           >
-            <SlidersHorizontal size={17} /> {t('Choose what counts')}
+            <SlidersHorizontal size={16} /> {t('Choose what counts')}
           </button>
-        )}
-      </div>
+        </div>
+      )}
       <DayHeroSettings open={settings} onClose={() => setSettings(false)} />
     </section>
   );

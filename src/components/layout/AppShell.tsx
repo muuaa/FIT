@@ -126,7 +126,7 @@ export function PageHeader({
           {right}
           <HideButton />
           <PersonSwitch />
-          <Link to="/settings" aria-label={t('Settings')} className={cn('press grid size-10 place-items-center rounded-full', scrolled ? 'text-ink-2' : 'text-white', hero && 'max-lg:hidden')}>
+          <Link to="/settings" aria-label={t('Settings')} className={cn('press grid size-10 place-items-center rounded-full', scrolled ? 'text-ink-2' : 'text-white')}>
             <Settings size={21} />
           </Link>
         </div>
