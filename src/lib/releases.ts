@@ -21,7 +21,7 @@ export const RELEASES: Release[] = [
       '👇 The bottom bar is now part of the screen’s edge: full width, with more room for each button.',
       '🌗 Every screen is a softer dark: easier to read, and not so black.',
     ],
-    apk: { code: 39, version: '1.38' },
+    apk: { code: 40, version: '1.39' },
   },
   {
     id: '2026-12-25b',
