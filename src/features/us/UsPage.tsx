@@ -13,6 +13,7 @@ import { NudgeBar, SideBySide } from './Together';
 import { GoalsCard } from './goals';
 import { LearningCard } from '@/features/life/learning';
 import { ReviewCard } from './review';
+import { QuestionCard } from './questions';
 import { TogetherTiles } from './collections';
 import { PicsCard } from './pics';
 import { ActivityCard } from './activity';
@@ -79,6 +80,7 @@ export function UsPage() {
           <VersionStatus />
         </section>
 
+        <QuestionCard />
         <NudgeBarCard />
         <ActivityCard />
         <PicsCard />
