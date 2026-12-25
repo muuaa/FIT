@@ -24,7 +24,7 @@ import { AfterPrayerSheet, prayerExtras } from './AfterPrayer';
 import { skyAt, sunHeight } from './sky';
 
 /** Height of the sun's path, and where the horizon crosses it (shared by the backdrop and the points). */
-const ARC = 'clamp(140px, calc(24svh - 12px), 216px)';
+const ARC = 'clamp(140px, calc(var(--free) * 0.24 - 12px), 216px)';
 const HORIZON = 0.66;
 /** Header (56px) + headline (76px) above the path. */
 const ABOVE = 132;
@@ -200,7 +200,7 @@ export function SkyBackdrop() {
     document.documentElement.style.setProperty('--home-ground', sky.near);
     paintTop(sky.top, `linear-gradient(180deg, ${sky.top}, ${sky.mid} 60%)`);
   }, [sky.near, sky.top, sky.mid]);
-  const top = `(env(safe-area-inset-top) + ${ABOVE}px + var(--arc) * ${HORIZON})`;
+  const top = `(var(--safe-top) + ${ABOVE}px + var(--arc) * ${HORIZON})`;
   return (
     <>
       {/* The ground the whole page stands on: the land of this hour, a little darker towards the bottom. */}
@@ -208,7 +208,7 @@ export function SkyBackdrop() {
     <div
       aria-hidden
       className="pointer-events-none absolute inset-x-0 top-0 overflow-hidden lg:start-64"
-      style={{ ...vars, height: `calc(env(safe-area-inset-top) + ${ABOVE}px + var(--arc) + 24px)` }}
+      style={{ ...vars, height: `calc(var(--safe-top) + ${ABOVE}px + var(--arc) + 24px)` }}
     >
       <div className="absolute inset-x-0 top-0" style={{ height: `calc(${top} + 1px)`, background: `linear-gradient(180deg, ${sky.top} 0%, ${sky.mid} 58%, ${sky.low} 100%)` }}>
         <Pattern of={look.pattern} />

@@ -372,13 +372,32 @@ public class LauncherActivity extends Activity {
         }
     }
 
-    /** On newer Android apps draw behind the status and navigation bars: keep the app clear of them. */
+    // The page draws behind the phone's bars once it has asked to (Bridge.fullScreen): an older copy of the
+    // website, still saved on the phone, doesn't know about them and stays clear of them as before.
+    private boolean fullScreen;
+    private volatile String covered = "0,0"; // what the bars cover, "top,bottom" in the page's pixels
+
+    /** The app has the whole window; what the phone's bars and keyboard cover is handled here. */
     private void fitBelowSystemBars(View v) {
         getWindow().getDecorView().setBackgroundColor(Color.parseColor("#07080D"));
         if (Build.VERSION.SDK_INT < 30) return;
+        android.view.Window w = getWindow();
+        w.setDecorFitsSystemWindows(false);
+        w.setStatusBarColor(Color.TRANSPARENT);
+        w.setNavigationBarColor(Color.TRANSPARENT);
+        w.setStatusBarContrastEnforced(false);
+        w.setNavigationBarContrastEnforced(false); // no grey veil behind the three buttons
         v.setOnApplyWindowInsetsListener((view, insets) -> {
-            android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime());
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            int keyboard = insets.getInsets(WindowInsets.Type.ime()).bottom;
+            // The keyboard always pushes the page up; it covers the navigation bar, so nothing is left to avoid.
+            view.setPadding(bars.left, fullScreen ? 0 : bars.top, bars.right, fullScreen ? keyboard : Math.max(keyboard, bars.bottom));
+            float density = getResources().getDisplayMetrics().density;
+            String now = bars.top / density + "," + (keyboard > 0 ? 0 : bars.bottom / density);
+            if (!now.equals(covered)) {
+                covered = now;
+                web.evaluateJavascript("window.__btInsets && window.__btInsets(" + now + ")", null);
+            }
             return WindowInsets.CONSUMED;
         });
     }
@@ -608,6 +627,17 @@ public class LauncherActivity extends Activity {
         @JavascriptInterface
         public void ready() {
             main.post(LauncherActivity.this::revealWhenDrawn);
+        }
+
+        /** The page fills the whole screen from now on. Says what the phone's bars cover: "top,bottom". */
+        @JavascriptInterface
+        public String fullScreen() {
+            if (Build.VERSION.SDK_INT < 30) return "0,0";
+            main.post(() -> {
+                fullScreen = true;
+                ((View) web.getParent()).requestApplyInsets();
+            });
+            return covered;
         }
 
         @JavascriptInterface

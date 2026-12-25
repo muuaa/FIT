@@ -66,7 +66,7 @@ function Viewer({ a, onClose, onDelete }: { a: Attachment; onClose: () => void; 
   }, [onClose]);
   return (
     <div className="fixed inset-0 z-[55] flex flex-col bg-black/95" role="dialog" aria-modal="true" aria-label={a.name}>
-      <div className="pt-safe flex items-center gap-2 px-3 py-2">
+      <div className="flex items-center gap-2 px-3 pt-[calc(var(--safe-top)+0.5rem)] pb-2">
         <IconButton label={t('Close')} onClick={onClose} className="text-white">
           <X size={22} />
         </IconButton>
@@ -86,7 +86,7 @@ function Viewer({ a, onClose, onDelete }: { a: Attachment; onClose: () => void; 
           </IconButton>
         )}
       </div>
-      <div className="grid min-h-0 flex-1 place-items-center p-3 pb-[calc(env(safe-area-inset-bottom)+12px)]" onClick={onClose}>
+      <div className="grid min-h-0 flex-1 place-items-center p-3 pb-[calc(var(--safe-bottom)+12px)]" onClick={onClose}>
         {isImage && url ? (
           <img
             src={url}

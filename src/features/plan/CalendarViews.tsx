@@ -186,7 +186,7 @@ export function TimeGrid({
           ))}
         </div>
       )}
-      <div ref={scroller} className="relative overflow-y-auto overscroll-contain" style={{ height: 'max(26rem, calc(100dvh - 23.5rem))' }}>
+      <div ref={scroller} className="relative overflow-y-auto overscroll-contain" style={{ height: 'max(26rem, calc(100dvh - 23.5rem - var(--safe-top) - var(--safe-bottom)))' }}>
         <div className="relative grid" style={{ ...cols, height: 24 * HOUR }}>
           <div className="relative">
             {Array.from({ length: 23 }, (_, i) => (

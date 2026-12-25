@@ -465,7 +465,7 @@ export function PicsPage() {
       )}
       {viewing && kindOf(viewing) === 'photo' && (
         <div className="fixed inset-0 z-[60] grid place-items-center bg-black/95 p-3" role="dialog" aria-label={t('Photo')} onClick={() => setViewer(null)}>
-          <IconButton label={t('Close')} className="absolute end-3 top-[calc(env(safe-area-inset-top)+0.75rem)] bg-white/10" onClick={() => setViewer(null)}>
+          <IconButton label={t('Close')} className="absolute end-3 top-[calc(var(--safe-top)+0.75rem)] bg-white/10" onClick={() => setViewer(null)}>
             <X size={20} />
           </IconButton>
           <FullImage path={viewing.path} />

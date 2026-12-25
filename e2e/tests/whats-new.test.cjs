@@ -1,11 +1,16 @@
 // After an update, "What's new" pops up once; a new install doesn't get the history; Settings shows it again.
 const { test, open, richSeed, MUSTAFA } = require('../helpers.cjs');
+const fs = require('node:fs');
+const path = require('node:path');
+
+// The newest release's title, whatever it is: the pop-up shows the latest three.
+const NEWEST = fs.readFileSync(path.join(__dirname, '../../src/lib/releases.ts'), 'utf8').match(/title: '([^']+)'/)[1];
 
 test('what’s new pops up once after an update', async (browser, c) => {
   const db = richSeed();
   let s = await open(browser, MUSTAFA, db, '/', { news: true }, { fn: () => localStorage.getItem('fit.news.seen') || localStorage.setItem('fit.news.seen', '2026-12-15') });
   const body = () => s.page.locator('body').innerText();
-  c.ok(/What’s new/.test(await body()) && /A cleaner opening/.test(await body()), 'no pop-up after an update');
+  c.ok(/What’s new/.test(await body()) && (await body()).includes(NEWEST), 'no pop-up after an update');
   c.ok(!/Money month from the 15th/.test(await body()), 'showed an update already seen');
   await s.page.getByRole('button', { name: 'Got it' }).click();
   await s.page.waitForTimeout(600);
@@ -16,7 +21,7 @@ test('what’s new pops up once after an update', async (browser, c) => {
   await s.go('/settings');
   await s.page.getByRole('button', { name: 'What’s new' }).click();
   await s.page.waitForTimeout(600);
-  c.ok(/A cleaner opening/.test(await body()), 'Settings → What’s new shows nothing');
+  c.ok((await body()).includes(NEWEST), 'Settings → What’s new shows nothing');
   c.ok(!s.errors.length, s.errors.join(' ; '));
   await s.ctx.close();
 

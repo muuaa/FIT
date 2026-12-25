@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-25c',
+    title: 'The whole screen',
+    items: [
+      '📱 The app fills your screen, from behind the clock at the top to the very bottom. This part needs the new Android app.',
+      '👇 The bottom bar is now part of the screen’s edge: full width, with more room for each button.',
+    ],
+    apk: { code: 39, version: '1.38' },
+  },
+  {
     id: '2026-12-25b',
     title: 'Make it yours',
     items: [

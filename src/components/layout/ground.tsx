@@ -105,7 +105,7 @@ export function PageGround({ path }: { path: string }) {
       {/* Stays at the top while the page scrolls, so the header can blend into it. */}
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-x-0 top-0 h-[calc(env(safe-area-inset-top)+var(--band,240px))] lg:start-64"
+        className="pointer-events-none fixed inset-x-0 top-0 h-[calc(var(--safe-top)+var(--band,240px))] lg:start-64"
         style={{ background: light }}
       >
         <Pattern of={look.pattern} />

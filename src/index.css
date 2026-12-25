@@ -108,6 +108,12 @@ html[data-shade='light'] {
 
 /* The colour at the top of the page, over the plain dark of index.html (which is what shows while the app loads). */
 html:root {
+  /* What the phone's status bar and navigation bar cover. The Android app sets them itself (index.html). */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* The bottom bar with its strip behind the phone's own navigation, and the height left between the phone's bars. */
+  --bar: calc(64px + var(--safe-bottom));
+  --free: calc(100svh - var(--safe-top) - var(--safe-bottom));
   background: var(--page-top, var(--color-bg));
   overscroll-behavior-y: none;
 }
@@ -120,11 +126,11 @@ html body {
 }
 
 @utility pb-safe {
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: var(--safe-bottom);
 }
 
 @utility pt-safe {
-  padding-top: env(safe-area-inset-top);
+  padding-top: var(--safe-top);
 }
 
 @keyframes sheet-in {
@@ -241,7 +247,7 @@ html body {
 }
 /* Home's boxes: two rows that fill what the sky and today's list leave above the bottom bar. */
 @utility home-block {
-  height: clamp(100px, calc((76svh - 316px) / 2), 132px);
+  height: clamp(100px, calc((var(--free) * 0.76 - 304px) / 2), 132px);
   animation: page-in 380ms var(--ease-spring) both;
 }
 /* A light pane on the coloured ground (no blur: it's costly and fails on some phones). */

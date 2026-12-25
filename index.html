@@ -74,6 +74,20 @@
       </svg>
     </div>
     <script>
+      // The Android app (1.38+) draws the page behind the phone's status and navigation bars once the page
+      // asks for it, and says how much of the page they cover. It calls __btInsets again when that changes.
+      (function () {
+        var app = window.BTNative, root = document.documentElement.style;
+        if (!app || !app.fullScreen) return;
+        window.__btInsets = function (top, bottom) {
+          root.setProperty('--safe-top', top + 'px');
+          root.setProperty('--safe-bottom', bottom + 'px');
+        };
+        var now = String(app.fullScreen()).split(',');
+        window.__btInsets(+now[0] || 0, +now[1] || 0);
+      })();
+    </script>
+    <script>
       (function () {
         var start = Date.now(), ready = false, gone = false;
         var inApp = /[?&]app=/.test(location.search);
