@@ -1,21 +1,21 @@
 import { useLayoutEffect } from 'react';
 
-/** A page's colours: the light at the top, and the near-black ground it fades into. */
+/** A page's colours: the light at the top, and the soft dark ground it fades into. */
 type Scene = [top: string, ground: string];
 
-const teal: Scene = ['#0a2a2b', '#0a0b11'];
-const green: Scene = ['#0a2b22', '#0a0b11'];
-const lime: Scene = ['#1f2c19', '#0a0b11'];
+const teal: Scene = ['#17474a', '#1a262f'];
+const green: Scene = ['#184a3c', '#1a272d'];
+const lime: Scene = ['#36492c', '#1f272b'];
 // Warm pages stand on violet: a brown or olive ground looks muddy.
-const gold: Scene = ['#392918', '#0a0b11'];
-const orange: Scene = ['#3b231b', '#0a0b11'];
-const pink: Scene = ['#3a1f2b', '#0a0b11'];
-const rose: Scene = ['#361e31', '#0a0b11'];
-const purple: Scene = ['#291f3b', '#0a0b11'];
-const indigo: Scene = ['#1f223e', '#0a0b11'];
-const blue: Scene = ['#13263c', '#0a0b11'];
-const sky: Scene = ['#062836', '#0a0b11'];
-const slate: Scene = ['#232532', '#0a0b11'];
+const gold: Scene = ['#5a4129', '#262237'];
+const orange: Scene = ['#603a2c', '#282138'];
+const pink: Scene = ['#5f3147', '#2a2039'];
+const rose: Scene = ['#543250', '#272236'];
+const purple: Scene = ['#43355f', '#232238'];
+const indigo: Scene = ['#343a63', '#1f2338'];
+const blue: Scene = ['#23405f', '#1c2636'];
+const sky: Scene = ['#164455', '#1a2733'];
+const slate: Scene = ['#363a4c', '#20232f'];
 
 /** Every page has the colour of the box or tile that opens it. The longest matching path wins. */
 const SCENES: Record<string, Scene> = {

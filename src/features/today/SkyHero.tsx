@@ -200,7 +200,7 @@ export function SkyBackdrop() {
   return (
     <>
       {/* The ground the whole page stands on: the land of this hour, a little darker towards the bottom. */}
-      <div aria-hidden className="pointer-events-none fixed inset-0 lg:start-64" style={{ background: `linear-gradient(180deg, ${sky.near} 45%, color-mix(in oklab, ${sky.near} 55%, var(--color-bg)))` }} />
+      <div aria-hidden className="pointer-events-none fixed inset-0 lg:start-64" style={{ background: `linear-gradient(180deg, ${sky.near} 45%, color-mix(in oklab, ${sky.near} 94%, var(--color-bg)))` }} />
     <div
       aria-hidden
       className="pointer-events-none absolute inset-x-0 top-0 overflow-hidden lg:start-64"
