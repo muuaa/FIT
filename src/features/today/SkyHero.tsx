@@ -199,7 +199,7 @@ export function SkyBackdrop() {
         )}
       </div>
       <div className="absolute inset-x-0 bottom-0" style={{ top: `calc${top}` }}>
-        <div className="absolute inset-x-0 bottom-2 top-0" style={{ background: sky.land }} />
+        <div className="absolute inset-0" style={{ background: sky.land }} />
         <svg viewBox="0 0 360 100" preserveAspectRatio="none" className="absolute inset-0 size-full">
           <path d="M0 26C50 4 108 20 168 30S292 8 360 22V100H0Z" fill={sky.near} />
         </svg>
