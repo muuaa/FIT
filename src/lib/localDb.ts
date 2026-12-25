@@ -492,6 +492,15 @@ export function removeKey(key: string): void {
   removeRaw(`__${key}`);
 }
 
+/** Whether an account's data has been loaded on this phone before (whoever's space is open now). */
+export function hasDataOf(userId: string): boolean {
+  try {
+    return localStorage.getItem(`${BASE}u.${userId}.__synced`) === '1';
+  } catch {
+    return false;
+  }
+}
+
 /** Data saved before accounts existed (the original `fit.v1.<table>` keys), if any. */
 export function readLegacy(): { tables: Partial<Record<TableName, unknown[]>>; profile: Partial<Profile> | null } | null {
   if (!storageAvailable) return null;

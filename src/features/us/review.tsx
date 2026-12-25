@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/layout/AppShell';
 import { IconButton } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useSession } from '@/features/auth/session';
+import { useAutosave } from '@/hooks/useAutosave';
 import { useTableActions, useTableEveryone } from '@/hooks/useTable';
 import { useToday } from '@/hooks/useToday';
 import { cn } from '@/lib/cn';
@@ -27,7 +28,7 @@ function weekLabel(start: string): string {
   return `${a.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} – ${b.toLocaleDateString(undefined, same ? { day: 'numeric' } : { month: 'short', day: 'numeric' })}`;
 }
 
-const hm = (m: number) => `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`;
+const hm = (min: number, m = Math.round(min)) => `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`;
 
 const QUESTIONS: { key: 'wins' | 'hard' | 'proud' | 'focus'; label: string; hint: string }[] = [
   { key: 'wins', label: 'What went well this week?', hint: 'Wins, big or small' },
@@ -119,18 +120,16 @@ export function ReviewPage() {
     setSeeded(`${week}|${left?.id}`);
     setDraft({ ...empty(week, me?.id ?? ''), ...(mine ?? {}) });
   }
-  const timer = useRef<number | undefined>(undefined);
+  const auto = useAutosave(600, week);
   const change = (patch: Partial<WeekReview>) => {
     const next = { ...draft, ...patch };
     setDraft(next);
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => {
+    auto.queue(() => {
       const { by: _by, ...row } = { ...next, week, updated_at: new Date().toISOString() };
       void _by;
       actions.put(row);
-    }, 600);
+    });
   };
-  useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const past = [...new Set(rows.map((r) => r.week))].filter((w) => w !== week).sort().reverse().slice(0, 12);
   const scoreOf = (w: string, id?: string) => rows.find((r) => r.week === w && r.by === id)?.score || null;

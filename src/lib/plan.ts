@@ -49,12 +49,12 @@ export function nextCountdown(c: Countdown, today: string): { date: string; days
 
 import type { Bill, Chore } from '@/types/db';
 
-/** The due date after `from` for a billing cycle (month-end safe). */
-export function advanceDue(from: string, cycle: Bill['cycle']): string {
+/** The due date after `from` for a billing cycle. Due on the 31st: the last day of shorter months, then the 31st again. */
+export function advanceDue(from: string, cycle: Bill['cycle'], dueDay?: number): string {
   const d = parseISODate(from);
   if (cycle === 'weekly') return addDays(from, 7);
   const months = cycle === 'monthly' ? 1 : 12;
-  const day = d.getDate();
+  const day = Math.max(d.getDate(), dueDay ?? 0);
   const target = new Date(d.getFullYear(), d.getMonth() + months, 1);
   const last = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
   target.setDate(Math.min(day, last));

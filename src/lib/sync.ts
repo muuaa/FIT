@@ -43,11 +43,18 @@ let rerun = false;
 let unsubscribe: (() => void) | null = null;
 let onRemoteApplied: (() => void) | null = null;
 let paused = false;
+/** Goes up at every pause, so a sync that was under way knows its place is no longer on screen. */
+let pauses = 0;
 
 /** Pause while showing the partner's data, so nothing is pulled into the wrong place. */
 export function pauseSync(p: boolean): void {
   paused = p;
-  if (!p) void syncNow();
+  if (p) {
+    pauses++;
+    return;
+  }
+  saveOutbox(); // what was sent during the pause couldn't be crossed off on the phone
+  void syncNow();
 }
 
 const k = (tbl: string, row: string) => `${tbl}\u0000${row}`;
@@ -121,7 +128,8 @@ async function push(uid: string): Promise<void> {
 
 /** Pull rows changed since the last pull from one server table. Returns how many changed something here. */
 async function pullFrom(uid: string, table: 'records' | 'household_records', cursorKey: string): Promise<number> {
-  if (!supabase) return 0;
+  const at = pauses;
+  if (!supabase || paused) return 0;
   const cursor = readKey(cursorKey);
   const since = cursor ? new Date(new Date(cursor).getTime() - OVERLAP_MS).toISOString() : null;
   let applied = 0;
@@ -140,7 +148,8 @@ async function pullFrom(uid: string, table: 'records' | 'household_records', cur
     if (since) q = q.gt('updated_at', since);
     const { data, error } = await q;
     if (error) throw error;
-    if (uid !== userId) return applied;
+    // (Paused meanwhile: these rows can't be kept now, so don't move the place forward either.)
+    if (uid !== userId || at !== pauses) return applied;
     const rows: RemoteRow[] = [];
     for (const r of data ?? []) {
       // A table lives in one place: ignore leftovers from before it became shared (or vice versa).
@@ -159,6 +168,7 @@ async function pullFrom(uid: string, table: 'records' | 'household_records', cur
 }
 
 async function pull(uid: string): Promise<number> {
+  if (paused) return 0;
   // New shared sections (reviews, wishlist, goals, Islam, pics, learning, daily answers): an older version of the app may have
   // skipped their rows while moving its place forward. Fetch all shared rows once to pick them up.
   if (!readKey('mig_collections_v5')) {
@@ -185,6 +195,8 @@ export function syncNow(): Promise<boolean> {
     return running;
   }
   const uid = userId;
+  const at = pauses;
+  const db = supabase;
   running = (async () => {
     if (!navigator.onLine) {
       useSyncStore.setState({ status: 'offline' });
@@ -192,9 +204,18 @@ export function syncNow(): Promise<boolean> {
     }
     useSyncStore.setState({ status: 'syncing', error: null });
     try {
+      // The sign-in couldn't be renewed yet (no real connection): the server would treat us as a stranger.
+      if (!(await db.auth.getSession()).data.session) {
+        if (uid === userId) useSyncStore.setState({ status: 'offline' });
+        return false;
+      }
       await push(uid);
-      const applied = await pull(uid);
+      const applied = at === pauses ? await pull(uid) : 0;
       if (uid !== userId) return false;
+      if (at !== pauses) {
+        useSyncStore.setState({ status: 'idle' });
+        return false;
+      }
       writeKey('synced', '1');
       useSyncStore.setState({ status: 'idle', lastSyncedAt: Date.now(), error: null });
       if (applied) onRemoteApplied?.();
@@ -220,7 +241,8 @@ export function hasSyncedBefore(): boolean {
 }
 
 const onWake = () => {
-  if (document.visibilityState === 'visible') void syncNow();
+  // Leaving the app too, when something is still waiting to be sent.
+  if (document.visibilityState === 'visible' || outbox.size) void syncNow();
 };
 const onOnline = () => void syncNow();
 

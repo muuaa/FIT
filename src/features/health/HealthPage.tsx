@@ -13,6 +13,7 @@ import { useSleepSummary } from '@/features/life/sleep';
 import { useFoodEntries, sumMacros } from '@/hooks/useNutrition';
 import { useProfile } from '@/hooks/useProfile';
 import { useToday } from '@/hooks/useToday';
+import { parseISODate } from '@/lib/date';
 import { useActiveWorkout } from '@/stores/workoutStore';
 import { t } from '@/lib/i18n';
 import { dayLabel, dayTypeForDate } from '@/lib/split';
@@ -24,8 +25,12 @@ export function HealthPage() {
   const { data: profile } = useProfile();
   const { data: food = [] } = useFoodEntries(today);
   const active = useActiveWorkout();
+  // Read here, not inside the tiles below: those aren't drawn while the profile loads (switching person).
+  const sleep = useSleepSummary();
+  const habits = useHabitsSummary();
+  const mood = useCheckInSummary();
   const kcal = Math.round(sumMacros(food).kcal);
-  const scheduled = profile ? dayTypeForDate(profile, new Date()) : null;
+  const scheduled = profile ? dayTypeForDate(profile, parseISODate(today)) : null;
   const train = active ? t('In progress') : scheduled ? dayLabel(scheduled) : t('Rest day');
   return (
     <>
@@ -38,9 +43,9 @@ export function HealthPage() {
           <div className="grid grid-cols-3 gap-2.5">
             <Tile to="/train" icon={Dumbbell} label={t('Training')} value={train} accent="var(--color-lift)" />
             <Tile to="/fuel" icon={Utensils} label={t('Nutrition')} value={`${kcal.toLocaleString()} kcal`} accent="var(--color-fuel)" />
-            <Tile to="/life/sleep" icon={BedDouble} label={t('Sleep')} value={useSleepSummary()} accent="var(--color-sleep)" />
-            <Tile to="/life/habits" icon={Flame} label={t('Habits')} value={useHabitsSummary()} accent="var(--color-habit)" />
-            <Tile to="/life/mood" icon={Smile} label={t('Mood')} value={useCheckInSummary()} accent="var(--color-mood)" />
+            <Tile to="/life/sleep" icon={BedDouble} label={t('Sleep')} value={sleep} accent="var(--color-sleep)" />
+            <Tile to="/life/habits" icon={Flame} label={t('Habits')} value={habits} accent="var(--color-habit)" />
+            <Tile to="/life/mood" icon={Smile} label={t('Mood')} value={mood} accent="var(--color-mood)" />
             <Tile to="/progress" icon={LineChart} label={t('Progress')} value={t('Charts')} accent="var(--color-weight)" />
           </div>
           <SideBySide />

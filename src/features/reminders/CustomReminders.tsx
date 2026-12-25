@@ -28,7 +28,7 @@ export interface CustomRow {
   enabled: boolean;
   opts?: Record<string, unknown> | null;
 }
-type Save = (patch: Record<string, unknown> & { kind: 'custom' }, id?: string) => Promise<void>;
+type Save = (patch: Record<string, unknown> & { kind: 'custom' }, id?: string) => Promise<boolean>;
 
 const ACCENT = 'var(--color-life)';
 const EMOJIS = ['🔔', '💊', '💧', '📞', '🧾', '🏠', '🛒', '🧘', '📚', '🚗', '🎂', '🐾', '🌱', '💪', '🕌', '❤️'];
@@ -185,7 +185,7 @@ function fromDraft(d: Draft): { title: string; times: string[]; days: number[]; 
   return { title: d.title.trim().slice(0, 80), times: d.mode === 'times' ? [...d.times].sort() : [], days: d.repeat === 'weekly' ? d.days : [], opts };
 }
 
-function Editor({ open, row, rows, onClose, save, remove }: { open: boolean; row: CustomRow | null; rows: CustomRow[]; onClose: () => void; save: Save; remove: (id: string) => Promise<void> }) {
+function Editor({ open, row, rows, onClose, save, remove }: { open: boolean; row: CustomRow | null; rows: CustomRow[]; onClose: () => void; save: Save; remove: (id: string) => Promise<boolean> }) {
   const [d, setD] = useState<Draft>(() => toDraft(row));
   useEffect(() => {
     if (open) setD(toDraft(row));
@@ -199,7 +199,9 @@ function Editor({ open, row, rows, onClose, save, remove }: { open: boolean; row
   const submit = async () => {
     if (dup) return void toast.error(t('You already have a reminder with that name.'));
     if (bad) return;
-    await save({ kind: 'custom', ...out, ...(row ? {} : { enabled: true, smart: false }) }, row?.id);
+    // Not saved (no connection): stay open, so nothing you set is lost.
+    const ok = await save({ kind: 'custom', ...out, ...(row ? {} : { enabled: true, smart: false }) }, row?.id);
+    if (!ok) return;
     toast.success(row ? t('Reminder saved') : t('Reminder added'));
     onClose();
   };
@@ -216,8 +218,7 @@ function Editor({ open, row, rows, onClose, save, remove }: { open: boolean; row
               variant="ghost"
               aria-label={t('Delete')}
               onClick={async () => {
-                await remove(row.id);
-                onClose();
+                if (await remove(row.id)) onClose();
               }}
             >
               <Trash2 size={16} />
@@ -246,7 +247,7 @@ function Editor({ open, row, rows, onClose, save, remove }: { open: boolean; row
         )}
         <div className="space-y-3">
           <Field label={t('Remind me to')} value={d.title} onChange={(e) => up({ title: e.target.value })} placeholder={t('e.g. Take vitamins')} maxLength={80} hint={dup ? t('You already have a reminder with that name.') : undefined} />
-          <div className="no-scrollbar -mx-5 flex gap-1 overflow-x-auto px-5">
+          <div className="no-scrollbar -mx-5 -my-0.5 flex gap-1 overflow-x-auto px-5 py-0.5">
             {EMOJIS.map((e) => (
               <button key={e} type="button" aria-pressed={d.emoji === e} onClick={() => up({ emoji: e })} className={cn('press grid size-10 shrink-0 place-items-center rounded-xl text-lg', d.emoji === e ? 'bg-life/25 ring-2 ring-life' : 'bg-white/[0.05]')}>
                 {e}
@@ -412,7 +413,7 @@ function Editor({ open, row, rows, onClose, save, remove }: { open: boolean; row
   );
 }
 
-export function CustomReminders({ rows, save, remove }: { rows: CustomRow[]; save: Save; remove: (id: string) => Promise<void> }) {
+export function CustomReminders({ rows, save, remove }: { rows: CustomRow[]; save: Save; remove: (id: string) => Promise<boolean> }) {
   const [editing, setEditing] = useState<CustomRow | 'new' | null>(null);
   return (
     <div className="space-y-2">

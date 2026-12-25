@@ -20,6 +20,7 @@ import { deleteFile, fileUrl, uploadFile } from '@/lib/files';
 import { t } from '@/lib/i18n';
 import { uid } from '@/lib/localDb';
 import { usePartnerStore } from '@/lib/partner';
+import { useMeLabel } from '@/lib/people';
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/stores/toastStore';
 import type { Pic } from '@/types/db';
@@ -351,6 +352,7 @@ function Thumb({ p }: { p: Pic }) {
 
 export function PicsCard() {
   const me = useSession((s) => s.user);
+  const you = useMeLabel('You');
   const partner = usePartnerStore((s) => s.partner);
   const { data: rows = [] } = useTable('pics');
   const sender = useSender();
@@ -373,7 +375,7 @@ export function PicsCard() {
         <div className="mb-3">
           <Thumb p={latest} />
           <p className="mt-1.5 truncate text-xs text-ink-3">
-            {latest.by === me?.id ? t('You') : latest.by === 'notion' ? t('From Notion') : (partner?.name ?? '')} · {when(latest.created_at)}
+            {latest.by === me?.id ? you : latest.by === 'notion' ? t('From Notion') : (partner?.name ?? '')} · {when(latest.created_at)}
             {latest.caption && kindOf(latest) !== 'note' ? ` · ${latest.caption}` : ''}
           </p>
         </div>
@@ -390,6 +392,7 @@ export function PicsCard() {
 
 export function PicsPage() {
   const me = useSession((s) => s.user);
+  const you = useMeLabel('You');
   const partner = usePartnerStore((s) => s.partner);
   const { data: rows = [] } = useTable('pics');
   const actions = useTableActions('pics');
@@ -442,7 +445,7 @@ export function PicsPage() {
               <li key={p.id} className="glass rounded-[24px] p-2.5">
                 <div className="mb-2 flex items-center gap-2 px-1">
                   <span className={cn('size-2 rounded-full', mine ? 'bg-accent' : 'bg-us')} />
-                  <span className="text-sm font-semibold">{mine ? t('You') : p.by === 'notion' ? t('From Notion') : (partner?.name ?? '')}</span>
+                  <span className="text-sm font-semibold">{mine ? you : p.by === 'notion' ? t('From Notion') : (partner?.name ?? '')}</span>
                   <span className="text-xs text-ink-3">· {when(p.created_at)}</span>
                 </div>
                 {kindOf(p) === 'note' ? <NoteCard text={p.caption} /> : kindOf(p) === 'link' ? <LinkCard p={p} /> : <Media p={p} onOpen={() => setViewer(p.id)} />}

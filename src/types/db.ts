@@ -390,6 +390,8 @@ export interface Bill {
   cycle: BillCycle;
   /** Next due date (YYYY-MM-DD); moves forward when marked paid. */
   next_due: string;
+  /** Day of the month it's really due (31 stays 31 after a February due on the 28th). Missing on older bills. */
+  due_day?: number;
   category: string;
   /** Add an expense automatically when marked paid. */
   log_expense: boolean;

@@ -29,6 +29,7 @@ export function DateSheet({
   onSet,
   onClear,
   min,
+  max,
 }: {
   open: boolean;
   value: string;
@@ -38,6 +39,7 @@ export function DateSheet({
   onSet: (v: string) => void;
   onClear?: () => void;
   min?: string;
+  max?: string;
 }) {
   const today = calendarToday();
   const [month, setMonth] = useState((value || today).slice(0, 7));
@@ -74,7 +76,7 @@ export function DateSheet({
           <Button variant="secondary" className="flex-1" onClick={() => pick(today)} disabled={Boolean(min && today < min)}>
             {t('Today')}
           </Button>
-          <Button variant="secondary" className="flex-1" onClick={() => pick(addDays(today, 1))}>
+          <Button variant="secondary" className="flex-1" onClick={() => pick(addDays(today, 1))} disabled={Boolean(max && addDays(today, 1) > max)}>
             {t('Tomorrow')}
           </Button>
         </div>
@@ -100,7 +102,7 @@ export function DateSheet({
         {days.slice(0, rows * 7).map((d) => {
           const inMonth = d.slice(0, 7) === month;
           const sel = d === value;
-          const off = Boolean(min && d < min);
+          const off = Boolean((min && d < min) || (max && d > max));
           return (
             <button
               key={d}
@@ -136,6 +138,7 @@ export function DateField({
   onClear,
   placeholder,
   min,
+  max,
 }: {
   label: string;
   value: string;
@@ -145,6 +148,7 @@ export function DateField({
   onClear?: () => void;
   placeholder?: string;
   min?: string;
+  max?: string;
 }) {
   const [open, setOpen] = useState(false);
   const id = useId();
@@ -163,7 +167,7 @@ export function DateField({
         <span className={cn('min-w-0 flex-1 truncate', value ? 'text-ink' : 'text-ink-3')}>{value ? formatDate(value) : (placeholder ?? '—')}</span>
         <CalendarDays size={16} className="shrink-0 text-ink-3" />
       </button>
-      <DateSheet open={open} value={value} title={label} accent={accent} min={min} onClose={() => setOpen(false)} onSet={onChange} onClear={onClear} />
+      <DateSheet open={open} value={value} title={label} accent={accent} min={min} max={max} onClose={() => setOpen(false)} onSet={onChange} onClear={onClear} />
     </div>
   );
 }

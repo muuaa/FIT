@@ -13,6 +13,7 @@ import { useSession } from '@/features/auth/session';
 import { useTable, useTableActions } from '@/hooks/useTable';
 import { sendActivity } from '@/lib/activity';
 import { cn } from '@/lib/cn';
+import { webLink } from '@/lib/links';
 import { t } from '@/lib/i18n';
 import { uid } from '@/lib/localDb';
 import { usePartnerStore } from '@/lib/partner';
@@ -317,7 +318,7 @@ function WishSheet({ open, wish, defaultType, onClose }: { open: boolean; wish: 
           <Field label={t('Link')} type="url" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://" />
         </div>
         {wish?.link && (
-          <a href={wish.link} target="_blank" rel="noreferrer" className="press flex h-11 items-center justify-center gap-2 rounded-2xl bg-white/[0.05] text-sm font-semibold">
+          <a href={webLink(wish.link)} target="_blank" rel="noreferrer" className="press flex h-11 items-center justify-center gap-2 rounded-2xl bg-white/[0.05] text-sm font-semibold">
             <Link2 size={15} /> {t('Open link')}
           </a>
         )}

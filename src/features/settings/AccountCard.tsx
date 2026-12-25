@@ -60,7 +60,7 @@ export function AccountCard() {
           </p>
           <div className="flex gap-2">
             <Button variant="ghost" className="flex-1" onClick={() => setConfirm(false)}>
-              Cancel
+              {t('Cancel')}
             </Button>
             <Button variant="danger" className="flex-1" onClick={() => void signOut()}>
               {t('Sign out')}

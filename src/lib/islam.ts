@@ -132,6 +132,12 @@ export type PrayerKey = (typeof PRAYERS)[number]['key'];
 /** Prayers with a regular (rawatib) sunnah: all but Asr. */
 export const SUNNAH = PRAYERS.filter((p) => p.sunnah);
 
+/** The prayer it's time for by the clock alone, when no city is set (its day runs from 5 AM to 5 AM, like prayerDay). */
+export function prayerByClock(now = new Date()): PrayerKey {
+  const h = now.getHours();
+  return h < 5 ? 'isha' : h < 12 ? 'fajr' : h < 15 ? 'dhuhr' : h < 17 ? 'asr' : h < 19 ? 'maghrib' : 'isha';
+}
+
 export type AzkarSet = 'wakeup' | 'morning' | 'evening' | 'prayer' | 'sleep' | 'duha' | 'qiyam';
 
 /** Azkar you tick off each day (the text is in your own app). */

@@ -54,12 +54,15 @@ function ListCard({ list, items, members }: { list: SharedList; items: SharedIte
   const open = items.filter((i) => !i.done);
   const done = items.filter((i) => i.done);
 
+  /** True once it's saved (otherwise says so). */
   const mutate = async (fn: () => Promise<unknown>, optimistic?: (d: Awaited<ReturnType<typeof fetchLists>>) => Awaited<ReturnType<typeof fetchLists>>) => {
     if (optimistic) qc.setQueryData(KEY, (d: Awaited<ReturnType<typeof fetchLists>> | undefined) => (d ? optimistic(d) : d));
     try {
       await fn();
+      return true;
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t('Could not save'));
+      return false;
     } finally {
       void qc.invalidateQueries({ queryKey: KEY });
     }
@@ -71,8 +74,10 @@ function ListCard({ list, items, members }: { list: SharedList; items: SharedIte
     if (!v) return;
     setText('');
     const temp: SharedItem = { id: `tmp-${Date.now()}`, list_id: list.id, text: v, done: false, created_by: me?.id ?? '', created_at: new Date().toISOString() };
-    void mutate(() => addItem(list.id, v.slice(0, 200)), (d) => ({ ...d, items: [...d.items, temp] }));
-    sendActivity('list', { item: v.slice(0, 60), list: list.name });
+    void mutate(() => addItem(list.id, v.slice(0, 200)), (d) => ({ ...d, items: [...d.items, temp] })).then((ok) => {
+      if (ok) sendActivity('list', { item: v.slice(0, 60), list: list.name });
+      else setText((now) => now || v); // not added: give the words back
+    });
   };
 
   const toggle = (i: SharedItem) => {

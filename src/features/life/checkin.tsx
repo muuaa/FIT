@@ -1,5 +1,5 @@
 import { Smile, Trash2 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { PageHeader } from '@/components/layout/AppShell';
 import { whenText } from '@/components/ui/When';
 import { stampOf } from '@/lib/localDb';
@@ -8,7 +8,8 @@ import { DayPicker } from '@/components/ui/DayPicker';
 import { IconButton } from '@/components/ui/Button';
 import { Rating } from '@/components/ui/Rating';
 import { Empty } from '@/components/ui/States';
-import { useTable, useTableActions } from '@/hooks/useTable';
+import { useAutosave } from '@/hooks/useAutosave';
+import { mine, useTable, useTableActions } from '@/hooks/useTable';
 import { useToday } from '@/hooks/useToday';
 import { addDays, relativeDay, weekdayNarrow, parseISODate } from '@/lib/date';
 import { t } from '@/lib/i18n';
@@ -25,24 +26,14 @@ export function CheckInForm({ date }: { date: string }) {
   const actions = useTableActions('checkins');
   const cur = rows.find((r) => r.date === date);
   const [note, setNote] = useState(cur?.note ?? '');
-  const typing = useRef<number | null>(null);
+  const auto = useAutosave(800, date);
   useEffect(() => {
-    if (typing.current === null) setNote(cur?.note ?? '');
-  }, [cur?.note, date]);
-  // Save shortly after typing stops, and on leaving the screen (blur doesn't fire on navigation).
-  const pending = useRef<string | null>(null);
-  const flushNote = () => {
-    if (typing.current !== null) window.clearTimeout(typing.current);
-    typing.current = null;
-    if (pending.current !== null) {
-      const v = pending.current;
-      pending.current = null;
-      save({ note: v.trim() });
-    }
-  };
-  useEffect(() => () => flushNote(), [date]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!auto.pending()) setNote(cur?.note ?? '');
+  }, [auto, cur?.note, date]);
   const save = (patch: Partial<CheckIn>) => {
-    const next: CheckIn = { date, mood: 0, energy: 0, stress: 0, note: '', ...cur, ...patch };
+    // The row as saved now, not as last drawn: the note is saved a moment after the faces are tapped.
+    const now = mine('checkins').find((r) => r.date === date);
+    const next: CheckIn = { date, mood: 0, energy: 0, stress: 0, note: '', ...now, ...patch };
     if (!next.mood && !next.energy && !next.stress && !next.note) actions.remove(date);
     else actions.put(next);
   };
@@ -63,11 +54,10 @@ export function CheckInForm({ date }: { date: string }) {
         value={note}
         onChange={(e) => {
           setNote(e.target.value);
-          pending.current = e.target.value;
-          if (typing.current !== null) window.clearTimeout(typing.current);
-          typing.current = window.setTimeout(flushNote, 800);
+          const v = e.target.value.trim();
+          auto.queue(() => save({ note: v }));
         }}
-        onBlur={flushNote}
+        onBlur={auto.flush}
         placeholder={t("What's on your mind? (optional)")}
         aria-label={t('Note')}
         className="h-12 w-full rounded-2xl border border-line bg-surface-2 px-4 text-ink outline-none placeholder:text-ink-3 focus:border-ink-3"

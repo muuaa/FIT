@@ -95,7 +95,7 @@ export function PrayerSettings() {
     }
   };
   return (
-    <div ref={box} id="prayer-settings" className="scroll-mt-4">
+    <div ref={box} id="prayer-settings" className="scroll-mt-[calc(var(--safe-top)+5rem)]">
     <Card title={t('Prayer times')} icon={MapPin} accent={ACCENT}>
       <p className="text-sm text-ink-2">
         {place ? t('Times for {place}.', { place: place.name }) : t('Set your city to see prayer times. The prayer day runs from Fajr to Fajr, so prayers after midnight count for the day before.')}

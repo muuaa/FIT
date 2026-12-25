@@ -39,7 +39,7 @@ function b64url(o) {
   return Buffer.from(JSON.stringify(o)).toString('base64').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
 }
 function session(uid, email) {
-  const exp = Math.floor(Date.now() / 1000) + 3600 * 24;
+  const exp = Math.floor(Date.now() / 1000) + 3600 * 24 * 90; // tests move the clock ahead
   const token = `${b64url({ alg: 'HS256', typ: 'JWT' })}.${b64url({ sub: uid, email, role: 'authenticated', aud: 'authenticated', exp })}.sig`;
   const user = { id: uid, aud: 'authenticated', role: 'authenticated', email, email_confirmed_at: now, app_metadata: { provider: 'email' }, user_metadata: {}, created_at: now };
   return { access_token: token, refresh_token: 'r', token_type: 'bearer', expires_in: 86400, expires_at: exp, user };
@@ -52,7 +52,7 @@ function query(rows, url) {
   for (const [k, v] of p.entries()) {
     if (['select', 'order', 'limit', 'offset', 'on_conflict', 'columns'].includes(k)) continue;
     const get = (r) => (k.startsWith('data->>') ? (r.data?.[k.slice(7)] ?? null) : r[k]);
-    const m = v.match(/^(eq|neq|in|gt|gte)\.(.*)$/);
+    const m = v.match(/^(eq|neq|in|gte|gt|lte)\.(.*)$/);
     if (!m) continue;
     const [, op, val] = m;
     const norm = (x) => (x === null || x === undefined ? 'null' : String(x));
@@ -63,6 +63,7 @@ function query(rows, url) {
       out = out.filter((r) => set.includes(norm(get(r))));
     }
     if (op === 'gt') out = out.filter((r) => norm(get(r)) > val);
+    if (op === 'lte') out = out.filter((r) => norm(get(r)) <= val);
     if (op === "gte") out = out.filter((r) => norm(get(r)) >= val);
   }
   const off = Number(p.get('offset') ?? 0);

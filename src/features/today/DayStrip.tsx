@@ -20,6 +20,7 @@ import { t } from '@/lib/i18n';
 import { habitDueOn } from '@/lib/life';
 import { dayLabel, dayTypeForDate } from '@/lib/split';
 import { choreStatus, daysUntil } from '@/lib/plan';
+import { parseISODate } from '@/lib/date';
 import { usePartnerStore } from '@/lib/partner';
 import { useSession } from '@/features/auth/session';
 import { whose } from '@/lib/people';
@@ -59,7 +60,7 @@ function useDayItems(): Item[] {
 
   return useMemo(() => {
     const out: Item[] = [];
-    const scheduled = profile ? dayTypeForDate(profile, new Date()) : null;
+    const scheduled = profile ? dayTypeForDate(profile, parseISODate(today)) : null;
     if (scheduled)
       out.push({
         kind: 'workout',

@@ -1,9 +1,10 @@
 import { When, whenText } from '@/components/ui/When';
 import { Archive, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Flame, Pencil, Plus, Trash2 } from 'lucide-react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Segmented } from '@/components/ui/Segmented';
 import { Toggle } from '@/components/ui/Toggle';
+import { KEY } from '@/features/reminders/data';
 import { Times } from '@/features/reminders/RemindersPage';
 import { supabase } from '@/lib/supabase';
 import { PageHeader } from '@/components/layout/AppShell';
@@ -18,7 +19,7 @@ import { useToday } from '@/hooks/useToday';
 import { useHabitToIslam } from '@/hooks/useIslamHabitSync';
 import { tick } from '@/lib/alerts';
 import { cn } from '@/lib/cn';
-import { addMonths, monthLabel, toISODate, weekdayNarrow } from '@/lib/date';
+import { addDays, addMonths, monthLabel, toISODate, weekdayNarrow } from '@/lib/date';
 import { t, tn } from '@/lib/i18n';
 import { bestStreak, HABIT_EMOJI, habitDueOn, habitStreak } from '@/lib/life';
 import { all, stampOf, uid } from '@/lib/localDb';
@@ -192,6 +193,12 @@ async function saveHabitReminder(habitId: string, r: HabitReminder) {
   if (error) throw error;
 }
 
+/** This habit's reminder, and the list behind Home's bell and the Reminders page. */
+function refreshReminders(qc: QueryClient, habitId: string) {
+  void qc.invalidateQueries({ queryKey: ['habit-reminder', habitId] });
+  void qc.invalidateQueries({ queryKey: KEY });
+}
+
 function ReminderEditor({ value, onChange }: { value: HabitReminder; onChange: (r: HabitReminder) => void }) {
   const set = (p: Partial<HabitReminder>) => onChange({ ...value, ...p });
   if (!supabase) return null;
@@ -261,7 +268,7 @@ function HabitSheet({ habit, open, onClose }: { habit: Habit | null; open: boole
     if (reminder)
       void saveHabitReminder(id, reminder)
         .catch(() => toast.error(t('Couldn’t save the reminder. Check your connection and try again.')))
-        .then(() => qc.invalidateQueries({ queryKey: ['habit-reminder', id] }));
+        .then(() => refreshReminders(qc, id));
     if (habit) actions.patch(habit.id, { name: name.trim(), emoji, days });
     else
       actions.insert({
@@ -290,7 +297,7 @@ function HabitSheet({ habit, open, onClose }: { habit: Habit | null; open: boole
         <Field label={t('Habit')} value={name} onChange={(e) => setName(e.target.value)} placeholder={t('e.g. Read 10 pages')} maxLength={60} />
         <div>
           <span className="mb-1.5 block text-xs font-medium text-ink-3">{t('Icon')}</span>
-          <div className="grid max-h-48 grid-cols-10 gap-1 overflow-y-auto">
+          <div className="-m-0.5 grid max-h-48 grid-cols-10 gap-1 overflow-y-auto p-0.5">
             {[...(HABIT_EMOJI.includes(emoji) ? [] : [emoji]), ...HABIT_EMOJI].map((e) => (
               <button
                 key={e}
@@ -391,6 +398,7 @@ function HabitDetail({ habit, onClose, onEdit }: { habit: Habit | null; onClose:
   const { doneBy } = useHabits();
   const actions = useTableActions('habits');
   const logs = useTableActions('habit_logs');
+  const qc = useQueryClient();
   const [confirm, setConfirm] = useState(false);
   const done = (habit && doneBy.get(habit.id)) || new Set<string>();
   return (
@@ -414,7 +422,9 @@ function HabitDetail({ habit, onClose, onEdit }: { habit: Habit | null; onClose:
               onClick={() => {
                 actions.remove(habit.id);
                 logs.removeWhere((l) => l.habit_id === habit.id);
-                void saveHabitReminder(habit.id, NO_REMINDER);
+                void saveHabitReminder(habit.id, NO_REMINDER)
+                  .catch(() => {}) // offline: a reminder for a habit that's gone isn't sent anyway
+                  .then(() => refreshReminders(qc, habit.id));
                 setConfirm(false);
                 onClose();
               }}
@@ -484,9 +494,7 @@ export function HabitsPage() {
 
   // Last 7 days strip for each habit.
   const week = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date();
-    d.setDate(d.getDate() - (6 - i));
-    return toISODate(d);
+    return addDays(today, i - 6);
   });
 
   return (

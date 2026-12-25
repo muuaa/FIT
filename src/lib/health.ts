@@ -222,6 +222,7 @@ export async function syncHealth(days = 14): Promise<SyncResult> {
     /* fine */
   }
   for (const t of ['sleep_logs', 'bodyweight_logs', 'period_days']) void queryClient.invalidateQueries({ queryKey: ['t', t] });
+  void queryClient.invalidateQueries({ queryKey: ['bodyweight'] }); // the weight charts keep their own copy
   void queryClient.invalidateQueries({ queryKey: ['snap'] });
   return res;
 }

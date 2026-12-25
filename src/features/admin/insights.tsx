@@ -9,7 +9,7 @@ import { useProfile } from '@/hooks/useProfile';
 import { useTable } from '@/hooks/useTable';
 import { useToday } from '@/hooks/useToday';
 import { cn } from '@/lib/cn';
-import { addDays, parseISODate, todayISO } from '@/lib/date';
+import { addDays, parseISODate, todayISO, toISODate } from '@/lib/date';
 import { round1 } from '@/lib/format';
 import { locale, t } from '@/lib/i18n';
 import { habitDueOn, hm, money, sleptMin } from '@/lib/life';
@@ -58,7 +58,7 @@ function weekStats(d: Data, days: string[]) {
     workouts: d.sessions.filter((s) => set.has(s.date) && s.ended_at).length,
     spent: d.expenses.filter((e) => set.has(e.date)).reduce((a, e) => a + e.amount, 0),
     focus: d.focus.filter((f) => set.has(f.date)).reduce((a, f) => a + f.minutes, 0),
-    todos: d.todos.filter((x) => x.done_at && set.has(x.done_at.slice(0, 10))).length,
+    todos: d.todos.filter((x) => x.done_at && set.has(toISODate(new Date(x.done_at)))).length,
     prayers: (() => {
       const excused = new Set(d.periods.map((p) => p.date));
       const counted = days.filter((x) => !excused.has(x));

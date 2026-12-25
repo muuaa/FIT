@@ -73,7 +73,12 @@ function LoggedSetRow({
           {beat ? '▲ ' : ''}prev {fmtSet(prev)}
         </span>
       )}
-      <IconButton label={`Edit set ${set.set_number}`} onClick={() => setEditing(true)} className="size-9">
+      <IconButton label={`Edit set ${set.set_number}`} onClick={() => {
+          // From the set as it is now, not what a cancelled edit left behind.
+          setW(String(set.weight_kg));
+          setR(String(set.reps));
+          setEditing(true);
+        }} className="size-9">
         <Pencil size={14} />
       </IconButton>
       <IconButton label={`Delete set ${set.set_number}`} onClick={() => del.mutate(set.id)} className="size-9">

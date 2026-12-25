@@ -83,14 +83,19 @@ function AnswerSheet({ open, onClose, date, question, saved }: { open: boolean; 
   const actions = useTableActions('answers');
   const partner = usePartnerStore((s) => s.partner);
   const [text, setText] = useState('');
+  // The question it was opened for: past midnight the page moves on to the next one, but what you're writing doesn't.
+  const [asked, setAsked] = useState({ date, question });
   const [seeded, setSeeded] = useState(false);
   if (open !== seeded) {
     setSeeded(open);
-    if (open) setText(saved);
+    if (open) {
+      setText(saved);
+      setAsked({ date, question });
+    }
   }
   const save = () => {
     if (!text.trim()) return;
-    actions.put({ date, q: question, text: text.trim(), updated_at: new Date().toISOString() });
+    actions.put({ date: asked.date, q: asked.question, text: text.trim(), updated_at: new Date().toISOString() });
     onClose();
   };
   return (
@@ -104,7 +109,7 @@ function AnswerSheet({ open, onClose, date, question, saved }: { open: boolean; 
         </Button>
       }
     >
-      <p className="mb-3 text-[17px] font-semibold leading-snug">{t(question)}</p>
+      <p className="mb-3 text-[17px] font-semibold leading-snug">{t(asked.question)}</p>
       <textarea
         autoFocus
         aria-label={t('Your answer')}

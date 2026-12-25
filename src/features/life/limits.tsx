@@ -10,6 +10,7 @@ import { useTable } from '@/hooks/useTable';
 import { num } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { categoryOf, cycleOf, EXPENSE_CATEGORIES, money, sumAmount } from '@/lib/life';
+import { usePrivacy } from '@/lib/privacy';
 import type { Expense } from '@/types/db';
 
 const ACCENT = 'var(--color-money)';
@@ -66,6 +67,7 @@ export function LimitsCard({ list }: { list: Expense[] }) {
 
 function LimitsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const home = useHomeSettings();
+  const hiding = usePrivacy((s) => s.hidden); // Quick hide: nothing about a partner
   const [form, setForm] = useState<Record<string, string>>({});
   const [seeded, setSeeded] = useState(false);
   if (open !== seeded) {
@@ -91,7 +93,7 @@ function LimitsSheet({ open, onClose }: { open: boolean; onClose: () => void }) 
         </Button>
       }
     >
-      <p className="mb-3 text-sm text-ink-3">{t('Shared by both of you. Leave one empty for no limit.')}</p>
+      <p className="mb-3 text-sm text-ink-3">{hiding ? t('Leave one empty for no limit.') : t('Shared by both of you. Leave one empty for no limit.')}</p>
       <ul className="overflow-hidden rounded-2xl bg-white/[0.035]">
         {EXPENSE_CATEGORIES.map((c) => (
           <li key={c.id} className="border-b border-white/[0.04] last:border-0">

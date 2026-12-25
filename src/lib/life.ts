@@ -139,8 +139,9 @@ export function sleptMin(l: { bed: string; wake: string; asleep_min?: number; st
 }
 
 export function hm(mins: number): string {
-  const h = Math.floor(mins / 60);
-  const m = Math.round(mins % 60);
+  const all = Math.round(mins); // first, so an average of 119.6 is 2h, not 1h 60m
+  const h = Math.floor(all / 60);
+  const m = all % 60;
   if (!h) return `${m}m`;
   return m ? `${h}h ${m}m` : `${h}h`;
 }

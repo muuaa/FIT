@@ -224,6 +224,7 @@ function useScrollToTop() {
   useLayoutEffect(() => {
     const y = how === 'POP' ? (scrolls.get(pathname) ?? 0) : 0;
     window.scrollTo(0, y);
+    scrolls.set(pathname, y); // forget where an earlier visit was: closing a sheet here also counts as Back
     // Lists can still be loading: try again once they're on screen.
     const id = window.setTimeout(() => y && window.scrollTo(0, y), 120);
     const save = () => scrolls.set(pathname, window.scrollY);

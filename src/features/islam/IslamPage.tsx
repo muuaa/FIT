@@ -27,8 +27,8 @@ import { tick } from '@/lib/alerts';
 import { cn } from '@/lib/cn';
 import { When, whenText } from '@/components/ui/When';
 import { stampOf } from '@/lib/localDb';
-import { t } from '@/lib/i18n';
-import { AZKAR, JUZ_AMMA_FROM, PRAYERS, SUNNAH, SURAHS, TOTAL_AYAHS, hijri } from '@/lib/islam';
+import { t, tn } from '@/lib/i18n';
+import { AZKAR, JUZ_AMMA_FROM, PRAYERS, SUNNAH, SURAHS, TOTAL_AYAHS, hijri, prayerByClock } from '@/lib/islam';
 import { ISTIGHFAR, ISTIGHFAR_TIMES, istighfarDone, istighfarSaid, setIstighfar } from '@/lib/istighfar';
 import { usePartnerStore } from '@/lib/partner';
 import { changedHabits } from '@/lib/islamHabits';
@@ -158,7 +158,7 @@ export function IslamPage() {
   const goesToJumuah = useGoesToJumuah();
   const jumuahToday = parseISODate(today).getDay() === 5 && goesToJumuah;
   // The prayer whose time has come most recently (for the after-prayer azkar).
-  const currentPrayer = (pt.times ? [...PRAYERS].reverse().find((p) => pt.times![p.key] <= new Date())?.key : null) ?? (new Date().getHours() < 12 ? 'fajr' : new Date().getHours() < 15 ? 'dhuhr' : new Date().getHours() < 17 ? 'asr' : new Date().getHours() < 19 ? 'maghrib' : 'isha');
+  const currentPrayer = (pt.times ? [...PRAYERS].reverse().find((p) => pt.times![p.key] <= new Date())?.key : null) ?? prayerByClock();
   const { mine, theirs, update, right, canWrite } = useIslamDay(today);
   const prayed = (d?: IslamDay) => PRAYERS.filter((p) => d?.prayers[p.key]).length;
   const period = usePeriodToday(today);
@@ -591,7 +591,7 @@ function QuranCard() {
       <div key={p.id}>
         <div className="mb-1 flex items-center justify-between text-sm">
           <span className="font-medium">{p.name}</span>
-          <span className="tabular text-xs text-ink-3">{t('{s} surahs · {a} ayahs', { s: surahs, a: ay.toLocaleString() })}</span>
+          <span className="tabular text-xs text-ink-3">{tn(surahs, '{n} surah · {a} ayahs', '{n} surahs · {a} ayahs', { a: ay.toLocaleString() })}</span>
         </div>
         <ProgressBar value={ay} max={TOTAL_AYAHS} accent={color} className="h-2" />
       </div>

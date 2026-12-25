@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { DayPicker } from '@/components/ui/DayPicker';
 import { useQuery } from '@tanstack/react-query';
-import { useTable, useTableActions, useTableEveryone } from '@/hooks/useTable';
+import { useAutosave } from '@/hooks/useAutosave';
+import { mine, useTable, useTableActions, useTableEveryone } from '@/hooks/useTable';
 import { useToday } from '@/hooks/useToday';
 import { relativeDay } from '@/lib/date';
 import { filesAvailable } from '@/lib/files';
@@ -27,28 +28,20 @@ function EntryEditor({ date }: { date: string }) {
   const saved = rows.find((r) => r.date === date);
   const [g, setG] = useState<string[]>(['', '', '']);
   const [text, setText] = useState('');
-  const timer = useRef<number | null>(null);
-  const draft = useRef<{ g: string[]; text: string } | null>(null);
+  const auto = useAutosave(700, date);
   const area = useRef<HTMLTextAreaElement>(null);
 
   // Load the day's entry (and when it changes on another device, unless we're mid-edit).
   useEffect(() => {
-    if (draft.current) return;
+    if (auto.pending()) return;
     setG([0, 1, 2].map((i) => saved?.gratitude[i] ?? ''));
     setText(saved?.text ?? '');
-  }, [saved, date]);
+  }, [auto, saved, date]);
 
-  const flush = () => {
-    if (timer.current) window.clearTimeout(timer.current);
-    timer.current = null;
-    const d = draft.current;
-    draft.current = null;
-    if (!d) return;
-    // Keep text exactly as typed (trimming here would eat a space you just typed before pausing).
-    const gratitude = d.g;
-    const body = d.text;
+  // Text is kept exactly as typed (trimming here would eat a space you just typed before pausing).
+  const save = (gratitude: string[], body: string) => {
     if (!gratitude.some((x) => x.trim()) && !body.trim()) {
-      if (saved) actions.remove(date);
+      if (mine('journal').some((r) => r.date === date)) actions.remove(date);
       return;
     }
     const row: Omit<JournalEntry, 'by'> = { date, gratitude, text: body, updated_at: new Date().toISOString() };
@@ -60,13 +53,8 @@ function EntryEditor({ date }: { date: string }) {
     const nt = next.text ?? text;
     if (next.g) setG(ng);
     if (next.text !== undefined) setText(nt);
-    draft.current = { g: ng, text: nt };
-    if (timer.current) window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(flush, 700);
+    auto.queue(() => save(ng, nt));
   };
-
-  // Save pending text when switching day or leaving the page.
-  useEffect(() => () => flush(), [date]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const a = area.current;
@@ -88,7 +76,7 @@ function EntryEditor({ date }: { date: string }) {
               <input
                 value={v}
                 onChange={(e) => change({ g: g.map((x, j) => (j === i ? e.target.value : x)) })}
-                onBlur={flush}
+                onBlur={auto.flush}
                 maxLength={200}
                 aria-label={t('Gratitude {n}', { n: i + 1 })}
                 className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-surface-2 px-3 text-ink outline-none focus:border-ink-3"
@@ -103,7 +91,7 @@ function EntryEditor({ date }: { date: string }) {
           ref={area}
           value={text}
           onChange={(e) => change({ text: e.target.value })}
-          onBlur={flush}
+          onBlur={auto.flush}
           placeholder={t('How was your day? What did you learn? What’s next?')}
           aria-label={t('Journal notes')}
           className="block min-h-40 w-full resize-none rounded-2xl border border-line bg-surface-2 p-3.5 leading-relaxed text-ink outline-none placeholder:text-ink-3 focus:border-ink-3"
