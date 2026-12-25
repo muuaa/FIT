@@ -1,6 +1,6 @@
 /**
- * The top of Home: the real sky of this moment over today's prayers. The sun (or the moon) sits where
- * it is now on the day's path, and each prayer is a point on it: Dhuhr at the top, Maghrib on the horizon.
+ * The top of Home: the next prayer in large type, the real sky of this moment, and today's five prayers in
+ * one even row under it. When a prayer is due, one wide button ticks it.
  */
 import { Check, ChevronRight, MapPin } from 'lucide-react';
 import { useEffect, useState, type CSSProperties } from 'react';
@@ -21,11 +21,11 @@ import type { Times } from '@/lib/prayerTimes';
 import { AfterPrayerSheet, prayerExtras } from './AfterPrayer';
 import { skyAt, sunHeight } from './sky';
 
-/** Height of the sun's path, and where the horizon crosses it (shared by the backdrop and the points). */
-const ARC = 'clamp(140px, calc(24svh - 12px), 216px)';
-const HORIZON = 0.66;
-/** Header (56px) + headline (76px) above the path. */
-const ABOVE = 132;
+/** Height of the strip of sky the sun crosses, and where the horizon is in it (shared with the backdrop). */
+const ARC = 'clamp(72px, 12svh, 150px)';
+const HORIZON = 0.86;
+/** Header (56px) + headline (84px) above the strip. */
+const ABOVE = 140;
 const vars = { '--arc': ARC } as CSSProperties;
 
 /** Without a prayer place the sky follows an ordinary day. */
@@ -38,8 +38,8 @@ function ordinaryDay(): Times {
   return { fajr: at(5, 0), sunrise: at(6, 30), dhuhr: at(12, 15), asr: at(15, 20), maghrib: at(18, 0), isha: at(19, 20) };
 }
 
-/** 0 = the top of the path, 1 = the bottom of the strip. Below the horizon the path flattens out. */
-const yOf = (v: number) => (v >= 0 ? HORIZON - v * (HORIZON - 0.08) : HORIZON + 0.22 * Math.tanh(-v * 2.6));
+/** 0 = the top of the strip, 1 = its bottom. At midday the sun still stays clear of the text above it. */
+const yOf = (v: number) => (v >= 0 ? HORIZON - v * (HORIZON - 0.4) : HORIZON + 0.22 * Math.tanh(-v * 2.6));
 
 // A fixed scatter of stars: [x%, y%, size].
 const STARS = [
@@ -72,15 +72,8 @@ export function SkyHero() {
   const from = times.fajr.getTime();
   const span = times.isha.getTime() - from;
   const x = (at: number) => 8 + ((at - from) / span) * 84;
-  const pathTo = (upTo: number) =>
-    Array.from({ length: 61 }, (_, i) => {
-      const at = from + (span * upTo * i) / 60;
-      return `${i ? 'L' : 'M'}${x(at).toFixed(2)} ${(yOf(sunHeight(at, times)) * 100).toFixed(2)}`;
-    }).join('');
   const nowMs = now.getTime();
   const sun = { v: sunHeight(nowMs, times), x: x(nowMs) };
-  const onPath = nowMs >= from && nowMs <= from + span;
-  const elapsed = Math.min(1, Math.max(0, (nowMs - from) / span));
 
   const date = parseISODate(calendarToday());
   const headline = next ? label(next.key as PrayerKey) : date.toLocaleDateString(locale(), { weekday: 'long' });
@@ -91,45 +84,11 @@ export function SkyHero() {
   return (
     <section aria-label={t('Your sky')} className="relative" style={vars}>
       <Link to={islamShown ? '/islam' : '/plan'} aria-label={`${headline}, ${line}`} className="absolute inset-0 z-[1] rounded-3xl" />
-      <div className="pointer-events-none relative z-[2] h-[76px]">
-        <div className="flex h-[46px] items-start justify-between gap-3">
-          <h1 className="animate-page min-w-0 truncate pb-1.5 text-[42px] font-bold leading-[1.05] tracking-[-0.03em] text-white">{headline}</h1>
-          {due && (
-            <button
-              type="button"
-              data-write
-              onClick={() => {
-                tick();
-                update({ prayers: { ...(mine?.prayers ?? {}), [due]: true } });
-                if (prayerExtras(due, mine, jumuah).some((e) => !e.on)) ask(due);
-              }}
-              className="press animate-pop pointer-events-auto flex h-11 shrink-0 items-center gap-2 rounded-full bg-white ps-2 pe-4 text-[15px] font-bold text-[#1c1a33]"
-            >
-              <span className="size-6 rounded-full border-2 border-[#1c1a33]/35" />
-              {t('Prayed {prayer}', { prayer: label(due) })}
-            </button>
-          )}
-          {current && extrasDone < extras.length && (
-            <button
-              type="button"
-              data-write
-              onClick={() => ask(current)}
-              className="press animate-pop pointer-events-auto flex h-11 shrink-0 items-center gap-2 rounded-full bg-[#1c1a33]/55 px-4 text-[14px] font-semibold text-white ring-1 ring-white/35"
-            >
-              {extras.some((e) => e.id === 'sunnah') ? t('Sunnah & azkar') : t('Azkar')}
-              <span className="tabular text-white/80">
-                {extrasDone}/{extras.length}
-              </span>
-            </button>
-          )}
-        </div>
-        <p className="animate-page tabular truncate text-[15.5px] font-semibold text-white">{line}</p>
+      <div className="pointer-events-none relative z-[2] h-[84px]">
+        <h1 className="animate-page truncate pb-1 text-[50px] font-bold leading-[1.05] tracking-[-0.035em] text-white">{headline}</h1>
+        <p className="animate-page tabular truncate text-[18px] font-semibold text-white">{line}</p>
       </div>
       <div className="pointer-events-none relative z-[2] -mx-4 md:mx-0" dir="ltr" style={{ height: 'var(--arc)' }}>
-        {(pt.place || !islamShown) && <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" fill="none" strokeLinecap="round">
-          <path d={pathTo(1)} stroke="#fff" strokeOpacity={0.4} strokeWidth={2} strokeDasharray="1 6" vectorEffect="non-scaling-stroke" />
-          {elapsed > 0 && <path d={pathTo(elapsed)} stroke="#fff" strokeWidth={2.5} vectorEffect="non-scaling-stroke" className="sky-draw" />}
-        </svg>}
         {/* The sun, clipped by the horizon as it rises and sets */}
         {sun.v > -0.12 && (
           <div className="absolute inset-x-0 -top-24 overflow-hidden" style={{ height: `calc(var(--arc) * ${HORIZON} + 96px)` }}>
@@ -138,47 +97,68 @@ export function SkyHero() {
               style={{
                 left: `calc(${sun.x}% - 90px)`,
                 top: `calc(var(--arc) * ${yOf(sun.v)} + 96px - 90px)`,
-                background: `radial-gradient(circle, ${sky.sun} 0 13px, color-mix(in srgb, ${sky.sun} 55%, transparent) 14px, color-mix(in srgb, ${sky.sun} 22%, transparent) 40px, transparent 88px)`,
+                background: `radial-gradient(circle, ${sky.sun} 0 15px, color-mix(in srgb, ${sky.sun} 55%, transparent) 16px, color-mix(in srgb, ${sky.sun} 22%, transparent) 42px, transparent 88px)`,
               }}
             />
           </div>
         )}
-        {onPath && pt.place && sun.v <= -0.12 && (
-          <span className="absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_0_5px_rgb(255_255_255/0.25)]" style={{ left: `${sun.x}%`, top: `${yOf(sun.v) * 100}%` }} />
-        )}
-        {prayers &&
-          PRAYERS.map((p) => {
-            const at = times[p.key].getTime();
-            const v = sunHeight(at, times);
+      </div>
+      {prayers && (
+        <ol aria-label={t('Prayers today')} className="pointer-events-none relative z-[2] grid grid-cols-5 pt-3">
+          {PRAYERS.map((p) => {
             const on = Boolean(mine?.prayers?.[p.key]);
-            const isNext = next?.at.getTime() === at;
-            const side = p.key === 'asr' ? 'start-full ms-1.5 -top-2.5' : p.key === 'maghrib' ? 'end-full me-1.5 top-1.5' : 'left-1/2 -translate-x-1/2 top-full mt-1';
+            const isNext = next?.key === p.key && next.at.getTime() === times[p.key].getTime();
             return (
-              <span key={p.key} className="absolute" style={{ left: `${x(at)}%`, top: `${yOf(v) * 100}%` }}>
+              <li key={p.key} className="flex min-w-0 flex-col items-center gap-1.5">
                 <span
                   className={cn(
-                    'absolute grid size-[18px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white',
-                    on ? 'bg-white text-[#2b2458]' : 'bg-[#241f45]',
-                    isNext && 'shadow-[0_0_0_5px_rgb(255_255_255/0.28)]',
+                    'grid size-8 place-items-center rounded-full',
+                    on ? 'bg-white text-[#2b2458]' : 'border-2 border-white/45',
+                    isNext && 'border-white shadow-[0_0_0_4px_rgb(255_255_255/0.2)]',
                   )}
                 >
-                  {on && <Check size={11} strokeWidth={4} className="animate-pop" />}
+                  {on && <Check size={18} strokeWidth={3.5} className="animate-pop" />}
                 </span>
-                <span className="absolute size-[18px] -translate-x-1/2 -translate-y-1/2">
-                  <span className={cn('sky-label absolute whitespace-nowrap text-[13px] font-semibold text-white', side)}>{label(p.key)}</span>
-                </span>
-              </span>
+                <span className={cn('max-w-full truncate text-[14px]', isNext ? 'font-bold text-white' : 'font-medium text-white/85')}>{label(p.key)}</span>
+              </li>
             );
           })}
-        {!pt.place && islamShown && canWrite && !period.on && (
-          <Link
-            to="/islam#prayer-settings"
-            className="press pointer-events-auto absolute bottom-0 left-4 flex min-h-11 items-center gap-1.5 text-[14px] font-semibold text-white md:left-0"
-          >
-            <MapPin size={16} /> {t('Set your city to see prayer times')} <ChevronRight size={15} />
-          </Link>
-        )}
-      </div>
+        </ol>
+      )}
+      {due && (
+        <button
+          type="button"
+          data-write
+          onClick={() => {
+            tick();
+            update({ prayers: { ...(mine?.prayers ?? {}), [due]: true } });
+            if (prayerExtras(due, mine, jumuah).some((e) => !e.on)) ask(due);
+          }}
+          className="press animate-pop relative z-[2] mt-4 flex h-[54px] w-full items-center justify-center gap-2.5 rounded-[20px] bg-white text-[18px] font-bold text-[#1c1a33]"
+        >
+          <Check size={21} strokeWidth={3} />
+          {t('Prayed {prayer}', { prayer: label(due) })}
+        </button>
+      )}
+      {current && extrasDone < extras.length && (
+        <button
+          type="button"
+          data-write
+          onClick={() => ask(current)}
+          className="press animate-pop relative z-[2] mt-4 flex h-[50px] w-full items-center justify-between rounded-[20px] bg-white/[0.12] ps-4 pe-3 text-[16.5px] font-semibold text-white"
+        >
+          {extras.some((e) => e.id === 'sunnah') ? t('Sunnah & azkar') : t('Azkar')}
+          <span className="tabular flex items-center gap-1 font-medium text-white/85">
+            {extrasDone}/{extras.length}
+            <ChevronRight size={18} className="rtl:-scale-x-100" />
+          </span>
+        </button>
+      )}
+      {!pt.place && islamShown && canWrite && !period.on && (
+        <Link to="/islam#prayer-settings" className="press relative z-[2] mt-2 flex min-h-11 items-center gap-2 text-[16px] font-semibold text-white">
+          <MapPin size={18} /> {t('Set your city to see prayer times')} <ChevronRight size={17} />
+        </Link>
+      )}
       {asking && <AfterPrayerSheet {...asking} onClose={() => setAsking(null)} />}
     </section>
   );

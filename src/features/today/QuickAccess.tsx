@@ -1,6 +1,7 @@
 import { Dumbbell, Utensils, Wallet, type LucideIcon } from 'lucide-react';
-import { Tile } from '@/components/ui/Tile';
-import { TABS, useTabs } from '@/components/layout/BottomNav';
+import { Link } from 'react-router-dom';
+import { gloss } from '@/components/ui/gloss';
+import { TABS, useBarTabs, useTabs } from '@/components/layout/BottomNav';
 import { useIslamDay, usePeriodToday } from '@/features/islam/IslamPage';
 import { useHabitsCount } from '@/features/life/habits';
 import { useMoneySummary } from '@/features/life/money';
@@ -57,12 +58,13 @@ const COLOR: Record<string, string> = {
   '/fuel': 'var(--color-habit)',
 };
 
-/** Home's shortcuts: one tap to every section of the app (the tabs you haven't hidden, plus Train, Food and Expenses). */
+/** Home's shortcuts: the sections that aren't in your bottom bar already, plus Train, Food and Expenses. */
 export function QuickAccess() {
   const tabs = useTabs();
   const live = useLive();
+  const bar = new Set(useBarTabs(tabs).map((x) => x.to));
   const items: Box[] = [
-    ...tabs.filter((x) => x.to !== '/').map((x) => ({ to: x.to, label: t(x.label), icon: x.icon, color: COLOR[x.to] ?? x.accent })),
+    ...tabs.filter((x) => x.to !== '/' && !bar.has(x.to)).map((x) => ({ to: x.to, label: t(x.label), icon: x.icon, color: COLOR[x.to] ?? x.accent })),
     { to: '/train', label: t('Train'), icon: Dumbbell, color: 'var(--color-lift)' },
     { to: '/fuel', label: t('Food'), icon: Utensils, color: COLOR['/fuel'] },
     { to: '/life/money', label: t('Expenses'), icon: Wallet, color: 'var(--color-money)' },
@@ -79,21 +81,23 @@ export function QuickAccess() {
   };
   visible.sort((a, b) => rank(a.to) - rank(b.to));
   if (!visible.length) return null;
-  // Two full rows whatever is hidden: 8 boxes are 4 + 4, 7 are 4 + 3, 5 are 3 + 2.
+  // Rows of four at most, evenly filled: 4 in one row, 6 are 3 + 3, 5 are 3 + 2.
   const first = visible.length > 4 ? Math.ceil(visible.length / 2) : visible.length;
   return (
-    <section aria-label={t('Quick access')} className="grid grid-cols-12 gap-2.5">
-      {visible.map(({ to, label, icon, color }, i) => (
-        <Tile
+    <section aria-label={t('Quick access')} className="grid grid-cols-12 gap-y-2 pt-1">
+      {visible.map(({ to, label, icon: Icon, color }, i) => (
+        <Link
           key={to}
           to={to}
-          icon={icon}
-          label={label}
-          value={live[to]}
-          accent={color}
-          className="home-block"
-          style={{ gridColumn: `span ${12 / (i < first ? first : visible.length - first)}`, animationDelay: `${60 + i * 30}ms` }}
-        />
+          className="press animate-page flex min-w-0 flex-col items-center py-1 text-center"
+          style={{ gridColumn: `span ${12 / (i < first ? first : visible.length - first)}` }}
+        >
+          <span className="mb-1.5 grid size-[52px] place-items-center rounded-[18px]" style={gloss(color)}>
+            <Icon size={26} strokeWidth={2.1} />
+          </span>
+          <span className="max-w-full truncate text-[15px] font-semibold leading-tight text-ink">{label}</span>
+          <span className="tabular max-w-full truncate text-[13.5px] leading-snug text-ink-2">{live[to]}</span>
+        </Link>
       ))}
     </section>
   );

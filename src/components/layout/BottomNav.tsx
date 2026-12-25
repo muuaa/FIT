@@ -79,7 +79,7 @@ export function useTabs() {
 export const DEFAULT_BAR = ['/', '/plan', '/islam'];
 
 /** The tabs you put in the bottom bar, in your order (only ones that exist and aren't hidden). */
-function useBarTabs(tabs: Tab[]): Tab[] {
+export function useBarTabs(tabs: Tab[]): Tab[] {
   const { bar } = useNavPrefs();
   const out = (bar ?? DEFAULT_BAR).map((to) => tabs.find((x) => x.to === to)).filter((x): x is Tab => Boolean(x));
   return out.length ? out : tabs.slice(0, 1);
@@ -150,7 +150,7 @@ export function BottomNav() {
                     }}
                     aria-label={t('More')}
                     aria-expanded={more}
-                    className={cn('press flex h-full w-full min-w-0 flex-col items-center justify-center gap-1 font-semibold', tight ? 'text-[10px]' : 'text-[11px]', inMore || more ? 'text-ink' : 'text-ink-3')}
+                    className={cn('press flex h-full w-full min-w-0 flex-col items-center justify-center gap-1 font-semibold', tight ? 'text-[11.5px]' : 'text-[12.5px]', inMore || more ? 'text-ink' : 'text-ink-2')}
                   >
                     <NavIcon icon={LayoutGrid} tight={tight} active={inMore} accent={TABS.find((x) => x.to === current)?.accent ?? 'var(--color-accent)'} />
                     {t('More')}
@@ -166,7 +166,7 @@ export function BottomNav() {
                   onClick={() => tick()}
                   aria-label={t(tab.label)}
                   aria-current={active ? 'page' : undefined}
-                  className={cn('press flex h-full min-w-0 flex-col items-center justify-center gap-1 font-semibold', tight ? 'text-[10px]' : 'text-[11px]', active ? 'text-ink' : 'text-ink-3')}
+                  className={cn('press flex h-full min-w-0 flex-col items-center justify-center gap-1 font-semibold', tight ? 'text-[11.5px]' : 'text-[12.5px]', active ? 'text-ink' : 'text-ink-2')}
                 >
                   <NavIcon icon={tab.icon} tight={tight} active={active} accent={tab.accent} />
                   <span className="max-w-full truncate">{t(tab.label)}</span>

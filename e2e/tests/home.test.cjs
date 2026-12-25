@@ -1,4 +1,4 @@
-// Home is quick access: a shortcut for every section you haven't hidden (Expenses too), and they follow
+// Home is quick access: a shortcut for every section that isn't hidden or in the bottom bar (Expenses too), and they follow
 // hidden tabs and Quick hide. Each of you has your own money month start.
 const { test, open, richSeed, MUSTAFA, BANA, A } = require('../helpers.cjs');
 
@@ -8,8 +8,10 @@ test('Home shortcuts, hiding and your own money month', async (browser, c) => {
   // Everything shown.
   let { ctx, page, errors, text } = await open(browser, MUSTAFA, richSeed(), '/');
   let got = await tiles(page);
-  for (const to of ['/plan', '/health', '/us', '/islam', '/life', '/life/money', '/train', '/fuel']) c.ok(got.includes(to), `no ${to} shortcut: ${got}`);
-  c.ok(got.indexOf('/life/money') === got.indexOf('/life') + 1, 'Expenses not right after Life');
+  // Every section is one tap from Home: in the bottom bar or in the shortcuts, never both.
+  const bar = await page.locator('nav a:visible').evaluateAll((as) => as.map((a) => a.getAttribute('href').replace(/^.*?(\/[a-z/]*)$/, '$1')));
+  for (const to of ['/plan', '/health', '/us', '/islam', '/life']) c.ok(got.includes(to) !== bar.includes(to), `${to} should be in the bar or the shortcuts, once: bar ${bar}, shortcuts ${got}`);
+  for (const to of ['/life/money', '/train', '/fuel']) c.ok(got.includes(to), `no ${to} shortcut: ${got}`);
   let t = await text();
   c.ok(/Expenses\s+\$\d+/.test(t), 'Expenses shortcut has no spend for today');
   c.ok(!/Add expense/.test(t), 'big Expenses card still on Home');
@@ -37,7 +39,7 @@ test('Home shortcuts, hiding and your own money month', async (browser, c) => {
   ({ ctx, page, errors } = await open(browser, MUSTAFA, db, '/'));
   got = await tiles(page);
   for (const to of ['/life', '/life/money', '/health', '/train', '/fuel']) c.ok(!got.includes(to), `hidden ${to} still a shortcut`);
-  c.ok(got.includes('/islam') && got.includes('/plan'), 'other shortcuts went too');
+  c.ok(got.includes('/us'), 'other shortcuts went too');
   await ctx.close();
 
   // Your own month start: Mustafa from the 15th, Bana the calendar month.
