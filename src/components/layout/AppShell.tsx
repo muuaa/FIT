@@ -118,11 +118,9 @@ export function PageHeader({
           <div className={cn('min-w-0 flex-1 transition-all duration-300', compact || hero ? 'opacity-100' : 'translate-y-1 opacity-0')} {...(hero ? longPress : {})}>
             {hero && subtitle && <div className="truncate text-[13px] font-medium leading-tight text-white/85">{subtitle}</div>}
             <div className={cn('flex items-center gap-2.5 text-[18px] font-bold tracking-[-0.02em]', hero && 'select-none leading-tight')}>
-              {/* On a section's own page: its icon, as on its box and its tab. */}
+              {/* On a section's own page: its icon in its own colour, as on its tab. */}
               {tab && !hero && (
-                <span aria-hidden className="grid size-[34px] shrink-0 place-items-center rounded-[11px]" style={gloss(tab.accent)}>
-                  <tab.icon size={18} strokeWidth={2.3} />
-                </span>
+                <tab.icon aria-hidden size={25} strokeWidth={2.2} className="shrink-0" style={{ color: tab.accent }} />
               )}
               <span className="truncate">{title}</span>
             </div>

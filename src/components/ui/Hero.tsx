@@ -1,15 +1,17 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { cardLight, useLook } from '@/lib/look';
 
 /**
  * The coloured card at the top of a tab (like the prayers card on Islam): a deep gradient in the
  * tab's colours with a soft glow in the corner, so each tab reads as its own place.
  */
 export function Hero({ from, to, glow, className, children }: { from: string; to: string; glow: string; className?: string; children: ReactNode }) {
+  const look = useLook();
   return (
     <section
       className={cn('animate-page relative overflow-hidden rounded-[28px] p-4 shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_18px_40px_-26px_rgb(0_0_0/0.7)]', className)}
-      style={{ background: `linear-gradient(160deg, ${from} 0%, ${to} 100%)` }}
+      style={{ background: cardLight(from, to, look) }}
     >
       <span aria-hidden className="pointer-events-none absolute -end-12 -top-16 size-52 rounded-full" style={{ background: `radial-gradient(circle, ${glow}, transparent 70%)` }} />
       <div className="relative">{children}</div>

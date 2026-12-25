@@ -13,6 +13,7 @@ import { clock, inText, usePrayerTimes } from '@/features/islam/PrayerTimes';
 import { usePrayerDay } from '@/hooks/useToday';
 import { tick } from '@/lib/alerts';
 import { cn } from '@/lib/cn';
+import { useLook } from '@/lib/look';
 import { calendarToday, parseISODate } from '@/lib/date';
 import { locale, t } from '@/lib/i18n';
 import { PRAYERS, type PrayerKey } from '@/lib/islam';
@@ -48,6 +49,7 @@ const STARS = [
 ];
 
 export function SkyHero() {
+  const { shade } = useLook();
   const day = usePrayerDay();
   const pt = usePrayerTimes(day);
   const { mine, update, canWrite } = useIslamDay(day);
@@ -57,7 +59,7 @@ export function SkyHero() {
   const now = new Date();
   const times = pt.times ?? ordinaryDay();
   const prayers = Boolean(pt.times) && islamShown && !period.on;
-  const sky = skyAt(now, times);
+  const sky = skyAt(now, times, shade);
 
   const label = (k: PrayerKey) => (jumuah && k === 'dhuhr' ? t('Jumu’ah') : t(PRAYERS.find((p) => p.key === k)!.label));
   const next = prayers ? pt.next : null;
@@ -186,11 +188,12 @@ export function SkyHero() {
 
 /** The sky itself, behind the header and the hero. Rendered at the top of the page, edge to edge. */
 export function SkyBackdrop() {
+  const { shade } = useLook();
   const day = usePrayerDay();
   const pt = usePrayerTimes(day);
   const now = new Date();
   const times = pt.times ?? ordinaryDay();
-  const sky = skyAt(now, times);
+  const sky = skyAt(now, times, shade);
   useEffect(() => {
     document.documentElement.style.setProperty('--home-ground', sky.near);
     paintTop(sky.top, `linear-gradient(180deg, ${sky.top}, ${sky.mid} 60%)`);

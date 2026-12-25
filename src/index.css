@@ -88,6 +88,12 @@
   }
 }
 
+/* Small text a step brighter on the lighter look, to stay easy to read (src/lib/look.ts). */
+html[data-shade='light'] {
+  --color-ink-2: #e0e3eb;
+  --color-ink-3: #ced2de;
+}
+
 /* The colour at the top of the page, over the plain dark of index.html (which is what shows while the app loads). */
 html:root {
   background: var(--page-top, var(--color-bg));
