@@ -6,7 +6,8 @@ import { Check, ChevronRight, MapPin } from 'lucide-react';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { useTabs } from '@/components/layout/BottomNav';
-import { paintTop } from '@/components/layout/ground';
+import { colorSky, paintTop } from '@/components/layout/ground';
+import { Pattern } from '@/components/layout/Pattern';
 import { useIslamDay, usePeriodToday } from '@/features/islam/IslamPage';
 import { useGoesToJumuah } from '@/features/islam/jumuah';
 import { clock, inText, usePrayerTimes } from '@/features/islam/PrayerTimes';
@@ -30,7 +31,7 @@ const ABOVE = 132;
 const vars = { '--arc': ARC } as CSSProperties;
 
 /** Without a prayer place the sky follows an ordinary day. */
-function ordinaryDay(): Times {
+export function ordinaryDay(): Times {
   const at = (h: number, m: number) => {
     const d = parseISODate(calendarToday());
     d.setHours(h, m);
@@ -49,7 +50,7 @@ const STARS = [
 ];
 
 export function SkyHero() {
-  const { shade } = useLook();
+  const look = useLook();
   const day = usePrayerDay();
   const pt = usePrayerTimes(day);
   const { mine, update, canWrite } = useIslamDay(day);
@@ -59,7 +60,7 @@ export function SkyHero() {
   const now = new Date();
   const times = pt.times ?? ordinaryDay();
   const prayers = Boolean(pt.times) && islamShown && !period.on;
-  const sky = skyAt(now, times, shade);
+  const sky = skyAt(now, times, look.shade);
 
   const label = (k: PrayerKey) => (jumuah && k === 'dhuhr' ? t('Jumu’ah') : t(PRAYERS.find((p) => p.key === k)!.label));
   const next = prayers ? pt.next : null;
@@ -188,12 +189,13 @@ export function SkyHero() {
 
 /** The sky itself, behind the header and the hero. Rendered at the top of the page, edge to edge. */
 export function SkyBackdrop() {
-  const { shade } = useLook();
+  const look = useLook();
   const day = usePrayerDay();
   const pt = usePrayerTimes(day);
   const now = new Date();
   const times = pt.times ?? ordinaryDay();
-  const sky = skyAt(now, times, shade);
+  const hour = skyAt(now, times, look.shade);
+  const sky = look.sky === 'color' ? { ...hour, ...colorSky(look) } : hour;
   useEffect(() => {
     document.documentElement.style.setProperty('--home-ground', sky.near);
     paintTop(sky.top, `linear-gradient(180deg, ${sky.top}, ${sky.mid} 60%)`);
@@ -209,6 +211,7 @@ export function SkyBackdrop() {
       style={{ ...vars, height: `calc(env(safe-area-inset-top) + ${ABOVE}px + var(--arc) + 24px)` }}
     >
       <div className="absolute inset-x-0 top-0" style={{ height: `calc(${top} + 1px)`, background: `linear-gradient(180deg, ${sky.top} 0%, ${sky.mid} 58%, ${sky.low} 100%)` }}>
+        <Pattern of={look.pattern} />
         {sky.night > 0.02 && (
           <div className="absolute inset-0" style={{ opacity: sky.night }}>
             {STARS.map(([l, y, s]) => (

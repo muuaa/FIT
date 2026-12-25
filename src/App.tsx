@@ -33,6 +33,7 @@ const PicsPage = lazy(() => import('@/features/us/pics').then((m) => ({ default:
 const LearningPage = lazy(() => import('@/features/life/learning').then((m) => ({ default: m.LearningPage })));
 const JournalPage = lazy(() => import('@/features/life/journal').then((m) => ({ default: m.JournalPage })));
 const ListsPage = lazy(() => import('@/features/life/lists').then((m) => ({ default: m.ListsPage })));
+const AppearancePage = lazy(() => import('@/features/settings/AppearancePage').then((m) => ({ default: m.AppearancePage })));
 const RemindersPage = lazy(() => import('@/features/reminders/RemindersPage').then((m) => ({ default: m.RemindersPage })));
 const PlanPage = lazy(() => import('@/features/plan/PlanPage').then((m) => ({ default: m.PlanPage })));
 const HealthPage = lazy(() => import('@/features/health/HealthPage').then((m) => ({ default: m.HealthPage })));
@@ -100,6 +101,7 @@ export default function App() {
             <Route path="/life/notes" element={<NotesPage />} />
             <Route path="/life/insights" element={<InsightsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/settings/appearance" element={<AppearancePage />} />
             <Route path="/settings/reminders" element={<RemindersPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

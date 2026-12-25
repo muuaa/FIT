@@ -32,11 +32,18 @@ export type TodayCard =
   | 'money'
   | 'journal';
 
-export type LookShade = 'dark' | 'balanced' | 'light';
-export type LookColor = 'sections' | 'purple' | 'blue' | 'teal' | 'green' | 'pink' | 'orange';
+export type LookColor = 'sections' | 'purple' | 'blue' | 'sky' | 'teal' | 'green' | 'lime' | 'gold' | 'orange' | 'red' | 'pink' | 'grey';
+export type LookPattern = 'none' | 'stars' | 'mosaic' | 'waves';
+export type LookIcons = 'glossy' | 'soft' | 'line';
+/** Settings › Appearance. Anything missing = as the app comes. */
 export interface Look {
-  shade?: LookShade;
+  /** 0 (almost black) to 100 (lighter); the names are what the first version saved. */
+  shade?: number | 'dark' | 'balanced' | 'light';
   color?: LookColor;
+  pattern?: LookPattern;
+  icons?: LookIcons;
+  /** Home's sky: the hour of the day, or your colour. */
+  sky?: 'hour' | 'color';
 }
 
 export interface Profile {
