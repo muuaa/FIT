@@ -1,6 +1,6 @@
 // While looking at your partner's day, tapping anything must never save. (Slow: taps every button.)
 const { test, open, richSeed, MUSTAFA } = require('../helpers.cjs');
-const ROUTES = '/ /fuel /health /life/habits /life/todos /life/sleep /life/mood /life/money /life/journal /life/notes /life/bills /life/chores /life/lists /us /us/goals /us/wishlist /islam /plan /train'.split(' ');
+const ROUTES = '/ /fuel /health /life/habits /life/todos /life/sleep /life/mood /life/money /life/journal /life/notes /life/bills /life/chores /life/lists /us /us/goals /us/wishlist /us/questions /islam /islam/quran/revise /plan /train'.split(' ');
 
 test('viewing your partner never saves anything', async (browser, c) => {
   const db = richSeed();

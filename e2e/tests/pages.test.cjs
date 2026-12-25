@@ -1,6 +1,6 @@
 // Every page opens for both people with no errors, no sideways scrolling and something on screen.
 const { test, open, seed, MUSTAFA, BANA, URL } = require('../helpers.cjs');
-const ROUTES = '/ /train /fuel /progress /plan /health /us /life /life/habits /life/todos /life/sleep /health/cycle /life/mood /life/money /life/journal /life/learning /us/review /us/wishlist /us/goals /us/pics /islam /islam/quran /life/lists /life/bills /life/meals /life/chores /life/notes /life/insights /settings /settings/reminders /nope'.split(' ');
+const ROUTES = '/ /train /fuel /progress /plan /health /us /life /life/habits /life/todos /life/sleep /health/cycle /life/mood /life/money /life/journal /life/learning /us/review /us/wishlist /us/goals /us/questions /us/pics /islam /islam/quran /islam/quran/revise /life/lists /life/bills /life/meals /life/chores /life/notes /life/insights /settings /settings/reminders /nope'.split(' ');
 
 test('every page opens cleanly for both of you', async (browser, c) => {
   const db = seed();

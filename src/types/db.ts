@@ -444,6 +444,16 @@ export interface WeekReview {
   updated_at: string;
 }
 
+/** One person's answer to the question of the day (shared; it opens for the other once both have answered). */
+export interface DayAnswer {
+  date: string;
+  by: string;
+  /** The question as it was asked. */
+  q: string;
+  text: string;
+  updated_at: string;
+}
+
 export type WishType = 'get' | 'do' | 'surprise' | 'place';
 export type IdeaStatus = 'idea' | 'planned' | 'done';
 
@@ -515,6 +525,7 @@ export interface IslamDay {
 }
 
 export type QuranStatus = 'learning' | 'memorized';
+export type ReviseGrade = 'forgot' | 'shaky' | 'easy';
 
 /** One person's memorization of one surah. */
 export interface QuranProgress {
@@ -525,6 +536,11 @@ export interface QuranProgress {
   ayahs: number;
   /** Last time it was revised (YYYY-MM-DD). */
   reviewed: string | null;
+  /** How that went, and in how many days it's due again (see lib/revise). */
+  grade?: ReviseGrade;
+  every?: number;
+  /** What the three were before the last revision, to undo it or change how it went. */
+  before?: Pick<QuranProgress, 'reviewed' | 'grade' | 'every'>;
   updated_at: string;
 }
 

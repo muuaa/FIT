@@ -1,0 +1,50 @@
+// A monthly limit for each expense category: shared, counted by money month, shown while adding too.
+const fs = require('node:fs');
+const { test, open, richSeed, MUSTAFA, BANA, A, B } = require('../helpers.cjs');
+const PHONE = { viewport: { width: 360, height: 780 }, deviceScaleFactor: 2 };
+
+test('Limits for categories', async (browser, c) => {
+  const db = richSeed();
+  const now = new Date().toISOString();
+  const today = now.slice(0, 10);
+  const like = db.household.find((r) => r.tbl === 'expenses');
+  db.household = db.household.filter((r) => r.tbl !== 'expenses');
+  const add = (id, amount, category, by, date = today) => db.household.push({ ...like, row_id: id, data: { id, date, amount, category, note: '', by, created_at: now } });
+  add('a', 100, 'Food', A);
+  add('b', 48, 'Food', B);
+  add('c', 34, 'Coffee', B); // counts as Beverages
+  add('d', 92, 'Shopping', A);
+  add('old', 500, 'Food', A, '2025-01-05');
+  db.household.push({ ...like, tbl: 'home_settings', row_id: 'main', data: { id: 'main', monthly_budget: 900, currency: 'JOD', month_starts: { [A]: 1 } } });
+  const saved = () => db.household.find((r) => r.tbl === 'home_settings').data;
+  const s = await open(browser, MUSTAFA, db, '/life/money', PHONE);
+  const { page } = s;
+  const shot = async (name) => process.env.SHOTS && (fs.mkdirSync(process.env.SHOTS, { recursive: true }), await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` }));
+  await page.getByRole('button', { name: 'Set limits' }).click();
+  const sheet = page.getByRole('dialog');
+  for (const [k, v] of [['Food', '250'], ['Beverages', '30'], ['Shopping', '100'], ['Petrol', '0']]) await sheet.getByLabel(k).fill(v);
+  c.ok(/380.* in limits, out of a .*900/.test(await sheet.innerText()), 'total of the limits wrong');
+  await shot('limits-sheet');
+  await sheet.getByRole('button', { name: 'Save' }).click();
+  await page.waitForTimeout(1500);
+  c.ok(JSON.stringify(saved().category_limits) === '{"Food":250,"Beverages":30,"Shopping":100}', `saved: ${JSON.stringify(saved())}`);
+  c.ok(saved().monthly_budget === 900 && saved().month_starts[A] === 1, 'other shared settings lost');
+  const card = page.locator('main section').filter({ hasText: 'Limits' }).last();
+  const text = (await card.innerText()).replace(/\s+/g, ' ');
+  c.ok(/Food.*148.*of.*250.*102.* left/.test(text) && /34.*of.*30.*4.* over/.test(text) && /92.*of.*100.*8.* left/.test(text), `card: ${text}`);
+  c.ok(!/Petrol/.test(text), 'a limit of 0 is shown');
+  await card.scrollIntoViewIfNeeded();
+  await shot('limits');
+  await page.getByRole('button', { name: 'Add expense' }).click();
+  const addSheet = page.getByRole('dialog');
+  await addSheet.getByRole('button', { name: 'Food' }).click();
+  await addSheet.getByLabel('Amount').fill('110');
+  c.ok(/Food: .*8.* over after this/.test(await addSheet.innerText()), 'no warning while adding');
+  await shot('limits-adding');
+  await addSheet.getByRole('button', { name: 'Petrol' }).click();
+  c.ok(!/after this/.test(await addSheet.innerText()), 'left shown for a category with no limit');
+  const b = await open(browser, BANA, db, '/life/money', PHONE);
+  c.ok(/102.* left/.test(await b.text()), 'she doesn’t see the shared limits');
+  const errors = [...s.errors, ...b.errors];
+  c.ok(!errors.length, errors.join(' ; '));
+});

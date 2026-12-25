@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-26',
+    title: 'Three new things',
+    items: [
+      '💬 Us has a question of the day. You both answer, and the answers open once you’ve both written yours.',
+      '📖 Quran memorization now tells you what to revise today. Say how it went, and each surah comes back when it’s time.',
+      '🎯 Expenses can have a monthly limit for each category, like Food or Petrol, and shows what’s left.',
+    ],
+  },
+  {
     id: '2026-12-25c',
     title: 'The whole screen',
     items: [

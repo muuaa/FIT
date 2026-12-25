@@ -28,7 +28,7 @@ export function QuranPart({ mine, done, canWrite, update }: { mine: IslamDay | u
     const ayahs = Math.max(0, Math.min(total, before + delta));
     if (!row && ayahs === 0) return;
     const status = ayahs >= total ? 'memorized' : 'learning';
-    quran.put({ surah, status, ayahs, reviewed: row?.reviewed ?? null, updated_at: new Date().toISOString() });
+    quran.put({ ...row, surah, status, ayahs, reviewed: row?.reviewed ?? null, updated_at: new Date().toISOString() });
     if (status === 'memorized' && row?.status !== 'memorized') toast.success(t('{name} memorized. ما شاء الله 🤍', { name: surahName(surah) }));
   };
   const set = (how: WirdQuran, a: QuranAmount) => {

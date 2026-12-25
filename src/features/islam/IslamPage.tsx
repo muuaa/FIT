@@ -36,6 +36,8 @@ import { toast } from '@/stores/toastStore';
 import type { IslamDay, QuranProgress, QuranStatus } from '@/types/db';
 import { whose } from '@/lib/people';
 import { WirdCard } from './WirdCard';
+import { ReviseLink } from './Revise';
+import { revised } from '@/lib/revise';
 
 const ACCENT = 'var(--color-islam)';
 
@@ -66,7 +68,7 @@ function progressOf(counts: Record<string, number> | undefined, set: ReadableSet
 }
 
 /** You and your partner, in screen order (your partner first while you're viewing their side). */
-function usePeople() {
+export function usePeople() {
   const me = useSession((s) => s.user);
   const { partner, viewing, self } = usePartnerStore();
   const meP = me ? { id: me.id, name: viewing ? (self?.name ?? t('You')) : t('You') } : null;
@@ -610,6 +612,7 @@ function QuranCard() {
         {person(left, ACCENT)}
         {person(right, 'var(--color-us)')}
       </div>
+      <ReviseLink className="mt-3" />
       <Link to="/islam/quran" className="press mt-3 flex h-11 items-center justify-center gap-1 rounded-2xl bg-islam/15 text-sm font-semibold text-islam">
         {t('Track a surah')} <ChevronRight size={16} className="rtl:-scale-x-100" />
       </Link>
@@ -653,6 +656,7 @@ export function QuranPage() {
   return (
     <>
       <PageHeader title={t('Quran memorization')} back="/islam" large subtitle={t('{a} of {b} ayahs memorized', { a: memorizedAyahs(rows, left?.id).toLocaleString(), b: TOTAL_AYAHS.toLocaleString() })} />
+      <ReviseLink className="mb-2" />
       <div className="mb-2 flex h-11 items-center gap-2 rounded-2xl border border-white/[0.07] bg-white/[0.04] px-3">
         <Search size={16} className="text-ink-3" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search a surah')} className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-ink-3" />
@@ -730,10 +734,12 @@ function SurahSheet({ surah, onClose }: { surah: number | null; onClose: () => v
       if (mine) actions.remove(String(surah));
     } else {
       actions.put({
+        ...mine,
         surah,
         status,
         ayahs: status === 'memorized' ? total : Math.min(ayahs, total),
-        reviewed: reviewed ? today : (mine?.reviewed ?? null),
+        reviewed: mine?.reviewed ?? null,
+        ...(reviewed ? revised(mine, today) : {}),
         updated_at: new Date().toISOString(),
       });
       if (status === 'memorized' && mine?.status !== 'memorized') toast.success(t('{name} memorized. ما شاء الله 🤍', { name: s[1] }));
