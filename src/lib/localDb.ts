@@ -45,6 +45,7 @@ import type {
   QuranProgress,
   Pic,
   LearningItem,
+  DayAnswer,
   PeriodDay,
   CycleDay,
 } from '@/types/db';
@@ -62,6 +63,8 @@ export interface HomeSettings {
   month_start?: number;
   /** Day each person's money month starts on, by user id. Kept here so either of you can set both. */
   month_starts?: Record<string, number>;
+  /** Monthly spending limit of a category, by its id (missing = no limit). */
+  category_limits?: Record<string, number>;
 }
 
 export interface SupplementLog {
@@ -110,6 +113,7 @@ export interface Tables {
   chores: Chore;
   notes: Note;
   reviews: WeekReview;
+  answers: DayAnswer;
   wishes: Wish;
   islam_days: IslamDay;
   quran: QuranProgress;
@@ -154,6 +158,7 @@ export const TABLE_NAMES: TableName[] = [
   'chores',
   'notes',
   'reviews',
+  'answers',
   'wishes',
   'islam_days',
   'quran',
@@ -194,11 +199,11 @@ let viewPerson: string | null = null;
  */
 export const JOINT_TABLES = new Set<string>([
   'todos', 'todo_done', 'expenses', 'home_settings', 'events', 'countdowns', 'goals', 'bills', 'meal_plan', 'chores',
-  'habits', 'habit_logs', 'journal', 'reviews', 'wishes', 'islam_days', 'quran', 'pics', 'learning',
+  'habits', 'habit_logs', 'journal', 'reviews', 'wishes', 'islam_days', 'quran', 'pics', 'learning', 'answers',
 ]);
 
 /** Shared tables where each row belongs to one of us (`by`): your habit ticks, your journal entry. */
-export const PERSON_TABLES = new Set<string>(['habit_logs', 'journal', 'reviews', 'islam_days', 'quran']);
+export const PERSON_TABLES = new Set<string>(['habit_logs', 'journal', 'reviews', 'islam_days', 'quran', 'answers']);
 
 /** Whose rows the screens show: the partner's while viewing them, otherwise the signed-in user's. */
 export function personId(): string {
@@ -308,6 +313,10 @@ export function rowKey<T extends TableName>(t: T, row: Tables[T]): string {
   if (DATE_KEYED.has(t)) return (row as { date: string }).date;
   if (t === 'journal') {
     const r = row as JournalEntry;
+    return `${r.date}|${r.by}`;
+  }
+  if (t === 'answers') {
+    const r = row as DayAnswer;
     return `${r.date}|${r.by}`;
   }
   if (t === 'islam_days') {
@@ -549,7 +558,7 @@ export function retireLegacy(): void {
  * Only your own edits stamp; rows that arrive from the cloud keep the times they were made with.
  */
 export type Stamps = Record<string, string | [string, number][]>;
-const NO_STAMP = new Set(['at', 'updated_at', 'created_at', 'counts', 'stages', 'hr', 'taken_at', 'done_at', 'started_at', 'ended_at']);
+const NO_STAMP = new Set(['at', 'before', 'updated_at', 'created_at', 'counts', 'stages', 'hr', 'taken_at', 'done_at', 'started_at', 'ended_at']);
 const NO_STAMP_TABLES = new Set<TableName>(['sleep_logs', 'exercises', 'saved_meals']);
 const LOGGED: Partial<Record<TableName, string[]>> = { water_days: ['ml'], islam_days: ['pages', 'tasbih'] };
 

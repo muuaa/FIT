@@ -14,7 +14,7 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
-    id: '2026-12-25d',
+    id: '2026-12-26b',
     title: 'Smoother and safer',
     items: [
       '✍️ What you type is always kept: your weekly review, notes, journal and mood save even if you leave the page straight away.',
@@ -22,6 +22,15 @@ export const RELEASES: Release[] = [
       '🌙 At midnight the app moves on to the new day, but no longer closes what you’re still writing.',
       '🧾 Bills due on the 31st go back to the 31st after a shorter month.',
       '🔧 And many small fixes, from the Back button to prayer days and reminders.',
+    ],
+  },
+  {
+    id: '2026-12-26',
+    title: 'Three new things',
+    items: [
+      '💬 Us has a question of the day. You both answer, and the answers open once you’ve both written yours.',
+      '📖 Quran memorization now tells you what to revise today. Say how it went, and each surah comes back when it’s time.',
+      '🎯 Expenses can have a monthly limit for each category, like Food or Petrol, and shows what’s left.',
     ],
   },
   {

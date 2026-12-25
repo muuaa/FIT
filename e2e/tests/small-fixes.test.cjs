@@ -81,6 +81,21 @@ test('sheets after a refresh, scrolling, overnight pages, bills on the 31st, lin
   c.ok((await box.inputValue()) === '' && /Half a thou/.test(await o.text()), 'midnight, done writing: should be on the new day with yesterday below');
   await o.ctx.close();
 
+  // An answer being written at midnight still goes to the question it was opened for.
+  const dbq = richSeed();
+  const q = await open(browser, MUSTAFA, dbq, '/us', { timezoneId: 'Asia/Amman' });
+  const asked = (await q.page.locator('main p.font-bold').first().innerText()).trim();
+  await q.page.getByRole('button', { name: 'Answer', exact: true }).first().click();
+  await q.page.getByRole('dialog').getByRole('textbox').fill('Late one');
+  await q.page.clock.setFixedTime(new Date(Date.now() + 86_400_000));
+  await q.page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await q.page.waitForTimeout(500);
+  await q.page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+  await q.page.waitForTimeout(2000);
+  const kept = dbq.household.find((r) => r.tbl === 'answers' && r.data.text === 'Late one')?.data;
+  c.ok(kept?.q === asked, `answer over midnight: "${kept?.q}", opened for "${asked}"`);
+  await q.ctx.close();
+
   // Your partner's period carries on before their app opens today: prayers excused, not 0/5.
   const dbp = richSeed();
   const iso = (n) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);

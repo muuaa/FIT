@@ -15,6 +15,7 @@ import { useTable, useTableEveryone } from '@/hooks/useTable';
 import { useToday } from '@/hooks/useToday';
 import { addDays } from '@/lib/date';
 import { t } from '@/lib/i18n';
+import { SURAHS } from '@/lib/islam';
 import { categoryOf, money } from '@/lib/life';
 import type { Stamps } from '@/lib/localDb';
 import { useOtherPerson } from '@/lib/partner';
@@ -134,6 +135,10 @@ function eventsOf(r: Raw, date: string, n: Names): Event[] {
       break;
     case 'quran':
       push(created, t('Quran memorization'), approx);
+      if (d.reviewed === date) push(stamps.reviewed as string | undefined, t('Revised {name}', { name: SURAHS[Number(d.surah) - 1]?.[1] ?? '' }));
+      break;
+    case 'answers':
+      push(created, t('Answered the question of the day'), approx);
       break;
     case 'expenses':
       push(created ?? (d.created_at as string), t('Spent {amount}{on}', { amount: money(Number(d.amount) || 0, n.currency), on: d.category ? ` · ${t(categoryOf(String(d.category)))}` : '' }), approx && !d.created_at);
@@ -157,7 +162,7 @@ function eventsOf(r: Raw, date: string, n: Names): Event[] {
 }
 
 const PERSONAL = ['islam_days', 'water_days', 'supplement_logs', 'food_entries', 'checkins', 'bodyweight_logs', 'workout_sessions', 'cardio_logs', 'sleep_logs', 'routine_logs'];
-const JOINT_BY = ['habit_logs', 'islam_days', 'journal', 'quran', 'expenses', 'pics', 'todo_done'];
+const JOINT_BY = ['habit_logs', 'islam_days', 'journal', 'quran', 'answers', 'expenses', 'pics', 'todo_done'];
 
 /** The other person's moments for a day (their personal rows from the server, joint rows they made). */
 export function useActivity(date: string, enabled = true) {

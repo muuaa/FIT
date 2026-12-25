@@ -24,10 +24,12 @@ const SleepPage = lazy(() => import('@/features/life/sleep').then((m) => ({ defa
 const CheckInPage = lazy(() => import('@/features/life/checkin').then((m) => ({ default: m.CheckInPage })));
 const MoneyPage = lazy(() => import('@/features/life/money').then((m) => ({ default: m.MoneyPage })));
 const ReviewPage = lazy(() => import('@/features/us/review').then((m) => ({ default: m.ReviewPage })));
+const QuestionsPage = lazy(() => import('@/features/us/questions').then((m) => ({ default: m.QuestionsPage })));
 const WishlistPage = lazy(() => import('@/features/us/collections').then((m) => ({ default: m.WishlistPage })));
 const GoalsPage = lazy(() => import('@/features/us/goals').then((m) => ({ default: m.GoalsPage })));
 const IslamPage = lazy(() => import('@/features/islam/IslamPage').then((m) => ({ default: m.IslamPage })));
 const QuranPage = lazy(() => import('@/features/islam/IslamPage').then((m) => ({ default: m.QuranPage })));
+const RevisePage = lazy(() => import('@/features/islam/Revise').then((m) => ({ default: m.RevisePage })));
 const AzkarPage = lazy(() => import('@/features/islam/AzkarPage').then((m) => ({ default: m.AzkarPage })));
 const PicsPage = lazy(() => import('@/features/us/pics').then((m) => ({ default: m.PicsPage })));
 const LearningPage = lazy(() => import('@/features/life/learning').then((m) => ({ default: m.LearningPage })));
@@ -88,11 +90,13 @@ export default function App() {
             <Route path="/life/journal" element={<JournalPage />} />
             <Route path="/life/learning" element={<LearningPage />} />
             <Route path="/us/review" element={<ReviewPage />} />
+            <Route path="/us/questions" element={<QuestionsPage />} />
             <Route path="/us/wishlist" element={<WishlistPage />} />
             <Route path="/us/goals" element={<GoalsPage />} />
             <Route path="/us/pics" element={<PicsPage />} />
             <Route path="/islam" element={<IslamPage />} />
             <Route path="/islam/quran" element={<QuranPage />} />
+            <Route path="/islam/quran/revise" element={<RevisePage />} />
             <Route path="/islam/azkar/:set" element={<AzkarPage />} />
             <Route path="/life/lists" element={<ListsPage />} />
             <Route path="/life/bills" element={<BillsPage />} />

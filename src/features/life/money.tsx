@@ -23,6 +23,7 @@ import { usePartnerStore } from '@/lib/partner';
 import { usePeople, type Person } from '@/lib/people';
 import { toast } from '@/stores/toastStore';
 import type { Expense } from '@/types/db';
+import { LimitLeft, LimitsCard } from './limits';
 import { MonthStartFields } from './monthStart';
 
 const ACCENT = 'var(--color-money)';
@@ -105,6 +106,7 @@ export function ExpenseSheet({ open, onClose, date }: { open: boolean; onClose: 
             ))}
           </div>
         </div>
+        <LimitLeft category={category} day={day} adding={valid ? n! : 0} />
         <Field label={t('Where / what')} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('Optional, e.g. Carrefour or lunch')} />
         {/* Not past this money month: Expenses can't show one that hasn't begun. */}
         <DateField label={t('Date')} value={day} onChange={setDay} max={cycleLast(cycleOf(todayISO(), home.month_start), home.month_start)} />
@@ -361,6 +363,8 @@ export function MoneyPage() {
             </ul>
           )}
         </Card>
+
+        <LimitsCard list={list} />
 
         <Card title={t('Expenses')} icon={Wallet} accent={ACCENT}>
           {list.length === 0 ? (
