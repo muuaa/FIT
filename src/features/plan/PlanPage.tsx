@@ -58,7 +58,7 @@ function WeekStrip({ date, onPick, marks }: { date: string; onPick: (d: string) 
               aria-label={relativeDay(d)}
               className={cn('press flex flex-col items-center gap-1 rounded-2xl py-2 transition-colors', sel ? 'bg-accent text-bg' : d === today ? 'bg-white/[0.06]' : '')}
             >
-              <span className={cn('text-[10px] font-semibold uppercase', sel ? 'text-bg/70' : 'text-ink-3')}>{weekdayNarrow(parseISODate(d).getDay())}</span>
+              <span className={cn('text-[10px] font-semibold ', sel ? 'text-bg/70' : 'text-ink-3')}>{weekdayNarrow(parseISODate(d).getDay())}</span>
               <span className="tabular text-[17px] font-bold leading-none">{Number(d.slice(8))}</span>
               <span className="flex h-1.5 gap-0.5">
                 {Array.from({ length: Math.min(3, n) }, (_, i) => (

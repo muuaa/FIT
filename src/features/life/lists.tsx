@@ -167,7 +167,7 @@ function ListCard({ list, items, members }: { list: SharedList; items: SharedIte
           </Button>
         )}
         <div className="mt-5 border-t border-line/60 pt-3">
-          <div className="mb-2 text-xs font-medium uppercase tracking-wider text-ink-3">{t('Members')}</div>
+          <div className="mb-2 text-xs font-medium text-ink-3">{t('Members')}</div>
           <ul className="mb-4 space-y-1 text-sm">
             {members.map((m) => (
               <li key={m.user_id} className="truncate">
@@ -250,7 +250,7 @@ export function ListsPage() {
         <Button variant="primary" accent={ACCENT} onClick={() => setSheet('new')}>
           <Plus size={16} /> {t('New list')}
         </Button>
-        <Button variant="secondary" onClick={() => setSheet('join')}>
+        <Button variant="secondary" className="whitespace-nowrap px-2" onClick={() => setSheet('join')}>
           <Users size={16} /> {t('Join with code')}
         </Button>
       </div>

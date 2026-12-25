@@ -11,7 +11,7 @@ import { dayLabel } from '@/lib/split';
 import { useActiveWorkout, useRestStore } from '@/stores/workoutStore';
 import { BottomNav, SideNav } from './BottomNav';
 import { QuickAdd } from './QuickAdd';
-import { TABS, tabFor } from './BottomNav';
+import { PageGround } from './ground';
 import { RestTimerBar } from './RestTimerBar';
 import { useAutoHealthSync } from '@/lib/health';
 import { QuickRunner, useWidgetSync } from '@/features/quick';
@@ -80,14 +80,18 @@ export function PageHeader({
   const scrolled = useScrolled();
   const compact = (Boolean(back) && !large) || scrolled;
   const longPress = useUnhidePress();
+  // The coloured sky behind the page (PageGround) ends where the header does, so its hills never run through a card.
+  const short = Boolean(back) && !large;
+  useLayoutEffect(() => {
+    document.documentElement.style.setProperty('--band', short ? '92px' : '158px');
+  }, [short]);
   return (
     <>
       <header
         className={cn(
-          'pt-safe sticky top-0 z-30 -mx-4 px-4 transition-[background,border-color,backdrop-filter] duration-300 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8',
-          compact ? 'border-b border-white/[0.06] bg-bg/90 backdrop-blur-md' : 'border-b border-transparent',
+          'pt-safe sticky top-0 z-30 -mx-4 px-4 transition-[background-color,border-color] duration-300 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8',
+          scrolled ? 'border-b border-white/[0.08] bg-(--ground)' : 'border-b border-transparent',
         )}
-        style={hero && scrolled ? { background: 'var(--home-ground, var(--color-bg))' } : undefined}
       >
         <div className="flex h-14 items-center gap-2">
           {back && (
@@ -95,7 +99,7 @@ export function PageHeader({
               type="button"
               onClick={() => (window.history.length > 1 ? navigate(-1) : navigate(back))}
               aria-label={t('Back')}
-              className="press -ms-2 grid size-10 place-items-center rounded-full text-ink-2"
+              className="press -ms-2 grid size-10 place-items-center rounded-full text-white"
             >
               <ChevronLeft size={26} className="rtl:-scale-x-100" />
             </button>
@@ -121,20 +125,20 @@ export function PageHeader({
           {right}
           <HideButton />
           <PersonSwitch />
-          <Link to="/settings" aria-label={t('Settings')} className={cn('press grid size-10 place-items-center rounded-full', hero && !scrolled ? 'text-white' : 'text-ink-2')}>
+          <Link to="/settings" aria-label={t('Settings')} className={cn('press grid size-10 place-items-center rounded-full', scrolled ? 'text-ink-2' : 'text-white')}>
             <Settings size={21} />
           </Link>
         </div>
       </header>
       {(!back || large) && !hero && (
         <div className="animate-page mb-5 mt-1">
-          {subtitle && <p className="text-[13px] font-medium uppercase tracking-[0.08em] text-ink-3">{subtitle}</p>}
-          <h1 className="select-none text-[34px] font-bold leading-[1.1] tracking-[-0.02em]" {...longPress}>
+          {subtitle && <p className="text-[14px] font-medium text-white/85">{subtitle}</p>}
+          <h1 className={cn('select-none font-bold leading-[1.1] tracking-[-0.03em] text-white', title.length > 14 ? 'text-[32px]' : 'text-[38px]')} {...longPress}>
             {title}
           </h1>
         </div>
       )}
-      {back && !large && <div className="mb-3" />}
+      {back && !large && <div className="h-8" />}
     </>
   );
 }
@@ -224,18 +228,15 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (hidden && (pathname.startsWith('/us') || pathname.startsWith('/life/lists'))) navigate('/', { replace: true });
   }, [hidden, pathname, navigate]);
   const viewing = usePartnerStore((s) => s.viewing);
-  // The glow at the top of the screen takes the colour of the tab you're on.
-  useEffect(() => {
-    const accent = TABS.find((x) => x.to === tabFor(pathname))?.accent;
-    document.documentElement.style.setProperty('--page-glow', accent ?? 'var(--color-accent)');
-  }, [pathname]);
   const resting = useRestStore((s) => s.endsAt !== null) && !viewing;
   return (
     <div className="min-h-full lg:ps-64">
       <QuickRunner />
       <WhatsNew />
+      <PageGround path={pathname} />
       <main
-        className="mx-auto max-w-lg px-4 md:max-w-2xl md:px-6 lg:max-w-3xl lg:px-8"
+        // Over the page's ground. Home paints its own, edge to edge, from inside.
+        className={cn('mx-auto max-w-lg px-4 md:max-w-2xl md:px-6 lg:max-w-3xl lg:px-8', pathname !== '/' && 'relative')}
         style={{
           // Leave room for the bottom bar (and the rest timer above it while resting),
           // so the end of every page can be scrolled clear of them.

@@ -50,12 +50,12 @@ const SET_ICON: Record<'morning' | 'evening' | 'prayer' | 'sleep' | 'duha' | 'qi
 };
 
 /** The prayers card takes on the sky of the hour (by the prayer whose time has come). */
-const SKY: Record<PrayerKey, { bg: string; glow: string; text: string }> = {
-  fajr: { bg: 'linear-gradient(160deg, #161c40 0%, #2b2b5c 55%, #5a3f66 100%)', glow: 'rgb(255 170 200 / 0.28)', text: '#ffc9dc' },
-  dhuhr: { bg: 'linear-gradient(160deg, #10263c 0%, #17405a 55%, #1f5a62 100%)', glow: 'rgb(140 220 255 / 0.25)', text: '#a8e6ff' },
-  asr: { bg: 'linear-gradient(160deg, #1d2238 0%, #3a3448 55%, #6a4a36 100%)', glow: 'rgb(255 200 120 / 0.28)', text: '#ffd9a0' },
-  maghrib: { bg: 'linear-gradient(160deg, #241f48 0%, #3a2a4c 50%, #5a3838 100%)', glow: 'rgb(255 150 110 / 0.32)', text: '#ffcfae' },
-  isha: { bg: 'linear-gradient(160deg, #0d1028 0%, #161a3c 55%, #231f4a 100%)', glow: 'rgb(168 155 255 / 0.25)', text: '#cbc3ff' },
+const SKY: Record<PrayerKey, { glow: string; text: string }> = {
+  fajr: { glow: 'rgb(255 170 200 / 0.28)', text: '#ffc9dc' },
+  dhuhr: { glow: 'rgb(140 220 255 / 0.25)', text: '#a8e6ff' },
+  asr: { glow: 'rgb(255 200 120 / 0.28)', text: '#ffd9a0' },
+  maghrib: { glow: 'rgb(255 150 110 / 0.32)', text: '#ffcfae' },
+  isha: { glow: 'rgb(168 155 255 / 0.25)', text: '#cbc3ff' },
 };
 
 function progressOf(counts: Record<string, number> | undefined, set: ReadableSet, prayer?: PrayerKey) {
@@ -175,18 +175,18 @@ export function IslamPage() {
         {/* prayers */}
         <section
           aria-label={t('Prayers today')}
-          className="animate-page relative overflow-hidden rounded-[28px] border border-white/[0.08] p-4 shadow-[0_18px_40px_-24px_rgb(0_0_0/0.8)]"
-          style={{ background: SKY[currentPrayer].bg }}
+          className="animate-page relative overflow-hidden rounded-[28px] p-4 shadow-[inset_0_1px_0_rgb(255_255_255/0.22),0_18px_40px_-26px_rgb(0_0_0/0.7)]"
+          style={{ background: 'linear-gradient(160deg, #0b5a55 0%, #053a3c 100%)' }}
         >
           {/* the light of the hour: a soft sun / moon glow in the corner */}
           <span aria-hidden className="pointer-events-none absolute -end-12 -top-16 size-52 rounded-full" style={{ background: `radial-gradient(circle, ${SKY[currentPrayer].glow}, transparent 70%)` }} />
           <header className="relative mb-4 flex items-end gap-3">
             <div className="min-w-0 flex-1">
-              <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-white/65">{nowP ? t('Time for') : nextUp ? t('Next prayer') : t('Prayers today')}</div>
+              <div className="text-[12px] font-semibold text-white/85">{nowP ? t('Time for') : nextUp ? t('Next prayer') : t('Prayers today')}</div>
               {nowP || nextUp ? (
                 <div className="mt-0.5 flex min-w-0 items-baseline gap-2">
                   <span className="truncate text-[30px] font-bold leading-tight tracking-[-0.02em]">{nowP ? label(nowP.key) : nextUp!.label}</span>
-                  <span className="font-quran text-[20px] leading-none text-white/75" lang="ar">
+                  <span className="font-quran text-[20px] leading-none text-white/85" lang="ar">
                     {nowP ? nowP.ar : nextUp!.ar}
                   </span>
                 </div>
@@ -199,7 +199,7 @@ export function IslamPage() {
                 <div className="tabular text-[15px] font-semibold" style={{ color: SKY[currentPrayer].text }}>
                   {nowP ? t('{prayer} in {in}', { prayer: nextUp.label, in: inText(nextUp.inMin) }) : t('in {in}', { in: inText(nextUp.inMin) })}
                 </div>
-                <div className="tabular text-xs font-medium text-white/65">
+                <div className="tabular text-xs font-medium text-white/85">
                   {clock(nextUp.at)} · {prayed(mine)}/5
                 </div>
               </div>
@@ -246,10 +246,10 @@ export function IslamPage() {
                     {on && <Check size={18} strokeWidth={3} className="animate-pop" />}
                   </span>
                   <span className="text-[12px] font-semibold">{jumuahToday && p.key === 'dhuhr' ? t('Jumu’ah') : t(p.label)}</span>
-                  <span className="text-[10px] text-white/60" lang="ar">
+                  <span className="text-[10px] text-white/85" lang="ar">
                     {p.ar}
                   </span>
-                  {pt.times && <span className={cn('tabular text-[10.5px]', isNext ? 'font-semibold text-ink' : 'text-white/60')}>{clock(pt.times[p.key])}</span>}
+                  {pt.times && <span className={cn('tabular text-[10.5px]', isNext ? 'font-semibold text-ink' : 'text-white/85')}>{clock(pt.times[p.key])}</span>}
                   {on && <When row={mine} path={`prayers.${p.key}`} date={today} className="text-[9.5px] text-islam" />}
                 </button>
               );
@@ -272,7 +272,7 @@ export function IslamPage() {
                     tick();
                     update({ sunnah: { ...(mine?.sunnah ?? {}), [p.key]: !on } });
                   }}
-                  className={cn('press flex flex-col items-center gap-0.5 rounded-xl py-1.5', on ? 'bg-islam/15 text-ink ring-1 ring-islam/50' : 'text-white/70 ring-1 ring-white/[0.12]')}
+                  className={cn('press flex flex-col items-center gap-0.5 rounded-xl py-1.5', on ? 'bg-islam/15 text-ink ring-1 ring-islam/50' : 'text-white/85 ring-1 ring-white/[0.12]')}
                 >
                   <span className="flex items-center gap-[3px] whitespace-nowrap text-[10px] font-semibold min-[390px]:gap-1 min-[390px]:text-[10.5px]">
                     <span className={cn('grid size-3 shrink-0 place-items-center rounded-full min-[390px]:size-3.5', on ? 'bg-islam text-bg' : 'border border-white/25')}>{on && <Check size={9} strokeWidth={3.5} />}</span>
@@ -281,7 +281,7 @@ export function IslamPage() {
                   {on && whenText(stampOf(mine, `sunnah.${p.key}`), today) ? (
                     <When row={mine} path={`sunnah.${p.key}`} date={today} className="text-[9.5px] text-islam" />
                   ) : (
-                    <span className="text-[9.5px] text-white/60">{t(p.sunnah ?? '')}</span>
+                    <span className="text-[9.5px] text-white/85">{t(p.sunnah ?? '')}</span>
                   )}
                 </button>
               );
@@ -302,7 +302,7 @@ export function IslamPage() {
                     tick();
                     update({ afterAzkar: { ...(mine?.afterAzkar ?? {}), [p.key]: !on } });
                   }}
-                  className={cn('press flex flex-col items-center gap-0.5 rounded-xl py-1.5', on ? 'bg-islam/15 text-ink ring-1 ring-islam/50' : 'text-white/70 ring-1 ring-white/[0.12]')}
+                  className={cn('press flex flex-col items-center gap-0.5 rounded-xl py-1.5', on ? 'bg-islam/15 text-ink ring-1 ring-islam/50' : 'text-white/85 ring-1 ring-white/[0.12]')}
                 >
                   <span className="flex items-center gap-[3px] whitespace-nowrap text-[10px] font-semibold min-[390px]:gap-1 min-[390px]:text-[10.5px]">
                     <span className={cn('grid size-3 shrink-0 place-items-center rounded-full min-[390px]:size-3.5', on ? 'bg-islam text-bg' : 'border border-white/25')}>{on && <Check size={9} strokeWidth={3.5} />}</span>
@@ -311,7 +311,7 @@ export function IslamPage() {
                   {on && whenText(stampOf(mine, `afterAzkar.${p.key}`), today) ? (
                     <When row={mine} path={`afterAzkar.${p.key}`} date={today} className="text-[9.5px] text-islam" />
                   ) : (
-                    <span className="text-[9.5px] text-white/60" lang="ar">
+                    <span className="text-[9.5px] text-white/85" lang="ar">
                       بعد الصلاة
                     </span>
                   )}
@@ -335,18 +335,18 @@ export function IslamPage() {
                     tick();
                     update(setIstighfar(mine, p.key, on ? 0 : ISTIGHFAR_TIMES));
                   }}
-                  className={cn('press flex flex-col items-center gap-0.5 rounded-xl py-1.5', on ? 'bg-islam/15 text-ink ring-1 ring-islam/50' : 'text-white/70 ring-1 ring-white/[0.12]')}
+                  className={cn('press flex flex-col items-center gap-0.5 rounded-xl py-1.5', on ? 'bg-islam/15 text-ink ring-1 ring-islam/50' : 'text-white/85 ring-1 ring-white/[0.12]')}
                 >
                   <span className="tabular flex items-center gap-1 text-[10.5px] font-semibold">
                     <span className={cn('grid size-3.5 place-items-center rounded-full', on ? 'bg-islam text-bg' : 'border border-white/25')}>{on && <Check size={9} strokeWidth={3.5} />}</span>
                     {said && !on ? `${said}/${ISTIGHFAR_TIMES}` : `×${ISTIGHFAR_TIMES}`}
                   </span>
-                  <span className="text-[9.5px] text-white/60">{t('Istighfar')}</span>
+                  <span className="text-[9.5px] text-white/85">{t('Istighfar')}</span>
                 </button>
               );
             })}
           </div>
-          <p className="mt-1.5 text-center font-quran text-[14px] leading-[1.8] text-white/75" lang="ar" dir="rtl">
+          <p className="mt-1.5 text-center font-quran text-[14px] leading-[1.8] text-white/85" lang="ar" dir="rtl">
             {ISTIGHFAR}
           </p>
           {/* Duha */}
@@ -362,7 +362,7 @@ export function IslamPage() {
           >
             <Sun size={19} className="shrink-0 text-[#ffd27a]" aria-hidden />
             <span className="min-w-0 flex-1 text-sm font-semibold">
-              {t('Duha')} <span className="ms-1 text-xs font-normal text-white/60" lang="ar">صلاة الضحى</span>
+              {t('Duha')} <span className="ms-1 text-xs font-normal text-white/85" lang="ar">صلاة الضحى</span>
             </span>
             {mine?.duha && <When row={mine} path="duha" date={today} className="text-islam" />}
             <span className={cn('grid size-6 shrink-0 place-items-center rounded-full', mine?.duha ? 'bg-islam text-bg' : 'border border-white/20')}>{mine?.duha && <Check size={14} strokeWidth={3} />}</span>
@@ -385,7 +385,7 @@ export function IslamPage() {
                 {mine?.qiyam && whenText(stampOf(mine, 'qiyam'), today) ? (
                   <When row={mine} path="qiyam" date={today} className="block text-islam" />
                 ) : (
-                  <span className="block text-xs text-white/60" lang="ar">
+                  <span className="block text-xs text-white/85" lang="ar">
                     قيام الليل
                   </span>
                 )}
@@ -422,7 +422,7 @@ export function IslamPage() {
           </div>
           <NextPrayer day={today} noteOnly />
           {period.tracks && canWrite && (
-            <button type="button" onClick={period.start} className="press mt-2 flex w-full items-center justify-center gap-1.5 rounded-2xl bg-white/[0.06] py-2 text-xs font-semibold text-white/60">
+            <button type="button" onClick={period.start} className="press mt-2 flex w-full items-center justify-center gap-1.5 rounded-2xl bg-white/[0.06] py-2 text-xs font-semibold text-white/85">
               🌸 {t('I’m on my period')}
             </button>
           )}
@@ -433,11 +433,11 @@ export function IslamPage() {
               <div className="flex items-center justify-between">
                 <span className="text-sm text-ink-2">{right.name}</span>
                 {theirExcused ? (
-                  <span className="text-xs font-semibold text-white/60">🌸 {t('Excused')}</span>
+                  <span className="text-xs font-semibold text-white/85">🌸 {t('Excused')}</span>
                 ) : (
                   <span className="flex items-center gap-2">
                     <Dots n={prayed(theirs)} of={5} accent="var(--color-us)" />
-                    <span className="tabular text-xs text-white/60">{prayed(theirs)}/5</span>
+                    <span className="tabular text-xs text-white/85">{prayed(theirs)}/5</span>
                   </span>
                 )}
               </div>
@@ -449,7 +449,7 @@ export function IslamPage() {
                 </div>
               )}
               {!theirExcused && (
-              <div className="tabular text-xs text-white/60">
+              <div className="tabular text-xs text-white/85">
                 {t('Sunnah {n}/{of}', { n: SUNNAH.filter((p) => theirs?.sunnah?.[p.key]).length, of: SUNNAH.length })} · {t('Azkar {n}/5', { n: PRAYERS.filter((p) => theirs?.afterAzkar?.[p.key]).length })} · {t('Istighfar {n}/5', { n: PRAYERS.filter((p) => istighfarDone(theirs, p.key)).length })} · {t('Duha')} {theirs?.duha ? <span className="text-us">✓</span> : '—'} · {t('Qiyam')} {theirs?.qiyam ? <span className="text-us">✓</span> : '—'} · {t('Witr')}{' '}
                 {theirs?.witr ? <span className="text-us">✓</span> : '—'}
               </div>

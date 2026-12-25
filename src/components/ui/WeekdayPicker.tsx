@@ -10,7 +10,7 @@ export function WeekdayPicker({ value, onChange, accent }: { value: number[]; on
   return (
     <div>
       <div className="mb-1.5 flex items-center justify-between">
-        <span className="text-xs font-medium uppercase tracking-wider text-ink-3">{t('Days')}</span>
+        <span className="text-xs font-medium text-ink-3">{t('Days')}</span>
         <button type="button" onClick={() => onChange([])} className={cn('text-xs font-semibold', every ? 'text-ink' : 'text-ink-3')}>
           {t('Every day')}
         </button>

@@ -131,11 +131,11 @@ export function EventSheet({ event, date, time: startTime, open, onClose }: { ev
           <Toggle checked={allDay} onChange={setAllDay} label={t('All day')} accent="var(--color-todo)" />
         </label>
         <div>
-          <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('For')}</span>
+          <span className="mb-1.5 block text-xs font-medium text-ink-3">{t('For')}</span>
           <Segmented size="sm" value={who} onChange={setWho} accent="var(--color-us)" options={whoOptions} />
         </div>
         <div>
-          <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('Repeat')}</span>
+          <span className="mb-1.5 block text-xs font-medium text-ink-3">{t('Repeat')}</span>
           <Segmented<EventRepeat> size="sm" value={repeat} onChange={setRepeat} accent="var(--color-todo)" options={REPEAT.map((r) => ({ value: r.value, label: t(r.label) }))} />
         </div>
         <Field label={t('Note')} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('Optional')} />

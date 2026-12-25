@@ -47,7 +47,7 @@ export function Select<T extends string | number>({
   return (
     <div className={cn('min-w-0', className)}>
       {showLabel && (
-        <span id={id} className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">
+        <span id={id} className="mb-1.5 block text-xs font-medium text-ink-3">
           {label}
         </span>
       )}
@@ -68,7 +68,7 @@ export function Select<T extends string | number>({
         <div className="space-y-3 pb-2">
           {groups.map((g) => (
             <div key={g.name ?? ''}>
-              {g.name && <div className="mb-1.5 px-1 text-xs font-medium uppercase tracking-wider text-ink-3">{g.name}</div>}
+              {g.name && <div className="mb-1.5 px-1 text-xs font-medium text-ink-3">{g.name}</div>}
               <ul className="overflow-hidden rounded-2xl bg-white/[0.035]" role="listbox" aria-label={g.name ?? label}>
                 {g.items.map((o) => {
                   const sel = o.value === value;

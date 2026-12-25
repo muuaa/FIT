@@ -32,7 +32,7 @@ export function DurationField({
   const sec = Math.min(59, Number(seconds) || 0);
   return (
     <div role="group" aria-labelledby={`${id}-l`}>
-      <span id={`${id}-l`} className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">
+      <span id={`${id}-l`} className="mb-1.5 block text-xs font-medium text-ink-3">
         {label}
       </span>
       <div className="relative flex items-center gap-1 rounded-3xl bg-white/[0.035] px-3" dir="ltr">

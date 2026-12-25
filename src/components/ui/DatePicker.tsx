@@ -93,7 +93,7 @@ export function DateSheet({
       </div>
       <div className="grid grid-cols-7 gap-1 text-center">
         {Array.from({ length: 7 }, (_, i) => (
-          <span key={i} className="pb-1 text-[11px] font-semibold uppercase text-ink-3">
+          <span key={i} className="pb-1 text-[11px] font-semibold text-ink-3">
             {weekdayNarrow((WEEK_START + i) % 7)}
           </span>
         ))}
@@ -150,7 +150,7 @@ export function DateField({
   const id = useId();
   return (
     <div className={cn('block', className)}>
-      <span id={id} className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">
+      <span id={id} className="mb-1.5 block text-xs font-medium text-ink-3">
         {label}
       </span>
       <button

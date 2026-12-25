@@ -73,14 +73,14 @@ function HealthHero({ kcal, kcalTarget, waterTarget, train }: { kcal: number; kc
     { label: t('Habits'), value: habits, color: 'var(--color-habit)', v: hDone, max: hDue || 1 },
   ];
   return (
-    <Hero from="#0f2a2a" to="#173d34" glow="rgb(98 224 173 / 0.28)">
-      <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-white/65">{t('Today')}</div>
+    <Hero from="#125c44" to="#093b2c" glow="rgb(150 255 210 / 0.3)">
+      <div className="text-[12px] font-semibold text-white/75">{t('Today')}</div>
       <div className="mt-3 flex items-center gap-5">
         <Rings rings={rows.map((r) => ({ value: r.v, max: r.max, color: r.color }))} />
         <ul className="min-w-0 flex-1 space-y-2.5">
           {rows.map((r) => (
             <li key={r.label} className="min-w-0">
-              <div className="flex items-center gap-1.5 text-[12px] font-semibold text-white/70">
+              <div className="flex items-center gap-1.5 text-[12px] font-semibold text-white/80">
                 <span className="size-2 rounded-full" style={{ background: r.color }} />
                 {r.label}
               </div>
@@ -91,11 +91,11 @@ function HealthHero({ kcal, kcalTarget, waterTarget, train }: { kcal: number; kc
       </div>
       <div className="mt-4 grid grid-cols-2 gap-2">
         <div className="rounded-2xl bg-white/[0.07] px-3 py-2">
-          <div className="text-[11.5px] font-semibold text-white/65">{t('Sleep')}</div>
+          <div className="text-[11.5px] font-semibold text-white/75">{t('Sleep')}</div>
           <div className="tabular text-[15px] font-semibold">{sleep}</div>
         </div>
         <div className="rounded-2xl bg-white/[0.07] px-3 py-2">
-          <div className="text-[11.5px] font-semibold text-white/65">{t('Training')}</div>
+          <div className="text-[11.5px] font-semibold text-white/75">{t('Training')}</div>
           <div className="truncate text-[15px] font-semibold">{train}</div>
         </div>
       </div>

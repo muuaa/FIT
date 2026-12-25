@@ -301,16 +301,16 @@ function LearningSheet({ open, item, type: defaultType, onClose }: { open: boole
           ))}
         </div>
         <div>
-          <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('Who')}</span>
+          <span className="mb-1.5 block text-xs font-medium text-ink-3">{t('Who')}</span>
           <Segmented value={learner} accent={ACCENT} onChange={setLearner} options={whoOptions} />
         </div>
         <div>
-          <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('Status')}</span>
+          <span className="mb-1.5 block text-xs font-medium text-ink-3">{t('Status')}</span>
           <Segmented size="sm" value={status} accent={ACCENT} onChange={setStatus} options={STATUSES.map((s) => ({ value: s.value, label: t(s.label) }))} />
         </div>
         <div>
           <div className="mb-1.5 flex items-center justify-between">
-            <span className="text-xs font-medium uppercase tracking-wider text-ink-3">{t('Progress')}</span>
+            <span className="text-xs font-medium text-ink-3">{t('Progress')}</span>
             <span className="tabular text-sm font-semibold">{progress}%</span>
           </div>
           <input type="range" min={0} max={100} step={5} value={progress} onChange={(e) => setProgress(Number(e.target.value))} className="h-2 w-full accent-[var(--color-todo)]" aria-label={t('Progress')} />

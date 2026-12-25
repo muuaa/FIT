@@ -116,7 +116,7 @@ function DayHead({ day, onPick }: { day: string; onPick: (d: string) => void }) 
   const isToday = day === today;
   return (
     <button type="button" onClick={() => onPick(day)} className="press flex min-w-0 flex-col items-center gap-0.5 py-1.5">
-      <span className={cn('text-[10px] font-semibold uppercase tracking-wide', isToday ? 'text-accent' : 'text-ink-3')}>{weekdayShort(d.getDay())}</span>
+      <span className={cn('text-[10px] font-semibold', isToday ? 'text-accent' : 'text-ink-3')}>{weekdayShort(d.getDay())}</span>
       <span className={cn('tabular grid size-8 place-items-center rounded-full text-[15px] font-bold', isToday ? 'bg-accent text-bg' : 'text-ink')}>{d.getDate()}</span>
     </button>
   );
@@ -175,7 +175,7 @@ export function TimeGrid({
       </div>
       {hasAllDay && (
         <div className="grid border-b border-white/[0.06] py-1" style={cols}>
-          <div className="pe-1 pt-1 text-end text-[9px] font-medium uppercase leading-tight text-ink-3">{t('All day')}</div>
+          <div className="pe-1 pt-1 text-end text-[9px] font-medium leading-tight text-ink-3">{t('All day')}</div>
           {allDay.map((list, i) => (
             <div key={days[i]} className="min-w-0 space-y-0.5 px-0.5">
               {list.slice(0, 3).map((it) => (
@@ -308,7 +308,7 @@ export function MonthGrid({
     <div className="glass animate-page overflow-hidden rounded-[26px]" {...swipe}>
       <div className="grid grid-cols-7 border-b border-white/[0.06] py-1.5">
         {days.slice(0, 7).map((d) => (
-          <span key={d} className="text-center text-[10px] font-semibold uppercase tracking-wide text-ink-3">
+          <span key={d} className="text-center text-[10px] font-semibold text-ink-3">
             {weekdayShort(parseISODate(d).getDay())}
           </span>
         ))}

@@ -225,7 +225,7 @@ function FocusCounter({ ar, title, n, done, onCount, onUndo, onClose }: { ar: st
   const r = 70;
   const c = 2 * Math.PI * r;
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={title} className="animate-fade fixed inset-0 z-[70] flex flex-col bg-bg">
+    <div role="dialog" aria-modal="true" aria-label={title} className="animate-fade fixed inset-0 z-[70] flex flex-col bg-(--ground)">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"

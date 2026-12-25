@@ -8,7 +8,7 @@ import { cn } from '@/lib/cn';
 export function Hero({ from, to, glow, className, children }: { from: string; to: string; glow: string; className?: string; children: ReactNode }) {
   return (
     <section
-      className={cn('animate-page relative overflow-hidden rounded-[28px] border border-white/[0.09] p-4 shadow-[0_18px_40px_-24px_rgb(0_0_0/0.8)]', className)}
+      className={cn('animate-page relative overflow-hidden rounded-[28px] p-4 shadow-[inset_0_1px_0_rgb(255_255_255/0.22),0_18px_40px_-26px_rgb(0_0_0/0.7)]', className)}
       style={{ background: `linear-gradient(160deg, ${from} 0%, ${to} 100%)` }}
     >
       <span aria-hidden className="pointer-events-none absolute -end-12 -top-16 size-52 rounded-full" style={{ background: `radial-gradient(circle, ${glow}, transparent 70%)` }} />

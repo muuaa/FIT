@@ -31,7 +31,7 @@ export function UpdateNotice() {
   );
   if (kind === 'required' && s.latest)
     return (
-      <div className="fixed inset-0 z-[70] grid place-items-center bg-bg/95 p-6 backdrop-blur" role="dialog" aria-label={t('Update required')}>
+      <div className="fixed inset-0 z-[70] grid place-items-center bg-bg/95 p-6" role="dialog" aria-label={t('Update required')}>
         <div className="glass-strong w-full max-w-sm rounded-[28px] p-6 text-center">
           <Sparkles size={28} className="mx-auto text-accent" />
           <h2 className="mt-3 text-xl font-bold">{t('Update required')}</h2>

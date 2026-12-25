@@ -1,27 +1,18 @@
 import type { LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { gloss } from './gloss';
 
-/** Square-ish module tile with an icon, a name and a live value. */
+/** Glossy module box, like the ones on Home: an icon, a name and a live value. */
 export function Tile({ to, icon: Icon, label, value, accent }: { to: string; icon: LucideIcon; label: string; value: string; accent: string }) {
   return (
     <Link
       to={to}
-      className="press animate-page relative flex flex-col gap-3 overflow-hidden rounded-[22px] border p-3.5"
-      style={{
-        background: `linear-gradient(155deg, color-mix(in oklab, ${accent} 24%, var(--color-surface)) 0%, color-mix(in oklab, ${accent} 6%, var(--color-surface)) 70%)`,
-        borderColor: `color-mix(in oklab, ${accent} 26%, transparent)`,
-      }}
+      className="press animate-page flex h-[112px] min-w-0 flex-col items-center justify-center rounded-[24px] px-0.5 text-center"
+      style={gloss(accent, '0 12px 20px -13px')}
     >
-      <span
-        className="grid size-10 place-items-center rounded-[14px] text-bg"
-        style={{ background: `linear-gradient(145deg, color-mix(in oklab, ${accent} 80%, white), ${accent})`, boxShadow: `0 8px 18px -8px ${accent}` }}
-      >
-        <Icon size={19} strokeWidth={2.2} />
-      </span>
-      <span className="min-w-0">
-        <span className="block truncate text-[12.5px] font-semibold text-ink/75">{label}</span>
-        <span className="tabular mt-0.5 block truncate text-[15px] font-semibold tracking-[-0.01em] text-ink">{value}</span>
-      </span>
+      <Icon size={28} strokeWidth={2} className="mb-2 shrink-0" />
+      <span className="max-w-full truncate text-[clamp(12px,3.8vw,15px)] font-bold leading-[1.25] tracking-[-0.02em]">{label}</span>
+      <span className="tabular max-w-full truncate text-[clamp(12px,3.5vw,13px)] font-medium leading-[1.35] text-[#13141d]/80">{value}</span>
     </Link>
   );
 }

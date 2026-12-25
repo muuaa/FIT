@@ -295,7 +295,7 @@ export function GEventSheet({ event, date, time: startTime, open, onClose }: { e
           </div>
           {!allDay && (
             <div>
-              <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('How long')}</span>
+              <span className="mb-1.5 block text-xs font-medium text-ink-3">{t('How long')}</span>
               <Segmented
                 value={LENGTHS.includes(len) ? len : 60}
                 accent="var(--color-todo)"
@@ -306,7 +306,7 @@ export function GEventSheet({ event, date, time: startTime, open, onClose }: { e
           )}
           {!event && (
             <div>
-              <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('For')}</span>
+              <span className="mb-1.5 block text-xs font-medium text-ink-3">{t('For')}</span>
               <Segmented value={who} accent="var(--color-todo)" onChange={setWho} options={whoOptions} />
               <p className="mt-1.5 text-xs text-ink-3">
                 {who === 'both'
@@ -319,7 +319,7 @@ export function GEventSheet({ event, date, time: startTime, open, onClose }: { e
           )}
           {!event && who !== partner?.id && (status.data?.myCalendars.length ?? 0) > 1 && (
             <div>
-              <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('Calendar')}</span>
+              <span className="mb-1.5 block text-xs font-medium text-ink-3">{t('Calendar')}</span>
               <div className="flex flex-wrap gap-1.5">
                 {status.data!.myCalendars.map((c) => (
                   <button
@@ -343,7 +343,7 @@ export function GEventSheet({ event, date, time: startTime, open, onClose }: { e
           )}
           {(!isRepeat || series) && (
             <div>
-              <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('Repeat')}</span>
+              <span className="mb-1.5 block text-xs font-medium text-ink-3">{t('Repeat')}</span>
               <Segmented value={repeat} accent="var(--color-todo)" onChange={setRepeat} options={REPEAT.map((r) => ({ value: r.value, label: t(r.label) }))} />
             </div>
           )}

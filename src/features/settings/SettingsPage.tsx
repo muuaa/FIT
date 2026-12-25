@@ -157,7 +157,7 @@ export function SettingsPage() {
           <Field label={t('Display name')} value={form.display_name} onChange={set('display_name')} />
           {ARABIC_ENABLED && (
             <div className="mt-3">
-              <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('Language')}</span>
+              <span className="mb-1.5 block text-xs font-medium text-ink-3">{t('Language')}</span>
               <Segmented<Language>
                 value={profile.language}
                 onChange={(language) => update.mutate({ language })}
@@ -277,7 +277,7 @@ export function SettingsPage() {
         </Card>
 
         <div
-          className={dirty ? 'sticky z-20 -mx-1 rounded-3xl bg-bg/85 p-1 backdrop-blur' : ''}
+          className={dirty ? 'sticky z-20 -mx-1 rounded-3xl bg-(--ground) p-1' : ''}
           style={dirty ? { bottom: 'calc(5rem + env(safe-area-inset-bottom))' } : undefined}
         >
           <Button

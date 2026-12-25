@@ -164,7 +164,7 @@ export function BillsPage() {
   return (
     <>
       <PageHeader
-        title={t('Bills & subscriptions')}
+        title={t('Bills')}
         back="/life"
         right={
           <IconButton label={t('New bill or subscription')} onClick={() => setSheet({ bill: null })}>
@@ -174,7 +174,7 @@ export function BillsPage() {
       />
       <div className="space-y-3">
         <section className="glass animate-page rounded-[28px] p-5">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-3">{t('Per month')}</div>
+          <div className="text-[11px] font-semibold text-ink-3">{t('Per month')}</div>
           <div className="tabular text-[34px] font-bold leading-tight tracking-tight">{money(Math.round(perMonth * 100) / 100, home.currency)}</div>
           <div className="text-xs text-ink-3">
             {tn(bills.length, '{n} bill or subscription · {y} a year', '{n} bills and subscriptions · {y} a year', { y: money(Math.round(perMonth * 12), home.currency) })}

@@ -16,7 +16,7 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
   const hintId = hint ? `${inputId}-hint` : undefined;
   return (
     <div className={cn('block', className)}>
-      <label htmlFor={inputId} className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">
+      <label htmlFor={inputId} className="mb-1.5 block text-xs font-medium text-ink-3">
         {label}
       </label>
       <div className="flex h-12 items-center rounded-2xl border border-white/[0.07] bg-white/[0.04] px-3.5 transition-colors focus-within:border-accent/60 focus-within:bg-white/[0.06]">

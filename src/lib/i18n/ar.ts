@@ -81,7 +81,7 @@ export const AR: Record<string, string> = {
   "Added {n} items to {list}": "أُضيف {n} عناصر إلى {list}",
   "Everything is already on {list}": "كل شيء موجود في {list}",
   "Meal plan": "خطة الوجبات",
-  "Send this week’s ingredients to the grocery list": "أرسل مكونات الأسبوع لقائمة البقالة",
+  "Add ingredients to groceries": "أرسل مكونات الأسبوع لقائمة البقالة",
   "Plan a meal": "خطط لوجبة",
   "{name} done ✓": "تم {name} ✓",
   "Chores": "أعمال المنزل",

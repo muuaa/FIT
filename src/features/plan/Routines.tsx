@@ -79,7 +79,7 @@ function RoutineEditor({ open, onClose }: { open: boolean; onClose: () => void }
             ]}
           />
           <label className="block">
-            <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-3">{t('Steps (one per line)')}</span>
+            <span className="mb-1.5 block text-xs font-medium text-ink-3">{t('Steps (one per line)')}</span>
             <textarea
               value={steps}
               onChange={(e) => setSteps(e.target.value)}

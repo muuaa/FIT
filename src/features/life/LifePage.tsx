@@ -17,7 +17,8 @@ import { whose } from '@/lib/people';
 /** Everything else in Life, one tap away. */
 function Tiles() {
   return (
-    <div className="grid grid-cols-3 gap-2.5 md:grid-cols-4">
+    // Two full rows, four and three, like the boxes on Home.
+    <div className="grid grid-cols-12 gap-2 *:col-span-4 *:nth-[-n+4]:col-span-3">
       <Tile to="/life/bills" icon={Receipt} label={t('Bills')} value={useBillsSummary()} accent="var(--color-money)" />
       <Tile to="/life/meals" icon={ChefHat} label={t('Meals')} value={useMealsSummary()} accent="var(--color-fuel)" />
       <Tile to="/life/chores" icon={Sparkles} label={t('Chores')} value={useChoresSummary()} accent="var(--color-steps)" />
@@ -41,7 +42,7 @@ export function LifePage() {
         <Card title={t('Expenses')} icon={Wallet} accent="var(--color-money)" action={<OpenLink to="/life/money" />}>
           <MoneyToday />
         </Card>
-        <div className="px-1 pt-1 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">{t('More in Life')}</div>
+        <div className="px-1 pt-1 text-[12px] font-semibold text-ink-3">{t('More in Life')}</div>
         <Tiles />
       </div>
     </>
