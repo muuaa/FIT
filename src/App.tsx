@@ -8,7 +8,7 @@ import { Spinner } from '@/components/ui/States';
 import { Toaster } from '@/components/ui/Toaster';
 import { TodayPage } from '@/features/today/TodayPage';
 import { useProfile } from '@/hooks/useProfile';
-import { useToday } from '@/hooks/useToday';
+import { useSettledDay, useToday } from '@/hooks/useToday';
 import { effectiveLanguage, language, setLanguage } from '@/lib/i18n';
 import { useValidateActiveWorkout } from '@/hooks/useWorkouts';
 import { useWakeLock } from '@/hooks/useWakeLock';
@@ -50,7 +50,7 @@ export default function App() {
   useWakeLock();
   // Remount the screens when the calendar day changes so everything that reads "today" moves on
   // (an installed app is often left open overnight).
-  const today = useToday();
+  const day = useSettledDay(useToday());
   const { data: profile } = useProfile();
   // Switch language before rendering so every string and the layout direction match.
   const viewing = usePartnerStore((s) => s.viewing);
@@ -69,7 +69,7 @@ export default function App() {
         <Suspense
           fallback={<SlowSpinner />}
         >
-          <Routes key={`${today}-${lang}-${viewing ? 'partner' : 'me'}`}>
+          <Routes key={`${day}-${lang}-${viewing ? 'partner' : 'me'}`}>
             <Route path="/" element={<TodayPage />} />
             <Route path="/quick/:what" element={<QuickAction />} />
             <Route path="/train" element={<TrainPage />} />

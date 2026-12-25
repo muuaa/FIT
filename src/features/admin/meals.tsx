@@ -126,7 +126,7 @@ export function MealsPage() {
         <IconButton label={t('Previous week')} onClick={() => setAnchor(addDays(anchor, -7))}>
           <ChevronLeft size={20} className="rtl:-scale-x-100" />
         </IconButton>
-        <button type="button" className="text-sm font-semibold" onClick={() => setAnchor(today)}>
+        <button type="button" className="tap text-sm font-semibold" onClick={() => setAnchor(today)}>
           {relativeDay(week[0])} – {relativeDay(week[6])}
         </button>
         <IconButton label={t('Next week')} onClick={() => setAnchor(addDays(anchor, 7))}>

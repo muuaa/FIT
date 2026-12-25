@@ -93,7 +93,7 @@ function Reader({ set, prayer }: { set: ReadableSet; prayer: PrayerKey | null })
     for (const z of list) delete next[`${prefix}.${z.id}`];
     announced.current = false;
     if (prayer) update({ counts: next, afterAzkar: { ...(mine?.afterAzkar ?? {}), [prayer]: false } });
-    else update({ counts: next, azkar: { ...(mine?.azkar ?? {}), [set]: false } });
+    else update({ counts: next, azkar: { ...(mine?.azkar ?? {}), [set]: false, ...(set === 'morning' ? { wakeup: false } : {}) } });
   };
 
   const title = prayer ? t('After {prayer}', { prayer: t(PRAYERS.find((p) => p.key === prayer)!.label) }) : t(AZKAR[set].title);
@@ -126,12 +126,12 @@ function Reader({ set, prayer }: { set: ReadableSet; prayer: PrayerKey | null })
         }
       />
       {/* progress */}
-      <div className="sticky top-0 z-10 -mx-4 mb-3 px-4 pb-2 pt-1">
+      <div className="mb-3 pb-2 pt-1">
         <div className="flex items-center justify-between text-xs text-ink-3">
           <span className="tabular">{t('{n} of {of}', { n: list.filter(doneOf).length, of: list.length })}</span>
           <button
             type="button"
-            className="font-semibold text-ink-2"
+            className="tap font-semibold text-ink-2"
             onClick={() => {
               setMeaning(!meaning);
               setPref('meaning', meaning ? '0' : '1');

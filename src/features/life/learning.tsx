@@ -13,6 +13,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { useSelectedInView } from '@/hooks/useSelectedInView';
 import { useTable, useTableActions } from '@/hooks/useTable';
 import { cn } from '@/lib/cn';
+import { webLink } from '@/lib/links';
 import { t } from '@/lib/i18n';
 import { personId, uid } from '@/lib/localDb';
 import { usePeople, type Person } from '@/lib/people';
@@ -320,7 +321,7 @@ function LearningSheet({ open, item, type: defaultType, onClose }: { open: boole
           <Field label={t('Link')} type="url" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://" />
         </div>
         {item?.link && (
-          <a href={item.link} target="_blank" rel="noreferrer" className="press flex h-11 items-center justify-center gap-2 rounded-2xl bg-white/[0.05] text-sm font-semibold">
+          <a href={webLink(item.link)} target="_blank" rel="noreferrer" className="press flex h-11 items-center justify-center gap-2 rounded-2xl bg-white/[0.05] text-sm font-semibold">
             <Link2 size={15} /> {t('Open link')}
           </a>
         )}

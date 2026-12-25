@@ -20,6 +20,7 @@ import { WeekdayPicker } from '@/components/ui/WeekdayPicker';
 
 import { t } from '@/lib/i18n';
 import { canOpenNotificationSettings, disablePush, enablePush, openNotificationSettings, pushStatus, refreshPush, sendTestPush, type PushStatus } from '@/lib/push';
+import { usePrivacy } from '@/lib/privacy';
 import { cloudEnabled } from '@/lib/supabase';
 import { toast } from '@/stores/toastStore';
 
@@ -36,7 +37,9 @@ const PRESETS: { kind: Exclude<Kind, 'custom' | 'habit' | IslamKind>; emoji: str
 
 function useSave() {
   const qc = useQueryClient();
-  return async (patch: Partial<Reminder> & { kind: Kind; title?: string }, id?: string) => {
+  /** True once it's saved. If it couldn't be, says so and puts the switch back. */
+  return async (patch: Partial<Reminder> & { kind: Kind; title?: string }, id?: string): Promise<boolean> => {
+    const before = qc.getQueryData<Reminder[]>(KEY);
     const row = { ...patch, tz: tz(), updated_at: new Date().toISOString() };
     qc.setQueryData<Reminder[]>(KEY, (list = []) =>
       id ? list.map((r) => (r.id === id ? { ...r, ...patch } : r)) : list,
@@ -45,8 +48,12 @@ function useSave() {
       ? db().from('reminders').update(row).eq('id', id)
       : db().from('reminders').upsert({ title: '', ...row }, { onConflict: 'user_id,kind,title' });
     const { error } = await q;
-    if (error) toast.error(error.message);
+    if (error) {
+      if (before) qc.setQueryData(KEY, before);
+      toast.error(t('Couldn’t save the reminder. Check your connection and try again.'));
+    }
     await qc.invalidateQueries({ queryKey: KEY });
+    return !error;
   };
 }
 
@@ -60,7 +67,7 @@ export function Times({ times, onChange, accent }: { times: string[]; onChange: 
           {formatTime(tm)}
           <button
             type="button"
-            aria-label={t('Remove {time}', { time: tm })}
+            aria-label={t('Remove {time}', { time: formatTime(tm) })}
             disabled={times.length === 1}
             onClick={() => onChange(times.filter((x) => x !== tm))}
             className="grid size-6 place-items-center rounded-full text-ink-2 disabled:opacity-30"
@@ -71,7 +78,7 @@ export function Times({ times, onChange, accent }: { times: string[]; onChange: 
       ))}
       <TimeButton
         label={t('Add a time')}
-        value={times.length ? addHour(times[times.length - 1]) : '09:00'}
+        value={times.length ? addHour([...times].sort().at(-1)!) : '09:00'}
         accent={accent}
         className="h-8 rounded-full bg-surface-3 px-3 font-medium text-ink-2"
         onChange={(v) => !times.includes(v) && onChange([...times, v].sort())}
@@ -138,8 +145,9 @@ function CustomList({ rows }: { rows: Reminder[] }) {
       save={(patch, id) => save(patch as Partial<Reminder> & { kind: Kind }, id)}
       remove={async (id) => {
         const { error } = await db().from('reminders').delete().eq('id', id);
-        if (error) toast.error(error.message);
+        if (error) toast.error(t('Couldn’t delete the reminder. Check your connection and try again.'));
         void qc.invalidateQueries({ queryKey: KEY });
+        return !error;
       }}
     />
   );
@@ -444,6 +452,7 @@ function PartnerActivity() {
   const { data: profile } = useProfile();
   const update = useUpdateProfile();
   const prefs = profile?.activity_prefs ?? {};
+  if (usePrivacy((s) => s.hidden)) return null; // Quick hide: nothing about a partner
   return (
     <Card title={partner ? t('When {name}…', { name: partner.name }) : t('Partner activity')} icon={HeartHandshake} accent="var(--color-us)">
       <p className="mb-3 text-xs text-ink-3">{t('Get a notification when your partner does these. Switch off anything you don’t want.')}</p>

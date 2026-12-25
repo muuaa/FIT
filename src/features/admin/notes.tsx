@@ -1,13 +1,14 @@
 import { Pin, PinOff, Plus, StickyNote, Trash2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PageHeader } from '@/components/layout/AppShell';
 import { IconButton } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Sheet';
 import { Empty } from '@/components/ui/States';
+import { useAutosave } from '@/hooks/useAutosave';
 import { useTable, useTableActions } from '@/hooks/useTable';
-import { relativeDay } from '@/lib/date';
+import { relativeDay, toISODate } from '@/lib/date';
 import { t } from '@/lib/i18n';
-import { uid } from '@/lib/localDb';
+import { all, uid } from '@/lib/localDb';
 import type { Note } from '@/types/db';
 import { OtherNotes } from '@/features/us/OtherPerson';
 
@@ -15,21 +16,20 @@ function NoteEditor({ note, onClose }: { note: Note | null; onClose: () => void 
   const actions = useTableActions('notes');
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
-  const timer = useRef<number | null>(null);
-  const id = useRef<string | null>(null);
+  const auto = useAutosave(500, note?.id);
   useEffect(() => {
     if (!note) return;
-    id.current = note.id;
     setTitle(note.title);
     setBody(note.body);
   }, [note?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const save = (tt: string, bb: string) => {
-    if (timer.current) window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => {
-      if (!id.current) return;
-      if (!tt.trim() && !bb.trim()) return;
-      actions.put({ id: id.current, title: tt, body: bb, pinned: note?.pinned ?? false, updated_at: new Date().toISOString() });
-    }, 500);
+    if (!note) return;
+    const id = note.id;
+    auto.queue(() => {
+      const saved = all('notes').find((n) => n.id === id);
+      if (!saved && !tt.trim() && !bb.trim()) return; // a new note left empty
+      actions.put({ ...saved, id, title: tt, body: bb, pinned: saved?.pinned ?? false, updated_at: new Date().toISOString() });
+    });
   };
   return (
     <Sheet open={note !== null} onClose={onClose} title={t('Note')}>
@@ -89,7 +89,7 @@ export function NotesPage() {
               <button type="button" onClick={() => setOpen(n)} className="press block h-full min-h-28 w-full p-3.5 pe-9 text-start">
                 <div className="line-clamp-2 text-[15px] font-semibold">{n.title || t('Untitled')}</div>
                 <div className="mt-1 line-clamp-4 whitespace-pre-line text-xs text-ink-3">{n.body}</div>
-                <div className="mt-2 text-[10px] text-ink-3">{relativeDay(n.updated_at.slice(0, 10))}</div>
+                <div className="mt-2 text-[10px] text-ink-3">{relativeDay(toISODate(new Date(n.updated_at)))}</div>
               </button>
               <div className="absolute end-1 top-1 flex flex-col">
                 <IconButton label={n.pinned ? t('Unpin') : t('Pin')} className="size-8" onClick={() => actions.patch(n.id, { pinned: !n.pinned })}>

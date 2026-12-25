@@ -42,7 +42,7 @@ import { BodyweightQuick } from '@/features/progress/BodyweightQuick';
 import { useCardio } from '@/hooks/useCardio';
 import { useProfile } from '@/hooks/useProfile';
 import { exercisesFor, useExercises, useStartWorkout, useTodaySessions } from '@/hooks/useWorkouts';
-import { todayISO } from '@/lib/date';
+import { parseISODate, todayISO } from '@/lib/date';
 import { formatClock } from '@/lib/format';
 import { dayLabel, dayTypeForDate, nextTrainingDay, splitOf } from '@/lib/split';
 import { weekdayShort } from '@/lib/date';
@@ -92,7 +92,8 @@ function WorkoutCard({ profile }: { profile: Profile }) {
   const { data: exercises } = useExercises();
   const { data: doneToday = [] } = useTodaySessions();
   const start = useStartWorkout();
-  const scheduled = dayTypeForDate(profile, new Date());
+  const today = useToday();
+  const scheduled = dayTypeForDate(profile, parseISODate(today));
   const hasSplit = splitOf(profile).days.length > 0;
 
   const shell = 'glass rounded-[28px] p-4';
@@ -147,7 +148,7 @@ function WorkoutCard({ profile }: { profile: Profile }) {
     );
 
   if (!scheduled) {
-    const next = nextTrainingDay(profile, new Date());
+    const next = nextTrainingDay(profile, parseISODate(today));
     return (
       <section className={`${shell} border-line/70 bg-surface`}>
         <div className="flex items-center gap-3">

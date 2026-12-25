@@ -1,6 +1,7 @@
 import { Bell, ChevronRight, Droplets, Flame, LayoutList, Sparkles, Timer, User } from 'lucide-react';
 import { showWhatsNew } from '@/features/whatsNew';
 import { useOwnData } from '@/lib/partner';
+import { usePrivacy } from '@/lib/privacy';
 import { Link } from 'react-router-dom';
 import { cloudEnabled } from '@/lib/supabase';
 import { useEffect, useRef, useState } from 'react';
@@ -68,6 +69,7 @@ const OPTIONAL = new Set<keyof Form>(['kcal_target', 'protein_target_g', 'carbs_
 
 export function SettingsPage() {
   useOwnData();
+  const hiding = usePrivacy((s) => s.hidden); // Quick hide: nothing about a partner
   const { data: profile } = useProfile();
   const update = useUpdateProfile();
   const home = useHomeSettings();
@@ -249,7 +251,7 @@ export function SettingsPage() {
               inputMode="numeric"
               value={form.monthly_budget}
               onChange={set('monthly_budget')}
-              hint={invalid('monthly_budget') ?? t('Shared with your partner · 0 = no budget')}
+              hint={invalid('monthly_budget') ?? (hiding ? t('0 = no budget') : t('Shared with your partner · 0 = no budget'))}
             />
             <Select
               showLabel
@@ -306,7 +308,7 @@ export function SettingsPage() {
           <div className="text-sm font-semibold">{t('Better')}</div>
           <div className="text-xs text-ink-3">{t('Everything, together')}</div>
           <AppVersion />
-          <button type="button" onClick={showWhatsNew} className="press mt-1 text-xs font-semibold text-accent">
+          <button type="button" onClick={showWhatsNew} className="press tap mt-1 text-xs font-semibold text-accent">
             {t('What’s new')}
           </button>
         </div>

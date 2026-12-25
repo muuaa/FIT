@@ -100,7 +100,7 @@ function Line({ label, value, sub }: { label: string; value: ReactNode; sub?: Re
 const Loading = () => <p className="text-sm text-ink-3">{t('Loading…')}</p>;
 const Failed = () => <p className="text-sm text-ink-3">{t('Couldn’t load. Check your connection.')}</p>;
 const round1 = (n: number) => Math.round(n * 10) / 10;
-const hm = (min: number) => `${Math.floor(min / 60)}h ${String(Math.round(min % 60)).padStart(2, '0')}m`;
+const hm = (min: number, m = Math.round(min)) => `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`;
 
 
 function profileOf(rows: Row[] | undefined): Partial<Profile> {

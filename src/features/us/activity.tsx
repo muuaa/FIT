@@ -264,7 +264,7 @@ export function ActivityCard() {
             ))}
           </ol>
           {events.length > 8 && (
-            <button type="button" onClick={() => setOpen(!open)} className="press mt-2 flex w-full items-center justify-center gap-1 text-xs font-semibold text-ink-3">
+            <button type="button" onClick={() => setOpen(!open)} className="press tap mt-2 flex w-full items-center justify-center gap-1 text-xs font-semibold text-ink-3">
               {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
               {open ? t('Show less') : t('Show all {n}', { n: events.length })}
             </button>

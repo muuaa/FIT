@@ -18,6 +18,7 @@ import type { DayType, Split } from '@/types/db';
 import { ActiveWorkout } from './ActiveWorkout';
 import { ExerciseEditor } from './ExerciseEditor';
 import { OtherTrain } from '@/features/us/OtherPerson';
+import { useToday } from '@/hooks/useToday';
 import { parseISODate, todayISO } from '@/lib/date';
 import { WorkoutHistory } from './WorkoutHistory';
 import { viewedName, whose } from '@/lib/people';
@@ -55,7 +56,7 @@ export function SplitEditor() {
       accent="var(--color-lift-2)"
       action={
         !empty && !viewedName() && (
-          <button type="button" onClick={() => setEditing((v) => !v)} className="press text-xs font-semibold text-lift-2">
+          <button type="button" onClick={() => setEditing((v) => !v)} className="press tap text-xs font-semibold text-lift-2">
             {editing ? t('Done') : t('Edit')}
           </button>
         )
@@ -152,8 +153,9 @@ function StartCard() {
   const { data: profile } = useProfile();
   const { data: exercises } = useExercises();
   const start = useStartWorkout();
+  const today = useToday();
   const split = splitOf(profile);
-  const scheduled = profile ? dayTypeForDate(profile, new Date()) : null;
+  const scheduled = profile ? dayTypeForDate(profile, parseISODate(today)) : null;
   const [pick, setPick] = useState<DayType | null>(null);
   const chosen = (pick && split.days.some((d) => d.id === pick) ? pick : null) ?? scheduled ?? split.days[0]?.id ?? null;
   if (!chosen) return null;
@@ -198,8 +200,9 @@ function StartCard() {
 
 function TemplatesCard() {
   const { data: profile } = useProfile();
+  const today = useToday();
   const split = splitOf(profile);
-  const scheduled = profile ? dayTypeForDate(profile, new Date()) : null;
+  const scheduled = profile ? dayTypeForDate(profile, parseISODate(today)) : null;
   const [pick, setPick] = useState<DayType | null>(null);
   const day = (pick && split.days.some((d) => d.id === pick) ? pick : null) ?? scheduled ?? split.days[0]?.id;
   if (!day) return null;

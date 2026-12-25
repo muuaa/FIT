@@ -37,7 +37,7 @@ function WeekStrip({ date, onPick, marks }: { date: string; onPick: (d: string) 
         <IconButton label={t('Previous week')} onClick={() => onPick(addDays(date, -7))}>
           <ChevronLeft size={20} className="rtl:-scale-x-100" />
         </IconButton>
-        <button type="button" onClick={() => onPick(today)} className="text-sm font-semibold">
+        <button type="button" onClick={() => onPick(today)} className="tap text-sm font-semibold">
           {monthLabel(date.slice(0, 7))}
           {date !== today && <span className="ms-2 text-xs font-medium text-accent">{t('Today')}</span>}
         </button>
@@ -161,7 +161,10 @@ export function PlanPage() {
       /* fine */
     }
   };
-  const myName = useProfile().data?.display_name ?? '';
+  const profileName = useProfile().data?.display_name ?? '';
+  // While looking at your partner the profile on screen is theirs: yours is kept aside.
+  const { viewing, self } = usePartnerStore();
+  const myName = viewing ? (self?.name ?? '') : profileName;
   // Mustafa is blue and Bana lavender on both phones (if the names say otherwise: you blue, your partner lavender).
   const partnerIsMustafa = /^mustafa/i.test(partner?.name ?? '') && !/^mustafa/i.test(myName);
   const WHO_COLOR: Record<Whose, string> = partnerIsMustafa ? { me: LAVENDER, them: BLUE, both: TEAL } : { me: BLUE, them: LAVENDER, both: TEAL };
@@ -318,7 +321,7 @@ export function PlanPage() {
             icon={CalendarDays}
             accent="var(--color-todo)"
             action={
-              <button type="button" onClick={() => addEvent()} className="text-xs font-semibold text-todo">
+              <button type="button" onClick={() => addEvent()} className="tap text-xs font-semibold text-todo">
                 {t('Add event')}
               </button>
             }
@@ -345,7 +348,7 @@ export function PlanPage() {
             icon={ListTodo}
             accent="var(--color-todo)"
             action={
-              <Link to="/life/todos" className="text-xs font-semibold text-todo">
+              <Link to="/life/todos" className="tap text-xs font-semibold text-todo">
                 {t('All')}
               </Link>
             }

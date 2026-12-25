@@ -13,7 +13,8 @@ import { useTodaySessions } from '@/hooks/useWorkouts';
 import { locale, t, tn } from '@/lib/i18n';
 import { PRAYERS } from '@/lib/islam';
 import { hm, sleptMin } from '@/lib/life';
-import { usePartnerStore } from '@/lib/partner';
+import { parseISODate } from '@/lib/date';
+import { useOtherPerson } from '@/lib/partner';
 import { dayLabel, dayTypeForDate } from '@/lib/split';
 
 interface Box {
@@ -33,16 +34,16 @@ function useLive(): Record<string, string> {
   const todos = useTodosOfToday().filter((x) => !x.done).length;
   const habits = useHabitsCount();
   const spent = useMoneySummary(9);
-  const partner = usePartnerStore((s) => s.partner);
+  const other = useOtherPerson();
   const { data: nights = [] } = useTable('sleep_logs');
   const { data: food = [] } = useFoodEntries(today);
   const { data: sessions = [] } = useTodaySessions();
   const night = nights.find((n) => n.date === today);
-  const workout = profile ? dayTypeForDate(profile, new Date()) : null;
+  const workout = profile ? dayTypeForDate(profile, parseISODate(today)) : null;
   return {
     '/plan': todos ? tn(todos, '{n} to-do', '{n} to-dos') : t('All clear'),
     '/health': night ? hm(sleptMin(night)) : t('Sleep'),
-    '/us': partner?.name ?? t('Together'),
+    '/us': other?.name ?? t('Together'),
     '/islam': period.on ? t('Excused') : t('{done} of {of}', { done: PRAYERS.filter((p) => mine?.prayers?.[p.key]).length, of: PRAYERS.length }),
     '/life': habits.due ? t('{done} of {of}', { done: habits.done, of: habits.due }) : t('Habits'),
     '/life/money': spent,

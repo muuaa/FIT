@@ -27,7 +27,7 @@ import type { Bill, BillCycle } from '@/types/db';
 const EMOJI = ['🏠', '💡', '💧', '📶', '📱', '🎬', '🎵', '☁️', '🚗', '🛡️', '🏋️', '💳'];
 
 function dueLabel(days: number): string {
-  if (days < 0) return t('{n} days overdue', { n: -days });
+  if (days < 0) return tn(-days, '{n} day overdue', '{n} days overdue');
   if (days === 0) return t('Due today');
   if (days === 1) return t('Due tomorrow');
   return t('In {n} days', { n: days });
@@ -66,6 +66,7 @@ function BillSheet({ bill, open, onClose }: { bill: Bill | null; open: boolean; 
       amount: Math.round(n! * 100) / 100,
       cycle,
       next_due: due,
+      due_day: bill?.due_day && due === bill.next_due ? bill.due_day : Number(due.slice(8)),
       category: 'Bills',
       log_expense: logExpense,
       created_at: bill?.created_at ?? new Date().toISOString(),
@@ -145,11 +146,12 @@ export function usePayBill() {
   const me = useSession((s) => s.user?.id);
   return (b: Bill) => {
     tick();
-    bills.put({ ...b, next_due: advanceDue(b.next_due, b.cycle) });
+    const next = advanceDue(b.next_due, b.cycle, b.due_day);
+    bills.put({ ...b, next_due: next, due_day: b.due_day ?? Number(b.next_due.slice(8)) });
     if (b.log_expense && b.amount > 0)
       expenses.insert({ id: uid(), date: today, amount: b.amount, category: 'Bills', note: b.name, by: me, created_at: new Date().toISOString() });
     sendActivity('bill', { what: b.name, amount: money(b.amount, home.currency) });
-    toast.success(t('{name} paid. Next due {date}', { name: b.name, date: shortDate(advanceDue(b.next_due, b.cycle)) }));
+    toast.success(t('{name} paid. Next due {date}', { name: b.name, date: shortDate(next) }));
   };
 }
 

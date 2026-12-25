@@ -14,10 +14,10 @@ import { useHomeSettings } from '@/hooks/useHome';
 import { useTable, useTableActions } from '@/hooks/useTable';
 import { useToday } from '@/hooks/useToday';
 import { cn } from '@/lib/cn';
-import { addMonths, relativeDay } from '@/lib/date';
+import { addMonths, relativeDay, todayISO } from '@/lib/date';
 import { num } from '@/lib/format';
 import { t } from '@/lib/i18n';
-import { categoryEmoji, categoryOf, cycleDayOf, cycleDays, cycleFirst, cycleLabel, cycleOf, EXPENSE_CATEGORIES, money, sumAmount } from '@/lib/life';
+import { categoryEmoji, categoryOf, cycleDayOf, cycleDays, cycleFirst, cycleLabel, cycleLast, cycleOf, EXPENSE_CATEGORIES, money, sumAmount } from '@/lib/life';
 import { uid } from '@/lib/localDb';
 import { usePartnerStore } from '@/lib/partner';
 import { usePeople, type Person } from '@/lib/people';
@@ -106,7 +106,8 @@ export function ExpenseSheet({ open, onClose, date }: { open: boolean; onClose: 
           </div>
         </div>
         <Field label={t('Where / what')} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('Optional, e.g. Carrefour or lunch')} />
-        <DateField label={t('Date')} value={day} onChange={setDay} />
+        {/* Not past this money month: Expenses can't show one that hasn't begun. */}
+        <DateField label={t('Date')} value={day} onChange={setDay} max={cycleLast(cycleOf(todayISO(), home.month_start), home.month_start)} />
       </div>
     </Sheet>
   );

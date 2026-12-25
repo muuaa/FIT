@@ -14,8 +14,8 @@ import { useTable, useTableActions } from '@/hooks/useTable';
 import { usePrayerDay, useToday } from '@/hooks/useToday';
 import { useSetWater, useWater } from '@/hooks/useWater';
 import { BACKGROUND } from '@/lib/background';
-import { t } from '@/lib/i18n';
-import { PRAYERS, type PrayerKey } from '@/lib/islam';
+import { t, tn } from '@/lib/i18n';
+import { prayerByClock, PRAYERS, type PrayerKey } from '@/lib/islam';
 import { habitDueOn } from '@/lib/life';
 import { all, isViewingPartner } from '@/lib/localDb';
 import { syncNow } from '@/lib/sync';
@@ -58,8 +58,7 @@ function currentPrayerOf(times: Record<string, Date> | null): PrayerKey {
   const now = new Date();
   const hit = times ? [...PRAYERS].reverse().find((p) => times[p.key] <= now)?.key : null;
   if (hit) return hit as PrayerKey;
-  const h = now.getHours();
-  return (h < 12 ? 'fajr' : h < 15 ? 'dhuhr' : h < 17 ? 'asr' : h < 19 ? 'maghrib' : 'isha') as PrayerKey;
+  return prayerByClock(now);
 }
 
 /** A tap the phone queued: what, and for which day (taps from another day are dropped). */
@@ -301,7 +300,7 @@ function useEveryday(today: string) {
       ? {
           title: `${bill.emoji ?? ''} ${bill.name}`.trim(),
           amount: bill.amount > 0 ? money(bill.amount, cur) : '',
-          when: billIn < 0 ? t('{n} days late', { n: -billIn }) : billIn === 0 ? t('Due today') : billIn === 1 ? t('Due tomorrow') : t('In {n} days', { n: billIn }),
+          when: billIn < 0 ? tn(-billIn, '{n} day late', '{n} days late') : billIn === 0 ? t('Due today') : billIn === 1 ? t('Due tomorrow') : t('In {n} days', { n: billIn }),
           late: billIn <= 0,
         }
       : null,
@@ -494,7 +493,7 @@ export function QuickRunner() {
       } else if (tap.what === 'azkar-done' && q.islam.canWrite) {
         const which = tap.arg === 'evening' ? 'evening' : 'morning';
         if (!azkar?.[which]) {
-          azkar = { ...(azkar ?? {}), [which]: true };
+          azkar = { ...(azkar ?? {}), [which]: true, ...(which === 'morning' ? { wakeup: true } : {}) };
           islamChanged = true;
         }
       }

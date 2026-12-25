@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Download, RefreshCw, Sparkles, X } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Sheet';
+import { cn } from '@/lib/cn';
 import { t } from '@/lib/i18n';
 import { appUpdate, dismissUpdate, downloadUpdate, needsReinstall, useUpdates } from '@/lib/updates';
 
@@ -31,7 +32,8 @@ export function UpdateNotice() {
   );
   if (kind === 'required' && s.latest)
     return (
-      <div className="fixed inset-0 z-[70] grid place-items-center bg-bg/95 p-6" role="dialog" aria-label={t('Update required')}>
+      // Above everything, except its own reinstall steps (an ordinary sheet).
+      <div className={cn('fixed inset-0 grid place-items-center bg-bg/95 p-6', steps ? 'z-[45]' : 'z-[70]')} role="dialog" aria-label={t('Update required')}>
         <div className="glass-strong w-full max-w-sm rounded-[28px] p-6 text-center">
           <Sparkles size={28} className="mx-auto text-accent" />
           <h2 className="mt-3 text-xl font-bold">{t('Update required')}</h2>

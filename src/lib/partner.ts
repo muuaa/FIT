@@ -3,9 +3,11 @@ import { PRAYER_HABIT_IDS } from './excused';
 import { dayLabel, dayOf, splitOf } from './split';
 import { useEffect } from 'react';
 import { create } from 'zustand';
+import { onPeriodOn } from './cycle';
+import { addDays } from './date';
 import { t } from './i18n';
 import { queryClient } from './queryClient';
-import { all, enterView, exitView, getProfile, TABLE_NAMES, type TableName } from './localDb';
+import { all, enterView, exitView, getProfile, readKey, TABLE_NAMES, writeKey, type TableName } from './localDb';
 import { supabase } from './supabase';
 import { JOINT_TABLES, pauseSync } from './sync';
 import type { Profile, SleepLog } from '@/types/db';
@@ -39,16 +41,55 @@ export function useOtherPerson(): Partner | null {
   return viewing ? self : partner;
 }
 
+/** Whose partner is in the store (another account can sign in on the same phone). */
+let foundFor: string | null = null;
+
+/** The partner as last found on this phone, so their name and shared things show with no connection too. */
+function keptPartner(): Partner | null {
+  try {
+    const p = JSON.parse(readKey('partner') ?? 'null') as Partner | null;
+    return p?.id && p.name ? p : null;
+  } catch {
+    return null;
+  }
+}
+function keepPartner(p: Partner | null): void {
+  if (usePartnerStore.getState().viewing) return;
+  try {
+    writeKey('partner', JSON.stringify(p));
+  } catch {
+    /* storage full: found again next time */
+  }
+}
+
 /** Look up the partner (the other account). Their profile row is readable to us. */
 export async function findPartner(myId: string): Promise<void> {
   if (!supabase) return;
+  if (foundFor !== myId) {
+    foundFor = myId;
+    usePartnerStore.setState({ partner: keptPartner() });
+  }
   if (!usePartnerStore.getState().viewing) usePartnerStore.setState({ self: { id: myId, name: ownName() } });
-  const { data } = await supabase.from('records').select('user_id,data').eq('tbl', 'profile').neq('user_id', myId).limit(1);
+  const { data, error } = await supabase.from('records').select('user_id,data').eq('tbl', 'profile').neq('user_id', myId).limit(1);
+  if (error || foundFor !== myId) return; // no connection: keep who we know
   const row = data?.[0];
-  if (!row) return usePartnerStore.setState({ partner: null });
+  if (!row) {
+    // Signed out in the background (an old session with no connection) reads as "nobody" too.
+    if (!(await supabase.auth.getSession()).data.session || foundFor !== myId) return;
+    keepPartner(null);
+    return usePartnerStore.setState({ partner: null });
+  }
   const profile = row.data as Partial<Profile> | null;
   const name = String(profile?.display_name ?? '').trim();
-  usePartnerStore.setState({ partner: { id: row.user_id as string, name: name || t('Partner'), month_start: profile?.month_start } });
+  const partner = { id: row.user_id as string, name: name || t('Partner'), month_start: profile?.month_start };
+  keepPartner(partner);
+  usePartnerStore.setState({ partner });
+}
+
+/** Signed out: nobody's partner any more. */
+export function forgetPartner(): void {
+  foundFor = null;
+  usePartnerStore.setState({ partner: null, self: null });
 }
 
 export async function viewPartner(): Promise<void> {
@@ -78,6 +119,7 @@ export async function viewPartner(): Promise<void> {
     }
     const self = usePartnerStore.getState().self;
     if (self) usePartnerStore.setState({ self: { ...self, name: ownName() } }); // before the profile swaps
+    window.dispatchEvent(new Event('btflush')); // save what's half typed while it's still your data
     pauseSync(true);
     enterView(tables, profile, partner.id);
     queryClient.clear(); // drop cached screens of our own data before showing theirs
@@ -132,18 +174,25 @@ export async function fetchDaySnapshot(userId: string, date: string): Promise<Da
   if (!supabase) throw new Error('offline');
   const base = () => supabase!.from('records').select('tbl,data').eq('user_id', userId).eq('deleted', false);
   const home = () => supabase!.from('household_records').select('tbl,data').eq('deleted', false);
-  const [small, day, habits, ticks] = await Promise.all([
+  const [small, day, habits, ticks, cycle] = await Promise.all([
     base().eq('tbl', 'profile'),
-    base().in('tbl', ['water_days', 'checkins', 'sleep_logs', 'workout_sessions', 'period_days']).eq('data->>date', date),
+    base().in('tbl', ['water_days', 'checkins', 'sleep_logs', 'workout_sessions']).eq('data->>date', date),
     home().eq('tbl', 'habits'), // shared
     home().in('tbl', ['habit_logs', 'islam_days']).eq('data->>date', date).eq('data->>by', userId),
+    base().in('tbl', ['period_days', 'cycle_days']).gte('data->>date', addDays(date, -200)).lte('data->>date', date),
   ]);
-  for (const r of [small, day, habits, ticks]) if (r.error) throw new Error(r.error.message);
+  for (const r of [small, day, habits, ticks, cycle]) if (r.error) throw new Error(r.error.message);
   const rows = [...(small.data ?? []), ...(day.data ?? []), ...(habits.data ?? []), ...(ticks.data ?? [])];
   const of = (t: string) => rows.filter((r) => r.tbl === t).map((r) => r.data as Record<string, unknown>);
   const profile = (of('profile')[0] ?? {}) as Record<string, unknown>;
   const wd = new Date(`${date}T12:00:00`).getDay();
-  const excused = of('period_days').length > 0;
+  // A period that's still going counts, though its new day is only saved once they open the app.
+  const cycleRows = (tbl: string) => (cycle.data ?? []).filter((r) => r.tbl === tbl).map((r) => r.data as { date: string; ended?: boolean });
+  const excused = onPeriodOn(
+    cycleRows('period_days').map((r) => r.date),
+    cycleRows('cycle_days').filter((r) => r.ended).map((r) => r.date),
+    date,
+  );
   const due = of('habits').filter(
     (h) =>
       !h.archived &&

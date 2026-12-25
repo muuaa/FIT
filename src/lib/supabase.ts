@@ -21,6 +21,20 @@ export const supabase: SupabaseClient | null = cloudEnabled
     })
   : null;
 
+/**
+ * Who is signed in on this phone, read straight from what's stored. With no connection an older
+ * session can't be renewed and Supabase answers "nobody", though they never signed out.
+ */
+export function keptUser(): { id: string; email: string } | null {
+  if (!supabase) return null;
+  try {
+    const s = JSON.parse(localStorage.getItem('fit.auth') ?? 'null') as { refresh_token?: string; user?: { id?: string; email?: string } } | null;
+    return s?.refresh_token && s.user?.id ? { id: s.user.id, email: s.user.email ?? '' } : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Where links in Supabase emails (confirm, reset password) should land: this app's own address. */
 export function appUrl(): string {
   return new URL(import.meta.env.BASE_URL, window.location.origin).toString();

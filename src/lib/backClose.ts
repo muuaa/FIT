@@ -41,6 +41,13 @@ window.addEventListener('popstate', () => {
   settle(); // another one still open underneath: Back should close that one too
 });
 
+// The app was refreshed while something was open: its step is still in the history, so take it out
+// (or use it, if something opens right away). Otherwise the next thing opened would need two Backs.
+if (marked()) {
+  armed = true;
+  settle();
+}
+
 /** Close with the phone's Back while `isOpen`. */
 export function useBackClose(isOpen: boolean, onClose: () => void): void {
   const close = useRef(onClose);

@@ -1,17 +1,17 @@
 import { reportVersion } from '@/lib/appInfo';
 import { useQueryClient } from '@tanstack/react-query';
-import { findPartner, usePartnerStore, viewMe } from '@/lib/partner';
+import { findPartner, forgetPartner, usePartnerStore, viewMe } from '@/lib/partner';
 import { t } from '@/lib/i18n';
 import { CloudOff, RefreshCw, TriangleAlert } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Logo } from '@/components/Logo';
 import { Button } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/States';
-import { getProfile, setNamespace } from '@/lib/localDb';
+import { getProfile, hasDataOf, setNamespace } from '@/lib/localDb';
 import { migrateLegacyIntoAccount } from '@/lib/migrate';
 import { refreshPush } from '@/lib/push';
 import { loadPrivacy } from '@/lib/privacy';
-import { cloudEnabled, supabase } from '@/lib/supabase';
+import { cloudEnabled, keptUser, supabase } from '@/lib/supabase';
 import { hasSyncedBefore, startSync, stopSync, syncNow, useSyncStore } from '@/lib/sync';
 import { toast } from '@/stores/toastStore';
 import { AuthScreen, NewPasswordScreen } from './AuthScreen';
@@ -84,11 +84,28 @@ export function AuthGate({ children }: { children: ReactNode }) {
       return;
     }
     let alive = true;
+    const leave = () => {
+      viewMe();
+      activeUser.current = null;
+      stopSync();
+      setNamespace('signed-out');
+      loadPrivacy(null);
+      forgetPartner();
+      useSession.setState({ user: null });
+      qc.clear();
+      setPhase('signedOut');
+    };
+    // Signed in before and their data is here: open at once, without waiting for the sign-in to be
+    // renewed (which takes a while on a bad connection, and can't happen with none).
+    const kept = keptUser();
+    const fromLink = /access_token|code=|type=/.test(window.location.hash + window.location.search);
+    if (kept && !fromLink && hasDataOf(kept.id)) void enter(kept.id, kept.email);
     void supabase.auth.getSession().then(({ data }) => {
       if (!alive) return;
       const u = data.session?.user;
       if (u) void enter(u.id, u.email ?? '');
-      else setPhase('signedOut');
+      // Still signed in, only the renewal failed: stay in the app, it's tried again by itself.
+      else if (!(activeUser.current && keptUser())) leave();
     });
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'PASSWORD_RECOVERY') {
@@ -98,15 +115,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
       const u = session?.user;
       if (u) void enter(u.id, u.email ?? '');
       else if (event === 'SIGNED_OUT') {
-        // Also covers a session that expired on its own: stop syncing and leave the account's space.
-        viewMe();
-        activeUser.current = null;
-        stopSync();
-        setNamespace('signed-out');
-        loadPrivacy(null);
-        useSession.setState({ user: null });
-        qc.clear();
-        setPhase('signedOut');
+        // Also covers a session that ended on its own: stop syncing and leave the account's space.
+        leave();
       }
     });
     return () => {
@@ -122,7 +132,11 @@ export function AuthGate({ children }: { children: ReactNode }) {
       if (document.visibilityState === 'visible' && u && !usePartnerStore.getState().partner) void findPartner(u.id);
     };
     document.addEventListener('visibilitychange', again);
-    return () => document.removeEventListener('visibilitychange', again);
+    window.addEventListener('online', again);
+    return () => {
+      document.removeEventListener('visibilitychange', again);
+      window.removeEventListener('online', again);
+    };
   }, []);
 
   // Sign-out from Settings clears the session store; follow it here.

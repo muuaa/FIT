@@ -16,6 +16,7 @@ import { cn } from '@/lib/cn';
 import { t } from '@/lib/i18n';
 import { cardLight, DEFAULT_LOOK, LOOK_COLORS, READY_LOOKS, sameLook, useLook, useTryLook, type FullLook } from '@/lib/look';
 import { useOwnData } from '@/lib/partner';
+import { usePrivacy } from '@/lib/privacy';
 import type { LookColor, LookPattern } from '@/types/db';
 
 const COLORS = ['sections', ...Object.keys(LOOK_COLORS)] as LookColor[];
@@ -60,6 +61,7 @@ export function AppearanceLink() {
 
 export function AppearancePage() {
   useOwnData();
+  const hiding = usePrivacy((s) => s.hidden); // Quick hide: nothing about a partner
   const look = useLook();
   const wear = useWear();
   const set = (patch: Partial<FullLook>) => {
@@ -181,7 +183,7 @@ export function AppearancePage() {
             />
           </Row>
         </Card>
-        <p className="px-1 text-center text-[13.5px] text-ink-3">{t('Only you see this look. Your partner picks their own.')}</p>
+        <p className="px-1 text-center text-[13.5px] text-ink-3">{hiding ? t('Only you see this look.') : t('Only you see this look. Your partner picks their own.')}</p>
         {!sameLook(look, DEFAULT_LOOK) && (
           <button
             type="button"

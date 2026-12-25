@@ -14,6 +14,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-25d',
+    title: 'Smoother and safer',
+    items: [
+      '✍️ What you type is always kept: your weekly review, notes, journal and mood save even if you leave the page straight away.',
+      '📶 With no internet the app opens at once, and you stay signed in with your partner’s name still there.',
+      '🌙 At midnight the app moves on to the new day, but no longer closes what you’re still writing.',
+      '🧾 Bills due on the 31st go back to the 31st after a shorter month.',
+      '🔧 And many small fixes, from the Back button to prayer days and reminders.',
+    ],
+  },
+  {
     id: '2026-12-25c',
     title: 'The whole screen',
     items: [
