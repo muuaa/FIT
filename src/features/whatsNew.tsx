@@ -18,16 +18,19 @@ import { RELEASES, type Release } from '@/lib/releases';
 export { RELEASES, type Release };
 
 const KEY = 'fit.news.seen';
-const read = (): string | null => {
+/** How many lines the newest one had when it was seen: if some were added since, it shows again. */
+const LINES = 'fit.news.lines';
+const read = (key = KEY): string | null => {
   try {
-    return localStorage.getItem(KEY);
+    return localStorage.getItem(key);
   } catch {
     return null;
   }
 };
-const write = (id: string) => {
+const seeLatest = () => {
   try {
-    localStorage.setItem(KEY, id);
+    localStorage.setItem(KEY, RELEASES[0].id);
+    localStorage.setItem(LINES, String(RELEASES[0].items.length));
   } catch {
     /* fine */
   }
@@ -38,21 +41,25 @@ const write = (id: string) => {
  * that already had the app before this pop-up existed gets the latest one.
  */
 function unseen(hadApp: boolean): Release[] {
-  const latest = RELEASES[0]?.id;
+  const latest = RELEASES[0];
   if (!latest) return [];
   const seen = read();
   if (!seen) {
-    write(latest);
-    return hadApp ? [RELEASES[0]] : [];
+    if (hadApp) return [latest]; // seen once it's closed
+    seeLatest();
+    return [];
   }
+  if (seen === latest.id && latest.items.length > Number(read(LINES) ?? Infinity)) return [latest];
   return RELEASES.filter((r) => r.id > seen).slice(0, 3);
 }
 
-const useNews = create<{ open: Release[] | null }>()(() => ({ open: null }));
+const useNews = create<{ open: Release[] | null; at: number }>()(() => ({ open: null, at: 0 }));
+/** Closed sooner than this without "Got it", nobody read it: a tap or Back meant for the page underneath. */
+const READ_MS = 1500;
 
 /** Show what's new again (Settings). */
 export function showWhatsNew(): void {
-  useNews.setState({ open: RELEASES.slice(0, 3) });
+  useNews.setState({ open: RELEASES.slice(0, 3), at: Date.now() });
 }
 
 export function WhatsNew() {
@@ -66,7 +73,7 @@ export function WhatsNew() {
     const check = () => {
       if (!getMeta().welcomed) return false;
       const u = unseen(hadApp);
-      if (u.length) useNews.setState({ open: u });
+      if (u.length) useNews.setState({ open: u, at: Date.now() });
       return true;
     };
     if (check()) return;
@@ -74,17 +81,19 @@ export function WhatsNew() {
     return () => window.clearInterval(id);
   }, []);
   if (!open) return null;
-  const close = () => {
-    write(RELEASES[0].id);
+  const done = () => {
+    seeLatest();
     useNews.setState({ open: null });
   };
+  // A stray tap while the app is opening: it comes back the next time.
+  const close = () => (Date.now() - useNews.getState().at < READ_MS ? useNews.setState({ open: null }) : done());
   return (
     <Sheet
       open
       onClose={close}
       title={t('What’s new')}
       footer={
-        <Button variant="primary" block onClick={close}>
+        <Button variant="primary" block onClick={done}>
           {t('Got it')}
         </Button>
       }
