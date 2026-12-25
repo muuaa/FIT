@@ -19,6 +19,7 @@ export const RELEASES: Release[] = [
     items: [
       '📱 The app fills your screen, from behind the clock at the top to the very bottom. This part needs the new Android app.',
       '👇 The bottom bar is now part of the screen’s edge: full width, with more room for each button.',
+      '🌗 Every screen is a softer dark: easier to read, and not so black.',
     ],
     apk: { code: 39, version: '1.38' },
   },
