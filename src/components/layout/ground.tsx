@@ -1,6 +1,6 @@
 import { useLayoutEffect } from 'react';
-import { LOOK_COLORS, shadeGround, shadeTop, useLook } from '@/lib/look';
-import type { Look } from '@/types/db';
+import { LOOK_COLORS, shadeGround, shadeTop, useLook, type FullLook } from '@/lib/look';
+import { Pattern } from './Pattern';
 
 /** A page's colours: the light at the top, and the soft dark ground it fades into. */
 type Scene = [top: string, ground: string];
@@ -18,6 +18,7 @@ const indigo: Scene = ['#343a63', '#1f2338'];
 const blue: Scene = ['#23405f', '#1c2636'];
 const sky: Scene = ['#164455', '#1a2733'];
 const slate: Scene = ['#363a4c', '#20232f'];
+const red: Scene = ['#5f323a', '#292035'];
 
 /** Every page has the colour of the box or tile that opens it. The longest matching path wins. */
 const SCENES: Record<string, Scene> = {
@@ -46,10 +47,18 @@ const SCENES: Record<string, Scene> = {
 };
 
 /** One colour for every section, when that's what you chose. */
-const ONE: Record<keyof typeof LOOK_COLORS, Scene> = { purple, blue, teal, green, pink, orange };
+const ONE: Record<keyof typeof LOOK_COLORS, Scene> = { purple, blue, sky, teal, green, lime, gold, orange, red, pink, grey: slate };
+
+/** Home's sky and land in your colour, when it doesn't follow the hour. */
+export function colorSky(look: FullLook): Record<'top' | 'mid' | 'low' | 'land' | 'near', string> {
+  const [top, near] = lookScene(look.color === 'sections' ? '/plan' : '/', look);
+  const accent = look.color === 'sections' ? LOOK_COLORS.purple.accent : LOOK_COLORS[look.color].accent;
+  const mix = (a: string, n: number, b: string) => `color-mix(in oklab, ${a} ${n}%, ${b})`;
+  return { top, mid: mix(accent, 10, top), low: mix(accent, 34, top), land: mix(top, 55, near), near };
+}
 
 /** A page's colours in your look. */
-export function lookScene(path: string, look: Required<Look>): Scene {
+export function lookScene(path: string, look: FullLook): Scene {
   const [top, ground] = look.color === 'sections' ? sceneFor(path) : ONE[look.color];
   return [shadeTop(top, look.shade), shadeGround(ground, look.shade)];
 }
@@ -84,10 +93,11 @@ export function PageGround({ path }: { path: string }) {
   }, [home, ground, top, light]);
   useLayoutEffect(() => {
     const root = document.documentElement;
-    root.dataset.shade = look.shade;
+    root.dataset.shade = look.shade > 60 ? 'light' : 'dark';
+    root.dataset.icons = look.icons;
     if (look.color === 'sections') root.style.removeProperty('--color-accent');
     else root.style.setProperty('--color-accent', LOOK_COLORS[look.color].accent);
-  }, [look.shade, look.color]);
+  }, [look.shade, look.color, look.icons]);
   if (home) return null;
   return (
     <>
@@ -97,7 +107,9 @@ export function PageGround({ path }: { path: string }) {
         aria-hidden
         className="pointer-events-none fixed inset-x-0 top-0 h-[calc(env(safe-area-inset-top)+var(--band,240px))] lg:start-64"
         style={{ background: light }}
-      />
+      >
+        <Pattern of={look.pattern} />
+      </div>
     </>
   );
 }

@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-25b',
+    title: 'Make it yours',
+    items: [
+      '🎨 Settings has a new Appearance page: eight ready looks, or your own colour, brightness, background and icons.',
+      '👀 Every change shows at once, and only on your side. Your partner picks their own.',
+      '✨ The bar at the top of every page is lighter and blends into the page.',
+    ],
+  },
+  {
     id: '2026-12-25',
     title: 'Fewer notifications',
     items: [

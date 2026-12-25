@@ -198,7 +198,7 @@ export function IslamPage() {
             </div>
             {nextUp && (
               <div className="shrink-0 text-end">
-                <div className="tabular text-[15px] font-semibold" style={{ color: SKY[currentPrayer].text }}>
+                <div className="tabular text-[15px] font-semibold" style={{ color: `color-mix(in oklab, ${SKY[currentPrayer].text} 45%, white)` }}>
                   {nowP ? t('{prayer} in {in}', { prayer: nextUp.label, in: inText(nextUp.inMin) }) : t('in {in}', { in: inText(nextUp.inMin) })}
                 </div>
                 <div className="tabular text-xs font-medium text-white/85">

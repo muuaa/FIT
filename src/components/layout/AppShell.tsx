@@ -13,6 +13,8 @@ import { useActiveWorkout, useRestStore } from '@/stores/workoutStore';
 import { BottomNav, SideNav, TABS } from './BottomNav';
 import { QuickAdd } from './QuickAdd';
 import { PageGround } from './ground';
+import { Pattern } from './Pattern';
+import { useLook } from '@/lib/look';
 import { RestTimerBar } from './RestTimerBar';
 import { useAutoHealthSync } from '@/lib/health';
 import { QuickRunner, useWidgetSync } from '@/features/quick';
@@ -81,6 +83,7 @@ export function PageHeader({
   const scrolled = useScrolled();
   const compact = (Boolean(back) && !large) || scrolled;
   const longPress = useUnhidePress();
+  const look = useLook();
   const { pathname } = useLocation();
   const tab = TABS.find((x) => x.to === pathname);
   // The coloured sky behind the page (PageGround) is shorter on pages with only a bar.
@@ -102,7 +105,9 @@ export function PageHeader({
             scrolled ? 'opacity-100' : 'opacity-0',
           )}
         >
-          <div className="h-[calc(env(safe-area-inset-top)+var(--band,240px))]" style={{ background: 'var(--page-light)' }} />
+          <div className="h-[calc(env(safe-area-inset-top)+var(--band,240px))]" style={{ background: 'var(--page-light)' }}>
+            <Pattern of={look.pattern} />
+          </div>
         </div>
         <div className="relative flex h-14 items-center gap-2">
           {back && (
@@ -177,7 +182,7 @@ function PersonSwitch() {
         else void viewPartner().catch((e) => toast.error(e instanceof Error ? e.message : t('Could not load')));
       }}
       className={cn('press relative grid place-items-center text-[16px] font-bold', viewing && 'outline-2 outline-offset-2 outline-white')}
-      style={gloss('var(--color-us)', '0 6px 12px -8px')}
+      style={{ ...gloss('var(--color-us)', '0 6px 12px -8px'), ['--gloss' as string]: undefined }}
     >
       {loading ? <Loader2 size={17} className="animate-spin" /> : initial}
       <span aria-hidden className="absolute -bottom-1 -end-1 grid size-[18px] place-items-center rounded-full bg-white text-[#13141d]">

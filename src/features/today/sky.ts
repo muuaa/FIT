@@ -1,6 +1,6 @@
 /** The colours of the sky through the day, and how high the sun is, from today's real times. */
 import type { Times } from '@/lib/prayerTimes';
-import type { LookShade } from '@/types/db';
+import { atShade } from '@/lib/look';
 
 type RGB = [number, number, number];
 interface Stop {
@@ -30,24 +30,22 @@ function stops(t: Times): Stop[] {
 
 const rgb = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as RGB;
 /** The app's soft dark, and how much of each colour is left over it: a calm sky on dark land. */
-const SHADES: Record<LookShade, { dark: RGB; keep: number[] }> = {
-  dark: { dark: [14, 15, 24], keep: [0.46, 0.46, 0.46, 0.34, 0.16, 1] },
-  balanced: { dark: [27, 30, 45], keep: [0.62, 0.62, 0.6, 0.48, 0.3, 1] },
-  light: { dark: [37, 41, 61], keep: [0.74, 0.72, 0.68, 0.58, 0.36, 1] },
-};
-const mix = (a: string, b: string, k: number, DARK: RGB, keep: number) => {
+const DARK: [RGB, RGB, RGB] = [[14, 15, 24], [27, 30, 45], [37, 41, 61]];
+const KEEP: [number, number, number][] = [[0.46, 0.62, 0.74], [0.46, 0.62, 0.72], [0.46, 0.6, 0.68], [0.34, 0.48, 0.58], [0.16, 0.3, 0.36], [1, 1, 1]];
+const mix = (a: string, b: string, k: number, dark: RGB, keep: number) => {
   const y = rgb(b);
-  return `rgb(${rgb(a).map((v, i) => Math.round(DARK[i] + (v + (y[i] - v) * k - DARK[i]) * keep)).join(' ')})`;
+  return `rgb(${rgb(a).map((v, i) => Math.round(dark[i] + (v + (y[i] - v) * k - dark[i]) * keep)).join(' ')})`;
 };
 
-export function skyAt(now: Date, times: Times, shade: LookShade) {
+export function skyAt(now: Date, times: Times, shade: number) {
   const list = stops(times);
   const n = now.getTime();
   const i = list.findIndex((s) => s.at > n);
   const a = i < 0 ? list[list.length - 1] : list[Math.max(0, i - 1)];
   const b = i < 0 ? a : list[i];
   const k = b.at > a.at ? Math.min(1, Math.max(0, (n - a.at) / (b.at - a.at))) : 0;
-  const [top, mid, low, land, near, sun] = a.c.map((c, j) => mix(c, b.c[j], k, SHADES[shade].dark, SHADES[shade].keep[j]));
+  const dark = [0, 1, 2].map((c) => atShade(shade, [DARK[0][c], DARK[1][c], DARK[2][c]])) as RGB;
+  const [top, mid, low, land, near, sun] = a.c.map((c, j) => mix(c, b.c[j], k, dark, atShade(shade, KEEP[j])));
   return { top, mid, low, land, near, sun, night: a.night + (b.night - a.night) * k };
 }
 

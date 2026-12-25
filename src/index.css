@@ -88,6 +88,18 @@
   }
 }
 
+/* Icon styles from Settings › Appearance: glossy is gloss() itself. */
+html[data-icons='soft'] [style*='--gloss'] {
+  background: color-mix(in oklab, var(--gloss) 24%, transparent) !important;
+  box-shadow: none !important;
+  color: color-mix(in oklab, var(--gloss) 88%, white) !important;
+}
+html[data-icons='line'] [style*='--gloss'] {
+  background: transparent !important;
+  box-shadow: inset 0 0 0 1.75px color-mix(in oklab, var(--gloss) 70%, transparent) !important;
+  color: var(--gloss) !important;
+}
+
 /* Small text a step brighter on the lighter look, to stay easy to read (src/lib/look.ts). */
 html[data-shade='light'] {
   --color-ink-2: #e0e3eb;
@@ -282,4 +294,29 @@ html[data-viewing] main [data-write] {
 html[data-viewing] main :is(input, textarea):not([type="search"]):not([placeholder*="Search" i]):not([aria-label*="Search" i]) {
   pointer-events: none;
   caret-color: transparent;
+}
+
+/* Brightness in Settings › Appearance: a track of your own colour from dark to light. */
+.look-range {
+  appearance: none;
+  height: 34px;
+  border-radius: 17px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  touch-action: pan-y;
+}
+.look-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 4px solid white;
+  background: var(--page-top);
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.45);
+}
+.look-range::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 4px solid white;
+  background: var(--page-top);
 }
