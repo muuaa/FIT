@@ -48,21 +48,25 @@ function sceneFor(path: string): Scene {
   return slate;
 }
 
-/** The phone's status bar continues the top of the page instead of sitting on it as a black strip. */
-export function paintStatusBar(color: string) {
+/**
+ * What is above a page takes the colour of its top, never a black strip: the phone's status bar, the header
+ * once you scroll, and what shows if the page is pulled down.
+ */
+export function paintTop(color: string) {
+  document.documentElement.style.setProperty('--page-top', color);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
 }
 
 /**
  * The coloured ground behind every page except Home, which paints its own from the hour of the day.
- * `--ground` on the document also colours the header once you scroll, and the sheets.
+ * `--ground` on the document also colours the sheets.
  */
 export function PageGround({ path }: { path: string }) {
   const home = path === '/';
   const [top, ground] = sceneFor(path);
   useLayoutEffect(() => {
     document.documentElement.style.setProperty('--ground', home ? 'var(--home-ground, var(--color-bg))' : ground);
-    if (!home) paintStatusBar(top);
+    if (!home) paintTop(top);
   }, [home, ground, top]);
   if (home) return null;
   return (

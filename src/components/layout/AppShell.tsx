@@ -91,7 +91,7 @@ export function PageHeader({
       <header
         className={cn(
           'pt-safe sticky top-0 z-30 -mx-4 px-4 transition-[background-color,border-color] duration-300 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8',
-          scrolled ? 'border-b border-white/[0.08] bg-(--ground)' : 'border-b border-transparent',
+          scrolled ? 'border-b border-white/[0.08] bg-(--page-top)' : 'border-b border-transparent',
         )}
       >
         <div className="flex h-14 items-center gap-2">

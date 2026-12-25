@@ -6,7 +6,7 @@ import { Check, ChevronRight, MapPin } from 'lucide-react';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { useTabs } from '@/components/layout/BottomNav';
-import { paintStatusBar } from '@/components/layout/ground';
+import { paintTop } from '@/components/layout/ground';
 import { useIslamDay, usePeriodToday } from '@/features/islam/IslamPage';
 import { useGoesToJumuah } from '@/features/islam/jumuah';
 import { clock, inText, usePrayerTimes } from '@/features/islam/PrayerTimes';
@@ -191,10 +191,9 @@ export function SkyBackdrop() {
   const now = new Date();
   const times = pt.times ?? ordinaryDay();
   const sky = skyAt(now, times);
-  // The header takes the same colour once you scroll.
   useEffect(() => {
     document.documentElement.style.setProperty('--home-ground', sky.near);
-    paintStatusBar(sky.top);
+    paintTop(sky.top);
   }, [sky.near, sky.top]);
   const top = `(env(safe-area-inset-top) + ${ABOVE}px + var(--arc) * ${HORIZON})`;
   return (

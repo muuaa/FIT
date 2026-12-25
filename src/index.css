@@ -88,9 +88,10 @@
   }
 }
 
-/* The page's own ground, over the plain dark of index.html (which is what shows while the app loads). */
+/* The colour at the top of the page, over the plain dark of index.html (which is what shows while the app loads). */
 html:root {
-  background: var(--ground, var(--color-bg));
+  background: var(--page-top, var(--color-bg));
+  overscroll-behavior-y: none;
 }
 html body {
   background: transparent;
