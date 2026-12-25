@@ -6,6 +6,7 @@ import webpush from 'npm:web-push@3.6.7';
 import { dueOn, timesOn, type CustomOpts } from './schedule.ts';
 import { prayerMinutes, type PrayerPlace } from './prayer.ts';
 import { islamEvents } from './islam.ts';
+import { onPeriodOn } from './period.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -167,6 +168,27 @@ function localNow(tz: string, offsetMin = 0) {
   return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}`, wd };
 }
 
+/** Habits that are prayers (the Islam tab's Duha): not due on period days. The app's list is in src/lib/excused.ts. */
+const PRAYER_HABITS = new Set(['notion-habit-duha']);
+
+/**
+ * Is prayer excused for this person on this day? A period that's still going counts too: its new day is
+ * only saved once they open the app, and prayer times come before that (Fajr above all).
+ */
+async function excusedOn(userId: string, date: string, profile: Record<string, unknown>): Promise<boolean> {
+  const since = new Date(Date.parse(`${date}T12:00:00Z`) - 200 * 86_400_000).toISOString().slice(0, 10);
+  const { data, error } = await db.from('records').select('tbl,data').eq('user_id', userId).eq('deleted', false).in('tbl', ['period_days', 'cycle_days']).gte('data->>date', since).lte('data->>date', date);
+  if (error) console.error('load period failed', error.message);
+  const rows = (data ?? []) as { tbl: string; data: { date: string; ended?: boolean } }[];
+  const len = Number(profile.period_len);
+  return onPeriodOn(
+    rows.filter((r) => r.tbl === 'period_days').map((r) => r.data.date),
+    rows.filter((r) => r.tbl === 'cycle_days' && r.data.ended).map((r) => r.data.date),
+    date,
+    len > 0 ? len : undefined,
+  );
+}
+
 /**
  * The user's synced rows we need for "smart" skipping. Day-specific tables are filtered to that
  * day in the query (Supabase returns at most 1000 rows per request, and logs pile up over time).
@@ -188,6 +210,7 @@ async function userState(userId: string, date: string) {
   const suppLogs = of('supplement_logs');
   const habitLogs = of('habit_logs');
   const wd = new Date(`${date}T12:00:00Z`).getUTCDay();
+  const excused = of('habits').some((h) => PRAYER_HABITS.has(String(h.id))) && (await excusedOn(userId, date, profile));
   return {
     lang: 'en' as Lang, // Arabic is switched off in the app for now
     split: String(profile.split_mode ?? 'PPL-UL'),
@@ -199,12 +222,14 @@ async function userState(userId: string, date: string) {
     suppsLeft: of('supplements')
       .filter((s) => s.active && !suppLogs.some((l) => l.supplement_id === s.id))
       .map((s) => String(s.name)),
+    excused,
     habitList: of('habits'),
     habitDone: new Set(habitLogs.map((l) => String(l.habit_id))),
     habitsLeft: of('habits').filter(
       (h) =>
         !h.archived &&
         (!(h.days as number[])?.length || (h.days as number[]).includes(wd)) &&
+        !(excused && PRAYER_HABITS.has(String(h.id))) &&
         !habitLogs.some((l) => l.habit_id === h.id),
     ).length,
   };
@@ -280,10 +305,9 @@ function islamState(userId: string, date: string): Promise<IslamState> {
   return islamCache.get(k)!;
 }
 async function loadIslamState(userId: string, date: string): Promise<IslamState> {
-  const [prof, day, period, anyPeriod] = await Promise.all([
+  const [prof, day, anyPeriod] = await Promise.all([
     db.from('records').select('data').eq('user_id', userId).eq('tbl', 'profile').eq('deleted', false).maybeSingle(),
     db.from('household_records').select('data').eq('tbl', 'islam_days').eq('deleted', false).eq('data->>date', date).eq('data->>by', userId).maybeSingle(),
-    db.from('records').select('row_id').eq('user_id', userId).eq('tbl', 'period_days').eq('deleted', false).eq('data->>date', date).limit(1),
     db.from('records').select('row_id').eq('user_id', userId).eq('tbl', 'period_days').eq('deleted', false).limit(1),
   ]);
   const p = (prof.data?.data ?? {}) as Record<string, unknown>;
@@ -293,7 +317,7 @@ async function loadIslamState(userId: string, date: string): Promise<IslamState>
     method: typeof p.prayer_method === 'string' ? p.prayer_method : undefined,
     hanafi: Boolean(p.asr_hanafi),
     day: (day.data?.data ?? {}) as Record<string, unknown>,
-    excused: (period.data ?? []).length > 0,
+    excused: await excusedOn(userId, date, p),
     // Jumu'ah at the mosque isn't required of women (Abu Dawud 1067): someone who tracks a cycle prays Dhuhr.
     jumuah: !(Boolean(p.track_cycle) || (anyPeriod.data ?? []).length > 0),
   };
@@ -324,7 +348,8 @@ async function runIslam(r: Reminder): Promise<number> {
         if (error.code !== '23505') console.error('claim slot failed', error.message);
         continue;
       }
-      if (r.smart && ((r.kind === 'prayer' && st.excused) || ev.done(st.day))) continue;
+      if (r.kind === 'prayer' && st.excused) continue; // whatever "skip ticked ones" says
+      if (r.smart && ev.done(st.day)) continue;
       sent += await sendTo(r.user_id, { title: ev.title, body: ev.body, tag: `islam-${ev.key}`, url: ev.url });
     }
   }
@@ -403,6 +428,7 @@ async function runDue() {
       if (r.kind === 'habit') {
         const h = st.habitList.find((x) => x.id === r.title);
         if (!h || h.archived) continue;
+        if (st.excused && PRAYER_HABITS.has(r.title)) continue;
         sent += await sendTo(r.user_id, { title: `${h.emoji ?? '🎯'} ${h.name}`, body: 'Time for this habit', tag: `habit-${r.title}`, url: '/FIT/life/habits' });
         break;
       }

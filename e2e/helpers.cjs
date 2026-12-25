@@ -74,4 +74,4 @@ function test(name, body) {
   })();
 }
 
-module.exports = { URL, MUSTAFA, BANA, A, B, open, test, seed, richSeed };
+module.exports = { checks, URL, MUSTAFA, BANA, A, B, open, test, seed, richSeed };

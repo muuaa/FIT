@@ -1,7 +1,8 @@
 /**
  * "What's new" releases (newest first). Plain data with no imports, so the build can read it too:
  * build.json carries the newest release, and the server notifies phones still on an older build.
- * Add a release at the TOP with every update worth telling people about.
+ * Add a release at the TOP with every update worth telling people about. Don't add to one that's already live:
+ * give the news its own release, with a new id, so it gets its own title and its own notification.
  */
 export interface Release {
   /** Unique and increasing (date, then a letter for a second one that day). */
@@ -13,6 +14,17 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    id: '2026-12-26c',
+    title: 'Quieter on period days, and news you missed',
+    items: [
+      '🌸 No prayer or Duha notifications on period days, even before you open the app that day.',
+      '📱 Android 1.39 fills the black strips at the top and bottom of the screen.',
+      '🌗 Every screen is a softer dark: easier to read, and not so black.',
+      '✨ What’s new pops up after every update again. It skipped Android 1.39, so those two lines are here now.',
+    ],
+    apk: { code: 40, version: '1.39' },
+  },
   {
     id: '2026-12-26b',
     title: 'Smoother and safer',
