@@ -1,4 +1,6 @@
 import { useLayoutEffect } from 'react';
+import { LOOK_COLORS, shadeGround, shadeTop, useLook } from '@/lib/look';
+import type { Look } from '@/types/db';
 
 /** A page's colours: the light at the top, and the soft dark ground it fades into. */
 type Scene = [top: string, ground: string];
@@ -43,6 +45,15 @@ const SCENES: Record<string, Scene> = {
   '/settings': slate,
 };
 
+/** One colour for every section, when that's what you chose. */
+const ONE: Record<keyof typeof LOOK_COLORS, Scene> = { purple, blue, teal, green, pink, orange };
+
+/** A page's colours in your look. */
+export function lookScene(path: string, look: Required<Look>): Scene {
+  const [top, ground] = look.color === 'sections' ? sceneFor(path) : ONE[look.color];
+  return [shadeTop(top, look.shade), shadeGround(ground, look.shade)];
+}
+
 function sceneFor(path: string): Scene {
   for (let p = path.replace(/\/+$/, ''); p; p = p.slice(0, p.lastIndexOf('/'))) if (SCENES[p]) return SCENES[p];
   return slate;
@@ -64,12 +75,19 @@ export function paintTop(color: string, light: string) {
  */
 export function PageGround({ path }: { path: string }) {
   const home = path === '/';
-  const [top, ground] = sceneFor(path);
+  const look = useLook();
+  const [top, ground] = lookScene(path, look);
   const light = `linear-gradient(180deg, ${top}, color-mix(in oklab, ${top} 38%, ${ground}) 55%, ${ground})`;
   useLayoutEffect(() => {
     document.documentElement.style.setProperty('--ground', home ? 'var(--home-ground, var(--color-bg))' : ground);
     if (!home) paintTop(top, light);
   }, [home, ground, top, light]);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.dataset.shade = look.shade;
+    if (look.color === 'sections') root.style.removeProperty('--color-accent');
+    else root.style.setProperty('--color-accent', LOOK_COLORS[look.color].accent);
+  }, [look.shade, look.color]);
   if (home) return null;
   return (
     <>

@@ -88,6 +88,12 @@
   }
 }
 
+/* Small text a step brighter on the lighter look, to stay easy to read (src/lib/look.ts). */
+html[data-shade='light'] {
+  --color-ink-2: #e0e3eb;
+  --color-ink-3: #ced2de;
+}
+
 /* The colour at the top of the page, over the plain dark of index.html (which is what shows while the app loads). */
 html:root {
   background: var(--page-top, var(--color-bg));
@@ -233,6 +239,21 @@ html body {
 }
 @utility sky-label {
   text-shadow: 0 1px 5px rgb(10 10 35 / 0.55);
+}
+
+/* The round buttons of the top bar: one size, one light glass. */
+.bar-button,
+.bar-buttons :is(button, a) {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  color: white;
+}
+.bar-button,
+.bar-buttons :is(button, a):not([style]) {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.09));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
 }
 
 @utility no-scrollbar {

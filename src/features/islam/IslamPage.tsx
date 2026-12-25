@@ -1,4 +1,5 @@
 /** Islam tracking for both of you: prayers, azkar done, Quran memorization and pages read, tasbih. */
+import { cardLight, useLook } from '@/lib/look';
 import { BedDouble, BookOpen, Check, ChevronRight, HandHeart, Minus, MoonStar, Plus, RotateCcw, Search, Sparkles, Sun, Sunrise, Sunset, type LucideIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -146,6 +147,7 @@ function Dots({ n, of, accent = ACCENT }: { n: number; of: number; accent?: stri
 // ================================================================ the tab
 
 export function IslamPage() {
+  const look = useLook();
   // The prayer day runs Fajr to Fajr: after midnight it's still the day before until Fajr.
   const today = usePrayerDay();
   const pt = usePrayerTimes(today);
@@ -176,7 +178,7 @@ export function IslamPage() {
         <section
           aria-label={t('Prayers today')}
           className="animate-page relative overflow-hidden rounded-[28px] p-4 shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_18px_40px_-26px_rgb(0_0_0/0.7)]"
-          style={{ background: 'linear-gradient(160deg, #185a58 0%, #143f47 100%)' }}
+          style={{ background: cardLight('#185a58', '#143f47', look) }}
         >
           {/* the light of the hour: a soft sun / moon glow in the corner */}
           <span aria-hidden className="pointer-events-none absolute -end-12 -top-16 size-52 rounded-full" style={{ background: `radial-gradient(circle, ${SKY[currentPrayer].glow}, transparent 70%)` }} />

@@ -25,6 +25,7 @@ import { ARABIC_ENABLED, t } from '@/lib/i18n';
 import { Logo } from '@/components/Logo';
 import { BackupCard } from './BackupCard';
 import { AccountCard } from './AccountCard';
+import { LookCard } from './LookCard';
 import { InstallCard } from './InstallCard';
 import { HealthCard } from './HealthCard';
 import { PrivacyCard } from './PrivacyCard';
@@ -141,6 +142,7 @@ export function SettingsPage() {
       <PageHeader title={t('Settings')} back="/" large subtitle={t('Targets · Split · Your data')} />
       <div className="space-y-3">
         <AccountCard />
+        <LookCard />
         {cloudEnabled && (
           <Link to="/settings/reminders" className="flex items-center gap-3 glass rounded-[28px] p-4 active:bg-surface-2">
             <span className="grid size-8 place-items-center rounded-xl bg-life/15 text-life">

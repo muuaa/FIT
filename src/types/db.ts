@@ -32,6 +32,13 @@ export type TodayCard =
   | 'money'
   | 'journal';
 
+export type LookShade = 'dark' | 'balanced' | 'light';
+export type LookColor = 'sections' | 'purple' | 'blue' | 'teal' | 'green' | 'pink' | 'orange';
+export interface Look {
+  shade?: LookShade;
+  color?: LookColor;
+}
+
 export interface Profile {
   id: string;
   display_name: string;
@@ -54,6 +61,8 @@ export interface Profile {
   month_start?: number;
   /** Cards on Home under the shortcuts, in order (missing = none: Home is quick access only). */
   home_cards?: TodayCard[];
+  /** How the app looks for you (missing = balanced, each section its own colour). */
+  look?: Look;
   /** Tabs in the phone's bottom bar, in order (missing = Home, Plan, Islam). The rest are under More. */
   nav_tabs?: string[];
   /** Tabs you've hidden: not in the bar, not under More (missing = none). */

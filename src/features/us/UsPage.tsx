@@ -1,3 +1,4 @@
+import { cardLight, useLook } from '@/lib/look';
 import { ArrowLeftRight, HeartHandshake, ListChecks } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/AppShell';
@@ -29,6 +30,7 @@ function Avatar({ name, accent }: { name: string; accent: string }) {
 }
 
 export function UsPage() {
+  const look = useLook();
   const { partner, loading, viewing, self } = usePartnerStore();
   const me = useSession((s) => s.user);
   // While showing your partner's data the on-screen profile is theirs, so use the name kept for you.
@@ -39,7 +41,7 @@ export function UsPage() {
       <div className="space-y-3">
         <section
           className="animate-page relative overflow-hidden rounded-[28px] p-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_18px_40px_-26px_rgb(0_0_0/0.7)]"
-          style={{ background: 'linear-gradient(160deg, #64365a 0%, #3b2f62 100%)' }}
+          style={{ background: cardLight('#64365a', '#3b2f62', look) }}
         >
           <div
             className="pointer-events-none absolute -inset-10"
