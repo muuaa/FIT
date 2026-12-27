@@ -15,6 +15,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-27b',
+    title: 'More ways to make it yours',
+    items: [
+      '🎨 Settings › Appearance now takes any colour you like: slide along the whole rainbow.',
+      '🌿 Four new ready looks: Tatreez, Olive, Moonlight and Sweet. And new patterns: moons, tatreez, leaves and hearts.',
+      '✏️ Choose how boxes look, and the lettering of the whole app.',
+      '🎲 Tap Surprise me for a look you didn’t expect, and keep the ones you love.',
+    ],
+  },
+  {
     id: '2026-12-26c',
     title: 'Quieter on period days, and news you missed',
     items: [

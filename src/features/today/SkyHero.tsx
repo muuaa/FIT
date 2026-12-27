@@ -211,7 +211,7 @@ export function SkyBackdrop() {
       style={{ ...vars, height: `calc(var(--safe-top) + ${ABOVE}px + var(--arc) + 24px)` }}
     >
       <div className="absolute inset-x-0 top-0" style={{ height: `calc(${top} + 1px)`, background: `linear-gradient(180deg, ${sky.top} 0%, ${sky.mid} 58%, ${sky.low} 100%)` }}>
-        <Pattern of={look.pattern} />
+        <Pattern of={look.pattern} strength={look.strength} />
         {sky.night > 0.02 && (
           <div className="absolute inset-0" style={{ opacity: sky.night }}>
             {STARS.map(([l, y, s]) => (

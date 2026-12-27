@@ -106,7 +106,7 @@ export function PageHeader({
           )}
         >
           <div className="h-[calc(var(--safe-top)+var(--band,240px))]" style={{ background: 'var(--page-light)' }}>
-            <Pattern of={look.pattern} />
+            <Pattern of={look.pattern} strength={look.strength} />
           </div>
         </div>
         <div className="relative flex h-14 items-center gap-2">
