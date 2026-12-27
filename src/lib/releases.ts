@@ -15,6 +15,13 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-27',
+    title: 'Know when there’s an answer',
+    items: [
+      '💭 Get a notification when the question of the day is answered. It never shows a name or the answer. You can switch it off in Settings › Reminders.',
+    ],
+  },
+  {
     id: '2026-12-26c',
     title: 'Quieter on period days, and news you missed',
     items: [
