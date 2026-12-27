@@ -16,6 +16,13 @@ test('A question a day', async (browser, c) => {
   const b = await open(browser, BANA, db, '/us', PHONE);
   const asked = await b.page.locator('main p.font-bold').first().innerText();
   await answer(b, 'You made me tea.');
+  const told = (who) => (db.calls || []).filter((x) => x.as === who && x.body.activity?.kind === 'question').map((x) => x.body.activity.params);
+  c.ok(told('Bana').length === 1 && JSON.stringify(told('Bana')[0]) === JSON.stringify({ date: answers()[0].data.date }), `partner not told, or told too much: ${JSON.stringify(told('Bana'))}`);
+  await b.page.getByRole('button', { name: 'Edit' }).click();
+  await b.page.getByRole('dialog').getByRole('textbox').fill('You made me tea, twice.');
+  await b.page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+  await b.page.waitForTimeout(1500);
+  c.ok(told('Bana').length === 1, 'an edit told the partner again');
   c.ok(answers().length === 1 && answers()[0].data.by === B && answers()[0].data.q.replace(/\s+/g, ' ') === asked, `saved: ${JSON.stringify(answers().map((r) => r.data))}`);
   c.ok(/You made me tea/.test(await b.text()) && (await b.page.getByRole('button', { name: 'Edit' }).count()) === 1, 'own answer not shown, or can’t be edited');
 

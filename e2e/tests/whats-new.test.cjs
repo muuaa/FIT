@@ -46,7 +46,7 @@ test('what’s new pops up once after an update', async (browser, c) => {
     await s.page.waitForTimeout(2500);
     c.ok((await dialog.count()) === 0, `${who.name}: came back after it was read`);
     // A line added to a release this phone has already seen: it shows again.
-    await s.page.evaluate(() => localStorage.setItem('fit.news.lines', '1'));
+    await s.page.evaluate(() => localStorage.setItem('fit.news.lines', '0'));
     await s.page.reload();
     await dialog.waitFor({ timeout: 5000 }).catch(() => c.ok(false, `${who.name}: lines added later never show`));
     await s.ctx.close();

@@ -11,9 +11,11 @@ import { Empty } from '@/components/ui/States';
 import { useSession } from '@/features/auth/session';
 import { useTableActions, useTableEveryone } from '@/hooks/useTable';
 import { useToday } from '@/hooks/useToday';
+import { sendActivity } from '@/lib/activity';
 import { relativeDay } from '@/lib/date';
 import { t } from '@/lib/i18n';
 import { usePartnerStore } from '@/lib/partner';
+import { clearNotifications } from '@/lib/push';
 import { questionFor } from '@/lib/questions';
 import type { DayAnswer } from '@/types/db';
 
@@ -96,6 +98,10 @@ function AnswerSheet({ open, onClose, date, question, saved }: { open: boolean; 
   const save = () => {
     if (!text.trim()) return;
     actions.put({ date: asked.date, q: asked.question, text: text.trim(), updated_at: new Date().toISOString() });
+    if (!saved) {
+      sendActivity('question', { date: asked.date }); // a first answer, not an edit
+      void clearNotifications(['activity-question']).catch(() => undefined); // “an answer is waiting” is done
+    }
     onClose();
   };
   return (
