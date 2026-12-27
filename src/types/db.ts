@@ -32,16 +32,24 @@ export type TodayCard =
   | 'money'
   | 'journal';
 
-export type LookColor = 'sections' | 'purple' | 'blue' | 'sky' | 'teal' | 'green' | 'lime' | 'gold' | 'orange' | 'red' | 'pink' | 'grey';
-export type LookPattern = 'none' | 'stars' | 'mosaic' | 'waves';
+export type LookColor = 'sections' | 'purple' | 'blue' | 'sky' | 'teal' | 'green' | 'lime' | 'gold' | 'orange' | 'red' | 'pink' | 'grey' | 'own';
+export type LookPattern = 'none' | 'stars' | 'moons' | 'mosaic' | 'tatreez' | 'leaves' | 'hearts' | 'waves';
 export type LookIcons = 'glossy' | 'soft' | 'line';
+export type LookBoxes = 'glass' | 'solid' | 'line';
+export type LookFont = 'standard' | 'rounded' | 'classic';
 /** Settings › Appearance. Anything missing = as the app comes. */
 export interface Look {
   /** 0 (almost black) to 100 (lighter); the names are what the first version saved. */
   shade?: number | 'dark' | 'balanced' | 'light';
   color?: LookColor;
+  /** The colour itself when `color` is 'own': 0 to 359 around the colour wheel. */
+  hue?: number;
   pattern?: LookPattern;
+  /** How clearly the pattern shows. */
+  strength?: 'faint' | 'clear';
   icons?: LookIcons;
+  boxes?: LookBoxes;
+  font?: LookFont;
   /** Home's sky: the hour of the day, or your colour. */
   sky?: 'hour' | 'color';
 }
@@ -70,6 +78,8 @@ export interface Profile {
   home_cards?: TodayCard[];
   /** How the app looks for you (missing = balanced, each section its own colour). */
   look?: Look;
+  /** Looks you made and kept, oldest first. */
+  my_looks?: Look[];
   /** Tabs in the phone's bottom bar, in order (missing = Home, Plan, Islam). The rest are under More. */
   nav_tabs?: string[];
   /** Tabs you've hidden: not in the bar, not under More (missing = none). */

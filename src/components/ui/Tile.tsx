@@ -19,8 +19,9 @@ export function Tile({ to, icon: Icon, label, value, accent, className = 'h-[116
   return (
     <Link
       to={to}
-      className={cn('press flex min-w-0 flex-col items-center justify-center rounded-[24px] border px-0.5 text-center', className)}
+      className={cn('box-tile press flex min-w-0 flex-col items-center justify-center rounded-[24px] border px-0.5 text-center', className)}
       style={{
+        ['--tile' as string]: accent,
         background: `linear-gradient(160deg, color-mix(in oklab, ${accent} 17%, transparent), color-mix(in oklab, ${accent} 6%, transparent))`,
         borderColor: `color-mix(in oklab, ${accent} 20%, transparent)`,
         ...style,

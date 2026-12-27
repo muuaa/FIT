@@ -1,5 +1,5 @@
 import { useLayoutEffect } from 'react';
-import { LOOK_COLORS, shadeGround, shadeTop, useLook, type FullLook } from '@/lib/look';
+import { accentOf, LOOK_COLORS, ownColor, shadeGround, shadeTop, useLook, type FullLook, type NamedColor } from '@/lib/look';
 import { Pattern } from './Pattern';
 
 /** A page's colours: the light at the top, and the soft dark ground it fades into. */
@@ -47,19 +47,19 @@ const SCENES: Record<string, Scene> = {
 };
 
 /** One colour for every section, when that's what you chose. */
-const ONE: Record<keyof typeof LOOK_COLORS, Scene> = { purple, blue, sky, teal, green, lime, gold, orange, red, pink, grey: slate };
+const ONE: Record<NamedColor, Scene> = { purple, blue, sky, teal, green, lime, gold, orange, red, pink, grey: slate };
 
 /** Home's sky and land in your colour, when it doesn't follow the hour. */
 export function colorSky(look: FullLook): Record<'top' | 'mid' | 'low' | 'land' | 'near', string> {
   const [top, near] = lookScene(look.color === 'sections' ? '/plan' : '/', look);
-  const accent = look.color === 'sections' ? LOOK_COLORS.purple.accent : LOOK_COLORS[look.color].accent;
+  const accent = accentOf(look) ?? LOOK_COLORS.purple.accent;
   const mix = (a: string, n: number, b: string) => `color-mix(in oklab, ${a} ${n}%, ${b})`;
   return { top, mid: mix(accent, 10, top), low: mix(accent, 34, top), land: mix(top, 55, near), near };
 }
 
 /** A page's colours in your look. */
 export function lookScene(path: string, look: FullLook): Scene {
-  const [top, ground] = look.color === 'sections' ? sceneFor(path) : ONE[look.color];
+  const [top, ground] = look.color === 'sections' ? sceneFor(path) : look.color === 'own' ? ownColor(look.hue).scene : ONE[look.color];
   return [shadeTop(top, look.shade), shadeGround(ground, look.shade)];
 }
 
@@ -85,6 +85,7 @@ export function paintTop(color: string, light: string) {
 export function PageGround({ path }: { path: string }) {
   const home = path === '/';
   const look = useLook();
+  const accent = accentOf(look);
   const [top, ground] = lookScene(path, look);
   const light = `linear-gradient(180deg, ${top}, color-mix(in oklab, ${top} 38%, ${ground}) 55%, ${ground})`;
   useLayoutEffect(() => {
@@ -95,9 +96,11 @@ export function PageGround({ path }: { path: string }) {
     const root = document.documentElement;
     root.dataset.shade = look.shade > 60 ? 'light' : 'dark';
     root.dataset.icons = look.icons;
-    if (look.color === 'sections') root.style.removeProperty('--color-accent');
-    else root.style.setProperty('--color-accent', LOOK_COLORS[look.color].accent);
-  }, [look.shade, look.color, look.icons]);
+    root.dataset.boxes = look.boxes;
+    root.dataset.font = look.font;
+    if (accent) root.style.setProperty('--color-accent', accent);
+    else root.style.removeProperty('--color-accent');
+  }, [look.shade, accent, look.icons, look.boxes, look.font]);
   if (home) return null;
   return (
     <>
@@ -108,7 +111,7 @@ export function PageGround({ path }: { path: string }) {
         className="pointer-events-none fixed inset-x-0 top-0 h-[calc(var(--safe-top)+var(--band,240px))] lg:start-64"
         style={{ background: light }}
       >
-        <Pattern of={look.pattern} />
+        <Pattern of={look.pattern} strength={look.strength} />
       </div>
     </>
   );

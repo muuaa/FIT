@@ -100,6 +100,58 @@ html[data-icons='line'] [style*='--gloss'] {
   color: var(--gloss) !important;
 }
 
+/* Box styles from Settings › Appearance: glass is how the app comes. */
+html[data-boxes='solid'] :is(.glass, .home-glass, .box-card) {
+  background: color-mix(in oklab, var(--ground, #171826) 87%, white);
+  border-color: transparent;
+  box-shadow: 0 10px 22px -16px rgb(0 0 0 / 0.8);
+}
+html[data-boxes='solid'] .box-tile {
+  background: color-mix(in oklab, color-mix(in oklab, var(--ground, #171826) 87%, white) 80%, var(--tile)) !important;
+  border-color: transparent !important;
+}
+html[data-boxes='line'] :is(.glass, .home-glass, .box-card) {
+  background: transparent;
+  border-color: rgb(255 255 255 / 0.2);
+  box-shadow: none;
+}
+html[data-boxes='line'] :is(.home-glass, .box-card) {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+}
+html[data-boxes='line'] .box-tile {
+  background: transparent !important;
+  border-color: color-mix(in oklab, var(--tile) 50%, transparent) !important;
+}
+
+/* Lettering from Settings › Appearance. A phone reads the file only when it's chosen; Arabic keeps its own letters. */
+@font-face {
+  font-family: 'Better Rounded';
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url('@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Better Classic';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('@fontsource-variable/lora/files/lora-latin-wght-normal.woff2') format('woff2');
+}
+.font-rounded,
+html[data-font='rounded'] body {
+  font-family: 'Better Rounded', var(--font-sans);
+}
+.font-classic,
+html[data-font='classic'] body {
+  font-family: 'Better Classic', var(--font-sans);
+}
+/* This face's even-width numbers come with a space as wide as a digit ("7h  30m"). */
+html[data-font='classic'] .tabular {
+  font-variant-numeric: normal;
+}
+.font-standard {
+  font-family: var(--font-sans);
+}
+
 /* Small text a step brighter on the lighter look, to stay easy to read (src/lib/look.ts). */
 html[data-shade='light'] {
   --color-ink-2: #e0e3eb;
@@ -312,7 +364,7 @@ html[data-viewing] main :is(input, textarea):not([type="search"]):not([placehold
   caret-color: transparent;
 }
 
-/* Brightness in Settings › Appearance: a track of your own colour from dark to light. */
+/* The sliders in Settings › Appearance: brightness, and the colour wheel. */
 .look-range {
   appearance: none;
   height: 34px;
@@ -326,7 +378,7 @@ html[data-viewing] main :is(input, textarea):not([type="search"]):not([placehold
   height: 34px;
   border-radius: 50%;
   border: 4px solid white;
-  background: var(--page-top);
+  background: var(--thumb, var(--page-top));
   box-shadow: 0 3px 10px rgb(0 0 0 / 0.45);
 }
 .look-range::-moz-range-thumb {
@@ -334,5 +386,5 @@ html[data-viewing] main :is(input, textarea):not([type="search"]):not([placehold
   height: 26px;
   border-radius: 50%;
   border: 4px solid white;
-  background: var(--page-top);
+  background: var(--thumb, var(--page-top));
 }
