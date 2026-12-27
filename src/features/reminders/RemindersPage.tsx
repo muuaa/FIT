@@ -445,6 +445,7 @@ const ACTIVITY_KINDS: { kind: string; emoji: string; label: string }[] = [
   { kind: 'chore', emoji: '🧹', label: 'Does a chore' },
   { kind: 'list', emoji: '🛒', label: 'Adds to a shared list' },
   { kind: 'pic', emoji: '📸', label: 'Sends you a photo' },
+  { kind: 'question', emoji: '💭', label: 'Answers the question of the day' },
 ];
 
 function PartnerActivity() {

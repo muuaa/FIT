@@ -142,7 +142,11 @@ const ACTIVITY: Record<string, { emoji: string; label: string; text: Record<Lang
   azkar: { emoji: '📿', label: 'Azkar', text: { en: 'Said the {which} azkar', ar: 'قرأ أذكار {which}' }, url: '/FIT/islam', cooldownSec: 600 },
   quran: { emoji: '📖', label: 'Quran', text: { en: 'Read {n} pages of Quran today', ar: 'قرأ {n} صفحات من القرآن اليوم' }, url: '/FIT/islam', cooldownSec: 1800 },
   pic: { emoji: '📸', label: 'Shared with you', text: { en: 'Sent you {what}{note}', ar: 'أرسل لك {what}{note}' }, url: '/FIT/us/pics', cooldownSec: 5 },
+  question: { emoji: '💭', label: 'Question of the day', text: { en: 'An answer is waiting for you. Write yours to open it.', ar: 'هناك إجابة بانتظارك. اكتب إجابتك لتفتحها.' }, url: '/FIT/us/questions', cooldownSec: 5 },
 };
+
+/** The question of the day, once the person being told has answered too: both answers are open. */
+const BOTH_ANSWERED: Record<Lang, string> = { en: 'You’ve both answered. Tap to read.', ar: 'أجبتما كلاكما. اضغط للقراءة.' };
 
 const SPLITS: Record<string, string[]> = { 'PPL-UL': ['push', 'pull', 'legs', 'upper', 'lower'], 'UL-PPL': ['upper', 'lower', 'push', 'pull', 'legs'] };
 const TRAINING = [4, 5, 6, 1, 2];
@@ -592,9 +596,14 @@ Deno.serve(async (req) => {
       const clean: Record<string, string> = {};
       for (const [k, v] of Object.entries(params)) clean[k] = String(v).slice(0, 80);
       if (kind === 'workout' && clean.day) clean.day = DAY[lang][clean.day] ?? clean.day;
+      let text = spec.text[lang];
+      if (kind === 'question') {
+        const { data: answered } = await db.from('household_records').select('row_id').eq('tbl', 'answers').eq('row_id', `${clean.date}|${partner.id}`).eq('deleted', false).maybeSingle();
+        if (answered) text = BOTH_ANSWERED[lang];
+      }
       const sent = await sendTo(partner.id, {
         title: `${spec.emoji} ${spec.label}`, // no names on notifications
-        body: fill(spec.text[lang], clean),
+        body: fill(text, clean),
         tag: `activity-${kind}`,
         url: spec.url,
       });
